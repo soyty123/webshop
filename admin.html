@@ -17,7 +17,7 @@
   <link rel="stylesheet" href="style.css">
 
   <!-- Web App Manifest & PWA Meta Tags -->
-  <link rel="manifest" href="manifest.json">
+  <link rel="manifest" href="manifest-admin.json">
   <link rel="icon" type="image/png" href="logo.png">
   <meta name="theme-color" content="#0f172a">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -4101,6 +4101,173 @@
           onclick="confirmSaveFaceEnrollment()" 
           class="flex-1 py-2.5 px-3 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white text-xs font-black transition flex items-center justify-center gap-1.5 shadow-md shadow-emerald-600/25 active:scale-95 cursor-pointer">
           <span>💾</span> <span>រក្សាទុក Face ID</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= ADMIN PWA INSTALLATION MODAL ================= -->
+  <div id="admin-pwa-install-modal" onclick="if(event.target.id==='admin-pwa-install-modal') closeAdminPwaModal()" class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 modal-backdrop hidden animate-fade-in">
+    <div class="bg-white rounded-3xl max-w-md w-full overflow-hidden shadow-2xl border border-slate-200 flex flex-col max-h-[92vh] animate-scale-up">
+      <!-- Header -->
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-900 text-white">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-2xl bg-indigo-950 text-indigo-400 flex items-center justify-center text-xl shadow-xs border border-indigo-800">
+            📥
+          </div>
+          <div>
+            <h3 class="font-bold text-white text-sm sm:text-base">ដំឡើង EduShop Admin App</h3>
+            <p class="text-xs text-slate-400">ដំឡើងលើកុំព្យូទ័រ (PC) ឬទូរស័ព្ទ (App)</p>
+          </div>
+        </div>
+        <button onclick="closeAdminPwaModal()" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center text-sm font-bold transition cursor-pointer" title="បិទ">
+          ✕
+        </button>
+      </div>
+
+      <!-- App Profile Card Preview -->
+      <div class="p-4 bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white border-b border-slate-800 flex items-center gap-3.5">
+        <div class="w-12 h-12 rounded-2xl bg-white p-1 flex-shrink-0 shadow-lg border border-slate-700 flex items-center justify-center">
+          <img src="logo.png" alt="EduShop Logo" class="w-full h-full object-contain rounded-xl" />
+        </div>
+        <div class="min-w-0 flex-1">
+          <div class="flex items-center gap-1.5">
+            <h4 class="font-black text-sm text-white truncate">EduShop Admin Dashboard</h4>
+            <span class="text-[9.5px] px-2 py-0.5 rounded-full font-bold bg-indigo-500/30 text-indigo-300 border border-indigo-400/30">PWA</span>
+          </div>
+          <p class="text-xs text-slate-300 mt-0.5">ដំណើរការពេញអេក្រង់ លឿន និងងាយស្រួលគ្រប់គ្រងហាង</p>
+        </div>
+      </div>
+
+      <!-- Content Area -->
+      <div class="p-5 overflow-y-auto space-y-4 flex-1">
+        <!-- 1. Instant 1-Click Native Install Button (if browser prompt is ready) -->
+        <button 
+          id="admin-pwa-instant-btn" 
+          type="button" 
+          onclick="if(deferredAdminPwaPrompt) { deferredAdminPwaPrompt.prompt(); deferredAdminPwaPrompt.userChoice.then(c => { if(c && c.outcome==='accepted') { showToast('✓ បានដំឡើងជោគជ័យ!', 'emerald'); closeAdminPwaModal(); } deferredAdminPwaPrompt=null; }); }" 
+          class="hidden w-full py-3 px-4 bg-gradient-to-r from-indigo-600 via-indigo-700 to-sky-600 hover:from-indigo-700 hover:to-sky-700 text-white rounded-xl text-xs font-black transition flex items-center justify-center gap-2 shadow-lg shadow-indigo-600/30 active:scale-95 cursor-pointer animate-pulse">
+          <span class="text-base">⚡</span>
+          <span>ចុចដំឡើង Admin App ឥឡូវនេះ (Install Now)</span>
+        </button>
+
+        <!-- 2. Local File Protocol Warning (when opened from file://) -->
+        <div id="admin-pwa-file-notice" class="hidden p-3.5 bg-amber-50 rounded-2xl border border-amber-200 text-left text-xs text-amber-950 space-y-2">
+          <div class="flex items-start gap-2.5">
+            <span class="text-lg flex-shrink-0">💡</span>
+            <div class="leading-relaxed">
+              <strong class="font-bold text-amber-900">លោកអ្នកកំពុងបើក Admin លើ File ក្នុងកុំព្យូទ័រ (file://)</strong>
+              <p class="text-[11.5px] text-amber-800 mt-0.5">Browser តម្រូវឱ្យដំណើរការលើ HTTPS ទើបអាចចុចដំឡើងជា Native PWA App ដោយស្វ័យប្រវត្តិ។ សូមបើកតាម GitHub Pages ខាងក្រោម៖</p>
+            </div>
+          </div>
+          <button 
+            type="button" 
+            onclick="window.open('https://soyty123.github.io/webshop/admin.html', '_blank')" 
+            class="w-full py-2.5 px-3 bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-700 hover:to-orange-700 text-white rounded-xl text-xs font-bold transition flex items-center justify-center gap-2 shadow-md shadow-amber-600/20 cursor-pointer active:scale-95">
+            <span>🚀</span>
+            <span>បើក Admin លើ GitHub Pages (HTTPS) ដើម្បីដំឡើង</span>
+          </button>
+        </div>
+
+        <!-- 3. Navigation Tabs for Device Platforms -->
+        <div class="bg-slate-100 p-1 rounded-xl flex items-center gap-1">
+          <button 
+            id="btn-admin-pwa-tab-pc" 
+            type="button" 
+            onclick="switchAdminPwaTab('pc')" 
+            class="flex-1 py-2 px-2.5 rounded-xl text-xs font-black transition bg-indigo-900 text-white shadow-xs cursor-pointer flex items-center justify-center gap-1.5">
+            <span>🖥️</span> <span>កុំព្យូទ័រ (PC)</span>
+          </button>
+          <button 
+            id="btn-admin-pwa-tab-android" 
+            type="button" 
+            onclick="switchAdminPwaTab('android')" 
+            class="flex-1 py-2 px-2.5 rounded-xl text-xs font-bold transition text-slate-600 hover:text-slate-900 hover:bg-slate-200/80 cursor-pointer flex items-center justify-center gap-1.5">
+            <span>🤖</span> <span>Android</span>
+          </button>
+          <button 
+            id="btn-admin-pwa-tab-ios" 
+            type="button" 
+            onclick="switchAdminPwaTab('ios')" 
+            class="flex-1 py-2 px-2.5 rounded-xl text-xs font-bold transition text-slate-600 hover:text-slate-900 hover:bg-slate-200/80 cursor-pointer flex items-center justify-center gap-1.5">
+            <span>🍎</span> <span>iPhone</span>
+          </button>
+        </div>
+
+        <!-- Panel 1: PC / Mac (Chrome & Edge) -->
+        <div id="admin-pwa-panel-pc" class="space-y-2.5 text-xs text-slate-700">
+          <div class="flex items-start gap-2.5 bg-slate-50 p-3 rounded-xl border border-slate-200">
+            <span class="flex-shrink-0 w-5 h-5 rounded-full bg-indigo-600 text-white font-bold text-[10.5px] flex items-center justify-center">1</span>
+            <div>
+              <p>សម្លឹងមើលទៅ <strong>Address Bar (របារអាសយដ្ឋានខាងលើ)</strong> ត្រង់ជ្រុងស្តាំដៃ រួចចុចលើ <strong>រូបសញ្ញាដំឡើងកម្មវិធី (Install icon ⊕ ឬ 🖥️)</strong>។</p>
+            </div>
+          </div>
+          <div class="flex items-start gap-2.5 bg-slate-50 p-3 rounded-xl border border-slate-200">
+            <span class="flex-shrink-0 w-5 h-5 rounded-full bg-indigo-600 text-white font-bold text-[10.5px] flex items-center justify-center">2</span>
+            <div>
+              <p>ឬចុច <strong>Menu បីចំនុច (⋮)</strong> នៅជ្រុងខាងស្តាំលើនៃ Browser រួចជ្រើសរើស <strong>"Install EduShop Admin..."</strong> (ឬ <strong>"Apps > Install this site as an app"</strong>)។</p>
+            </div>
+          </div>
+          <div class="flex items-start gap-2.5 bg-slate-50 p-3 rounded-xl border border-slate-200">
+            <span class="flex-shrink-0 w-5 h-5 rounded-full bg-indigo-600 text-white font-bold text-[10.5px] flex items-center justify-center">3</span>
+            <div>
+              <p>ចុចប៊ូតុង <strong>"Install"</strong> ជាការស្រេច! កម្មវិធី Admin នឹងបង្ហាញលើ Desktop និង Taskbar ដូចកម្មវិធី Software ពិតៗ។</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Panel 2: Android (Chrome) -->
+        <div id="admin-pwa-panel-android" class="space-y-2.5 text-xs text-slate-700 hidden">
+          <div class="flex items-start gap-2.5 bg-slate-50 p-3 rounded-xl border border-slate-200">
+            <span class="flex-shrink-0 w-5 h-5 rounded-full bg-indigo-600 text-white font-bold text-[10.5px] flex items-center justify-center">1</span>
+            <div>
+              <p>ចុចលើ <strong>Menu បីចំនុច (⋮)</strong> នៅជ្រុងខាងស្តាំលើនៃកម្មវិធី Google Chrome។</p>
+            </div>
+          </div>
+          <div class="flex items-start gap-2.5 bg-slate-50 p-3 rounded-xl border border-slate-200">
+            <span class="flex-shrink-0 w-5 h-5 rounded-full bg-indigo-600 text-white font-bold text-[10.5px] flex items-center justify-center">2</span>
+            <div>
+              <p>ជ្រើសរើសយក <strong>"Install app"</strong> ឬ <strong>"Add to Home screen" (បន្ថែមទៅអេក្រង់ដើម)</strong>។</p>
+            </div>
+          </div>
+          <div class="flex items-start gap-2.5 bg-slate-50 p-3 rounded-xl border border-slate-200">
+            <span class="flex-shrink-0 w-5 h-5 rounded-full bg-indigo-600 text-white font-bold text-[10.5px] flex items-center justify-center">3</span>
+            <div>
+              <p>ចុច <strong>"Install"</strong> ដើម្បីបញ្ជាក់ការដំឡើង។</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Panel 3: iPhone / iPad (Safari) -->
+        <div id="admin-pwa-panel-ios" class="space-y-2.5 text-xs text-slate-700 hidden">
+          <div class="flex items-start gap-2.5 bg-slate-50 p-3 rounded-xl border border-slate-200">
+            <span class="flex-shrink-0 w-5 h-5 rounded-full bg-indigo-600 text-white font-bold text-[10.5px] flex items-center justify-center">1</span>
+            <div>
+              <p>បើកទំព័រនេះតាមរយៈ <strong>Safari</strong> រួចចុចប៊ូតុង <strong>Share (រូបប្រអប់ព្រួញឡើងលើ 📤)</strong> នៅរបារខាងក្រោម។</p>
+            </div>
+          </div>
+          <div class="flex items-start gap-2.5 bg-slate-50 p-3 rounded-xl border border-slate-200">
+            <span class="flex-shrink-0 w-5 h-5 rounded-full bg-indigo-600 text-white font-bold text-[10.5px] flex items-center justify-center">2</span>
+            <div>
+              <p>អូសចុះក្រោម រួចជ្រើសរើសយក <strong>"Add to Home Screen" (បន្ថែមទៅអេក្រង់ដើម ➕)</strong>។</p>
+            </div>
+          </div>
+          <div class="flex items-start gap-2.5 bg-slate-50 p-3 rounded-xl border border-slate-200">
+            <span class="flex-shrink-0 w-5 h-5 rounded-full bg-indigo-600 text-white font-bold text-[10.5px] flex items-center justify-center">3</span>
+            <div>
+              <p>ចុចពាក្យ <strong>"Add"</strong> នៅជ្រុងខាងស្តាំលើនៃអេក្រង់ ជាការស្រេច។</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Footer -->
+      <div class="px-5 py-3.5 border-t border-slate-100 bg-slate-50 flex items-center justify-end gap-2.5">
+        <button 
+          type="button" 
+          onclick="closeAdminPwaModal()" 
+          class="w-full py-2.5 bg-slate-900 hover:bg-slate-800 text-white font-bold rounded-xl text-xs transition cursor-pointer shadow-md shadow-slate-900/20 active:scale-95 text-center">
+          យល់ព្រម (រួចរាល់)
         </button>
       </div>
     </div>

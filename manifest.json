@@ -24,5 +24,21 @@
       "type": "image/png",
       "purpose": "any maskable"
     }
+  ],
+  "shortcuts": [
+    {
+      "name": "ផ្ទាំងគ្រប់គ្រង Admin",
+      "short_name": "Admin",
+      "description": "បើកផ្ទាំងគ្រប់គ្រង Admin Dashboard",
+      "url": "./admin.html",
+      "icons": [{ "src": "icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "ទំព័រដើមហាង Storefront",
+      "short_name": "Shop",
+      "description": "ទស្សនា និងបញ្ជាទិញទំនិញ",
+      "url": "./index.html",
+      "icons": [{ "src": "icon-192.png", "sizes": "192x192" }]
+    }
   ]
 }

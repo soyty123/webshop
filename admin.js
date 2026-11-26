@@ -8549,14 +8549,16 @@ function dismissLiveOrderAlert() {
 }
 
 // ==============================================================================
-// ADMIN PROGRESSIVE WEB APP (PWA) INTEGRATION
+// ADMIN PROGRESSIVE WEB APP (PWA) INTEGRATION & INSTALLATION HUB
 // ==============================================================================
 let deferredAdminPwaPrompt = null;
 
 function initAdminPwa() {
-  if ('serviceWorker' in navigator) {
+  if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')) {
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js').catch(() => {});
+      navigator.serviceWorker.register('./sw.js').catch((err) => {
+        console.warn('Admin SW registration notice:', err);
+      });
     });
   }
 
@@ -8564,26 +8566,127 @@ function initAdminPwa() {
     e.preventDefault();
     deferredAdminPwaPrompt = e;
     const btn = document.getElementById('btn-admin-pwa-install');
-    if (btn) btn.classList.remove('hidden');
+    if (btn) {
+      btn.classList.remove('hidden');
+      btn.classList.add('ring-2', 'ring-indigo-400', 'animate-pulse');
+    }
+    const instantBtn = document.getElementById('admin-pwa-instant-btn');
+    if (instantBtn) instantBtn.classList.remove('hidden');
   });
 
   window.addEventListener('appinstalled', () => {
     deferredAdminPwaPrompt = null;
+    closeAdminPwaModal();
     showToast("🎉 EduShop Admin Dashboard ត្រូវបានដំឡើងរួចរាល់!", "emerald");
   });
 }
 
 function promptAdminPwaInstall() {
+  // 1. Check if already running in standalone PWA window
+  const isStandalone = (typeof window !== 'undefined') && (
+    window.matchMedia('(display-mode: standalone)').matches || 
+    window.navigator.standalone === true
+  );
+  if (isStandalone) {
+    showToast("🎉 EduShop Admin Dashboard កំពុងដំណើរការជា App រួចរាល់ហើយ!", "emerald");
+    return;
+  }
+
+  // 2. If browser gave us native install prompt, trigger it immediately
   if (deferredAdminPwaPrompt) {
     deferredAdminPwaPrompt.prompt();
     deferredAdminPwaPrompt.userChoice.then((choice) => {
       if (choice && choice.outcome === 'accepted') {
-        showToast("✓ EduShop Admin App ត្រូវបានដំឡើង!", "emerald");
+        showToast("✓ EduShop Admin App ត្រូវបានដំឡើងដោយជោគជ័យ!", "emerald");
+        closeAdminPwaModal();
       }
       deferredAdminPwaPrompt = null;
     });
+    return;
+  }
+
+  // 3. Otherwise, open the dedicated, step-by-step Admin PWA Installation Modal
+  openAdminPwaModal();
+}
+
+function openAdminPwaModal() {
+  const modal = document.getElementById('admin-pwa-install-modal');
+  if (!modal) return;
+
+  // Auto-detect environment & device
+  const isFileProto = (typeof window !== 'undefined' && window.location && window.location.protocol === 'file:');
+  const userAgent = (typeof navigator !== 'undefined' && navigator.userAgent) ? navigator.userAgent : '';
+  const isIos = /iPad|iPhone|iPod/.test(userAgent) && !window.MSStream;
+  const isAndroid = /Android/.test(userAgent);
+
+  const fileNotice = document.getElementById('admin-pwa-file-notice');
+  if (fileNotice) {
+    if (isFileProto) {
+      fileNotice.classList.remove('hidden');
+    } else {
+      fileNotice.classList.add('hidden');
+    }
+  }
+
+  const instantBtn = document.getElementById('admin-pwa-instant-btn');
+  if (instantBtn) {
+    if (deferredAdminPwaPrompt) {
+      instantBtn.classList.remove('hidden');
+    } else {
+      instantBtn.classList.add('hidden');
+    }
+  }
+
+  // Auto-activate corresponding device tab
+  if (isIos) {
+    switchAdminPwaTab('ios');
+  } else if (isAndroid) {
+    switchAdminPwaTab('android');
   } else {
-    showToast("📲 លោកអ្នកអាច Add to Home Screen ឬ Install App តាម Browser Menu (⋮)", "sky");
+    switchAdminPwaTab('pc');
+  }
+
+  modal.classList.remove('hidden');
+  modal.style.display = 'flex';
+}
+
+function closeAdminPwaModal() {
+  const modal = document.getElementById('admin-pwa-install-modal');
+  if (modal) {
+    modal.classList.add('hidden');
+    modal.style.display = 'none';
+  }
+}
+
+function switchAdminPwaTab(tab) {
+  const btnPc = document.getElementById('btn-admin-pwa-tab-pc');
+  const btnAndroid = document.getElementById('btn-admin-pwa-tab-android');
+  const btnIos = document.getElementById('btn-admin-pwa-tab-ios');
+
+  const panelPc = document.getElementById('admin-pwa-panel-pc');
+  const panelAndroid = document.getElementById('admin-pwa-panel-android');
+  const panelIos = document.getElementById('admin-pwa-panel-ios');
+
+  const activeClasses = 'flex-1 py-2 px-2.5 rounded-xl text-xs font-black transition bg-indigo-900 text-white shadow-xs cursor-pointer flex items-center justify-center gap-1.5';
+  const inactiveClasses = 'flex-1 py-2 px-2.5 rounded-xl text-xs font-bold transition text-slate-600 hover:text-slate-900 hover:bg-slate-200/80 cursor-pointer flex items-center justify-center gap-1.5';
+
+  if (btnPc) btnPc.className = inactiveClasses;
+  if (btnAndroid) btnAndroid.className = inactiveClasses;
+  if (btnIos) btnIos.className = inactiveClasses;
+
+  if (panelPc) panelPc.classList.add('hidden');
+  if (panelAndroid) panelAndroid.classList.add('hidden');
+  if (panelIos) panelIos.classList.add('hidden');
+
+  if (tab === 'ios') {
+    if (btnIos) btnIos.className = activeClasses;
+    if (panelIos) panelIos.classList.remove('hidden');
+  } else if (tab === 'android') {
+    if (btnAndroid) btnAndroid.className = activeClasses;
+    if (panelAndroid) panelAndroid.classList.remove('hidden');
+  } else {
+    if (btnPc) btnPc.className = activeClasses;
+    if (panelPc) panelPc.classList.remove('hidden');
   }
 }
 

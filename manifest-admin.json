@@ -1,0 +1,27 @@
+{
+  "name": "EduShop Admin - ផ្ទាំងគ្រប់គ្រងហាង",
+  "short_name": "EduShop Admin",
+  "description": "ផ្ទាំងគ្រប់គ្រងការបញ្ជាទិញ ទំនិញ ស្តុក និងអតិថិជន EduShop Cambodia",
+  "start_url": "./admin.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
+  "lang": "km",
+  "dir": "ltr",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

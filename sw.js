@@ -11,6 +11,7 @@ const STATIC_ASSETS = [
   './admin.js',
   './qrcode.min.js',
   './manifest.json',
+  './manifest-admin.json',
   './icon-192.png',
   './icon-512.png',
   './aba_khqr.jpg',
