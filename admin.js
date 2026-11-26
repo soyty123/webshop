@@ -263,8 +263,13 @@ function updateFaceIdManagementUI() {
     }
     if (verifiedCheck) verifiedCheck.classList.remove('hidden');
     if (statusBadge) {
-      statusBadge.className = 'inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-300';
-      statusBadge.innerHTML = '<span>✅</span> <span>បានចុះឈ្មោះ Face ID រួចរាល់</span>';
+      if (profile.version === 2 && Array.isArray(profile.grid)) {
+        statusBadge.className = 'inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-300';
+        statusBadge.innerHTML = '<span>✅</span> <span>បានចុះឈ្មោះ Face ID សុវត្ថិភាពខ្ពស់</span>';
+      } else {
+        statusBadge.className = 'inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold bg-sky-100 text-sky-800 border border-sky-300';
+        statusBadge.innerHTML = '<span>⚠️</span> <span>Face ID ជំនាន់ចាស់ (សូមចុចផ្លាស់ប្តូរថ្មី)</span>';
+      }
     }
     if (regDate) {
       const d = profile.registeredAt ? formatDateKh(profile.registeredAt) : 'ថ្មីៗនេះ';
@@ -279,10 +284,10 @@ function updateFaceIdManagementUI() {
     if (verifiedCheck) verifiedCheck.classList.add('hidden');
     if (statusBadge) {
       statusBadge.className = 'inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800 border border-amber-300';
-      statusBadge.innerHTML = '<span>⚠️</span> <span>មិនទាន់បានកត់ត្រាផ្ទៃមុខ</span>';
+      statusBadge.innerHTML = '<span>⚠️</span> <span>មិនទាន់បានកត់ត្រា Face ID ម្ចាស់ហាង</span>';
     }
     if (regDate) {
-      regDate.textContent = 'ប្រើប្រាស់ទម្រង់ស្កេនទូទៅ (Default Detection)';
+      regDate.textContent = 'មិនទាន់បានកត់ត្រា Face ID (Unenrolled)';
     }
     if (btnEnrollText) {
       btnEnrollText.textContent = 'ស្កេនថតកត់ត្រាផ្ទៃមុខថ្មី (Enroll Face ID)';
@@ -406,35 +411,40 @@ function executeFaceEnrollmentSnapshot() {
     return;
   }
 
-  const size = Math.min(video.videoWidth, video.videoHeight);
-  const startX = (video.videoWidth - size) / 2;
-  const startY = (video.videoHeight - size) / 2;
+  const minDim = Math.min(video.videoWidth, video.videoHeight);
+  const cropSize = Math.round(minDim * 0.65);
+  const cropX = Math.round((video.videoWidth - cropSize) / 2);
+  const cropY = Math.round((video.videoHeight - cropSize) / 2);
 
   // 1. High-res preview thumbnail (160x160)
   canvas.width = 160;
   canvas.height = 160;
   const ctx = canvas.getContext('2d');
-  ctx.drawImage(video, startX, startY, size, size, 0, 0, 160, 160);
+  ctx.drawImage(video, cropX, cropY, cropSize, cropSize, 0, 0, 160, 160);
   const thumbnailDataUrl = canvas.toDataURL('image/jpeg', 0.85);
 
-  // 2. Compact 32-sample feature signature
-  canvas.width = 16;
-  canvas.height = 16;
-  ctx.drawImage(video, startX, startY, size, size, 0, 0, 16, 16);
-  const imgData = ctx.getImageData(0, 0, 16, 16).data;
-  const signature = [];
-  for (let i = 0; i < imgData.length; i += 8) {
-    const r = imgData[i];
-    const g = imgData[i + 1];
-    const b = imgData[i + 2];
-    const lum = Math.round(0.299 * r + 0.587 * g + 0.114 * b);
-    signature.push(lum);
+  // 2. High-precision Biometric Face Descriptor
+  const desc = extractFaceBiometricDescriptor(video, canvas);
+  if (!desc || desc.chroma.skinRatio < 0.12) {
+    if (statusText) statusText.textContent = '⚠️ រកមិនឃើញផ្ទៃមុខច្បាស់លាស់ទេ សូមដាក់ផ្ទៃមុខឱ្យចំរង្វង់មូល ហើយចុចថតម្តងទៀត!';
+    return;
+  }
+
+  // Backward-compatible compact signature (32-sample) + Version 2 rich biometric profile
+  const compactSignature = [];
+  for (let i = 0; i < desc.grid.length; i += 32) {
+    compactSignature.push(desc.grid[i]);
   }
 
   capturedEnrollmentProfile = {
+    version: 2,
     registeredAt: new Date().toISOString(),
     thumbnailDataUrl: thumbnailDataUrl,
-    signature: signature
+    signature: compactSignature,
+    grid: desc.grid,
+    zones: desc.zones,
+    lbp: desc.lbp,
+    chroma: desc.chroma
   };
 
   if (snapshotPreview) {
@@ -445,7 +455,7 @@ function executeFaceEnrollmentSnapshot() {
   if (laser) laser.classList.add('hidden');
   if (actionsCapture) actionsCapture.classList.add('hidden');
   if (actionsConfirm) actionsConfirm.classList.remove('hidden');
-  if (statusText) statusText.textContent = '✓ ថតបានជោគជ័យ! សូមពិនិត្យ ហើយចុចរក្សាទុក';
+  if (statusText) statusText.textContent = '✓ ថតកត់ត្រាផ្ទៃមុខបានជោគជ័យ! សូមពិនិត្យ ហើយចុចរក្សាទុក';
 
   if (typeof playOrderNotificationChime === 'function') {
     try { playOrderNotificationChime(); } catch (e) {}
@@ -508,18 +518,259 @@ function testFaceIdFromSettings() {
   }, 200);
 }
 
-function computeSignatureSimilarity(sigA, sigB) {
-  if (!sigA || !sigB || sigA.length !== sigB.length || sigA.length === 0) return 0.5;
-  let dotProduct = 0;
-  let magA = 0;
-  let magB = 0;
-  for (let i = 0; i < sigA.length; i++) {
-    dotProduct += sigA[i] * sigB[i];
-    magA += sigA[i] * sigA[i];
-    magB += sigB[i] * sigB[i];
+// =========================================================================
+// HIGH-PRECISION BIOMETRIC FACE RECOGNITION ENGINE (ZNCC + LBP + CHROMA)
+// =========================================================================
+
+// 1. Vector Mean & Zero-Mean Normalized Cross-Correlation (ZNCC)
+function computeVectorMean(arr) {
+  if (!arr || arr.length === 0) return 0;
+  let sum = 0;
+  for (let i = 0; i < arr.length; i++) sum += arr[i];
+  return sum / arr.length;
+}
+
+function computeZNCC(arrA, arrB) {
+  if (!arrA || !arrB || arrA.length !== arrB.length || arrA.length === 0) return 0;
+  const meanA = computeVectorMean(arrA);
+  const meanB = computeVectorMean(arrB);
+  let dot = 0;
+  let varA = 0;
+  let varB = 0;
+  for (let i = 0; i < arrA.length; i++) {
+    const da = arrA[i] - meanA;
+    const db = arrB[i] - meanB;
+    dot += da * db;
+    varA += da * da;
+    varB += db * db;
   }
-  const mag = Math.sqrt(magA) * Math.sqrt(magB);
-  return mag > 0 ? (dotProduct / mag) : 0;
+  const denom = Math.sqrt(varA) * Math.sqrt(varB);
+  if (denom <= 1e-6) return 0;
+  const corr = dot / denom;
+  return Math.max(-1.0, Math.min(1.0, corr));
+}
+
+// 2. Spatial Local Binary Pattern (LBP) Texture Histogram (4x4 cells, 16 bins = 256-D)
+function computeLbpDescriptor(grayGrid, width, height) {
+  width = width || 32;
+  height = height || 32;
+  const cellsX = 4;
+  const cellsY = 4;
+  const cellW = Math.floor(width / cellsX);
+  const cellH = Math.floor(height / cellsY);
+  const binsPerCell = 16;
+  const hist = new Array(cellsX * cellsY * binsPerCell).fill(0);
+
+  for (let y = 1; y < height - 1; y++) {
+    const cellIdxY = Math.min(cellsY - 1, Math.floor(y / cellH));
+    for (let x = 1; x < width - 1; x++) {
+      const cellIdxX = Math.min(cellsX - 1, Math.floor(x / cellW));
+      const cellIndex = cellIdxY * cellsX + cellIdxX;
+
+      const center = grayGrid[y * width + x];
+      let code = 0;
+      if (grayGrid[(y - 1) * width + (x - 1)] >= center) code |= 1;
+      if (grayGrid[(y - 1) * width + x] >= center) code |= 2;
+      if (grayGrid[(y - 1) * width + (x + 1)] >= center) code |= 4;
+      if (grayGrid[y * width + (x + 1)] >= center) code |= 8;
+      if (grayGrid[(y + 1) * width + (x + 1)] >= center) code |= 16;
+      if (grayGrid[(y + 1) * width + x] >= center) code |= 32;
+      if (grayGrid[(y + 1) * width + (x - 1)] >= center) code |= 64;
+      if (grayGrid[y * width + (x - 1)] >= center) code |= 128;
+
+      const bin = code >> 4;
+      hist[cellIndex * binsPerCell + bin]++;
+    }
+  }
+
+  for (let c = 0; c < cellsX * cellsY; c++) {
+    let cellTotal = 0;
+    const offset = c * binsPerCell;
+    for (let b = 0; b < binsPerCell; b++) cellTotal += hist[offset + b];
+    if (cellTotal > 0) {
+      for (let b = 0; b < binsPerCell; b++) hist[offset + b] /= cellTotal;
+    }
+  }
+  return hist;
+}
+
+function computeLbpIntersection(histA, histB) {
+  if (!histA || !histB || histA.length !== histB.length) return 0;
+  const cells = 16;
+  let totalIntersection = 0;
+  for (let i = 0; i < histA.length; i++) {
+    totalIntersection += Math.min(histA[i], histB[i]);
+  }
+  return Math.max(0, Math.min(1.0, totalIntersection / cells));
+}
+
+// 3. Chrominance & Skin Distribution Profile (YCbCr)
+function extractSkinChrominance(rgbaData) {
+  let sumCb = 0, sumCr = 0;
+  let sumCb2 = 0, sumCr2 = 0;
+  let skinCount = 0;
+  const pixelCount = Math.max(1, rgbaData.length / 4);
+
+  for (let i = 0; i < rgbaData.length; i += 4) {
+    const r = rgbaData[i];
+    const g = rgbaData[i + 1];
+    const b = rgbaData[i + 2];
+
+    const cb = 128 - 0.168736 * r - 0.331264 * g + 0.5 * b;
+    const cr = 128 + 0.5 * r - 0.418688 * g - 0.081312 * b;
+
+    sumCb += cb;
+    sumCr += cr;
+    sumCb2 += cb * cb;
+    sumCr2 += cr * cr;
+
+    if (cb >= 77 && cb <= 127 && cr >= 133 && cr <= 173) {
+      skinCount++;
+    }
+  }
+
+  const meanCb = sumCb / pixelCount;
+  const meanCr = sumCr / pixelCount;
+  const varCb = Math.max(0, (sumCb2 / pixelCount) - (meanCb * meanCb));
+  const varCr = Math.max(0, (sumCr2 / pixelCount) - (meanCr * meanCr));
+
+  return {
+    meanCb: Math.round(meanCb * 10) / 10,
+    meanCr: Math.round(meanCr * 10) / 10,
+    stdCb: Math.round(Math.sqrt(varCb) * 10) / 10,
+    stdCr: Math.round(Math.sqrt(varCr) * 10) / 10,
+    skinRatio: Math.round((skinCount / pixelCount) * 100) / 100
+  };
+}
+
+function computeChromaSimilarity(chrA, chrB) {
+  if (!chrA || !chrB) return 0.5;
+  const dCb = chrA.meanCb - chrB.meanCb;
+  const dCr = chrA.meanCr - chrB.meanCr;
+  const dist = Math.sqrt(dCb * dCb + dCr * dCr);
+  return Math.max(0, Math.min(1.0, 1.0 - (dist / 32.0)));
+}
+
+// 4. Exact Center-Crop Biometric Descriptor Extractor
+function extractFaceBiometricDescriptor(video, canvas) {
+  if (!video || !canvas || video.videoWidth === 0 || video.videoHeight === 0) {
+    return null;
+  }
+  const minDim = Math.min(video.videoWidth, video.videoHeight);
+  const cropSize = Math.round(minDim * 0.65);
+  const cropX = Math.round((video.videoWidth - cropSize) / 2);
+  const cropY = Math.round((video.videoHeight - cropSize) / 2);
+
+  canvas.width = 32;
+  canvas.height = 32;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return null;
+
+  ctx.drawImage(video, cropX, cropY, cropSize, cropSize, 0, 0, 32, 32);
+  const imgData = ctx.getImageData(0, 0, 32, 32);
+  const data = imgData.data;
+
+  const grid = new Array(1024);
+  for (let i = 0; i < 1024; i++) {
+    const p = i * 4;
+    grid[i] = Math.round(0.299 * data[p] + 0.587 * data[p + 1] + 0.114 * data[p + 2]);
+  }
+
+  // Facial Zone Slicing
+  const zoneEyes = grid.slice(0, 384);   // Rows 0..11 (Eyes & Eyebrows)
+  const zoneNose = grid.slice(384, 704); // Rows 12..21 (Nose Bridge & Cheeks)
+  const zoneMouth = grid.slice(704, 1024); // Rows 22..31 (Mouth & Jaw)
+
+  const lbp = computeLbpDescriptor(grid, 32, 32);
+  const chroma = extractSkinChrominance(data);
+
+  return {
+    grid: grid,
+    zones: {
+      eyes: zoneEyes,
+      nose: zoneNose,
+      mouth: zoneMouth
+    },
+    lbp: lbp,
+    chroma: chroma
+  };
+}
+
+// 5. Multi-Feature Biometric Evaluation Engine
+function evaluateBiometricMatch(candidate, profile) {
+  if (!candidate || !profile) {
+    return { isMatch: false, score: 0, percentage: 0, reason: 'missing_profile' };
+  }
+
+  // Handle Legacy Profile Version
+  if (!profile.grid || profile.version !== 2) {
+    if (Array.isArray(profile.signature)) {
+      const candCompact = [];
+      for (let i = 0; i < candidate.grid.length; i += 32) {
+        candCompact.push(candidate.grid[i]);
+      }
+      const zncc = computeZNCC(candCompact, profile.signature);
+      const isMatch = zncc >= 0.76 && candidate.chroma.skinRatio >= 0.20;
+      return {
+        isMatch: isMatch,
+        score: Math.max(0, zncc),
+        percentage: Math.round(Math.max(0, zncc) * 100),
+        isLegacy: true
+      };
+    }
+    return { isMatch: false, score: 0, percentage: 0, reason: 'incompatible' };
+  }
+
+  // High-Security Version 2 Biometric Evaluation
+  const znccFull = computeZNCC(candidate.grid, profile.grid);
+  const znccEyes = computeZNCC(candidate.zones.eyes, profile.zones.eyes);
+  const znccNose = computeZNCC(candidate.zones.nose, profile.zones.nose);
+  const znccMouth = computeZNCC(candidate.zones.mouth, profile.zones.mouth);
+  const lbpSim = computeLbpIntersection(candidate.lbp, profile.lbp);
+  const chromaSim = computeChromaSimilarity(candidate.chroma, profile.chroma);
+
+  const composite = (
+    0.35 * Math.max(0, znccFull) +
+    0.25 * Math.max(0, znccEyes) +
+    0.15 * Math.max(0, znccNose) +
+    0.10 * Math.max(0, znccMouth) +
+    0.15 * lbpSim
+  );
+
+  const percentage = Math.min(100, Math.max(0, Math.round(composite * 100)));
+
+  // Strict Biometric Gates:
+  // 1. Skin tone ratio must prove human face presence
+  const passSkin = candidate.chroma.skinRatio >= 0.15;
+  // 2. Full Face Zero-Mean Correlation >= 0.60
+  const passFull = znccFull >= 0.60;
+  // 3. Eye/Brow Zone Correlation >= 0.45 (blocks imposters with different eye spacing/brows)
+  const passEyes = znccEyes >= 0.45;
+  // 4. LBP Micro-texture Similarity >= 0.58
+  const passLbp = lbpSim >= 0.58;
+  // 5. Chrominance Undertone Similarity >= 0.60
+  const passChroma = chromaSim >= 0.60;
+  // 6. Overall Composite Score >= 0.68
+  const passComposite = composite >= 0.68;
+
+  const isMatch = passSkin && passFull && passEyes && passLbp && passChroma && passComposite;
+
+  return {
+    isMatch: isMatch,
+    score: composite,
+    percentage: percentage,
+    details: {
+      znccFull: Math.round(znccFull * 100),
+      znccEyes: Math.round(znccEyes * 100),
+      lbpSim: Math.round(lbpSim * 100),
+      chromaSim: Math.round(chromaSim * 100)
+    }
+  };
+}
+
+// Backward-compatible signature similarity helper using ZNCC
+function computeSignatureSimilarity(sigA, sigB) {
+  return computeZNCC(sigA, sigB);
 }
 
 // ---------------- Face ID Authentication Scanner ----------------
@@ -535,19 +786,48 @@ async function openAdminFaceIdModal() {
   const placeholder = document.getElementById('admin-face-placeholder');
   const successIcon = document.getElementById('admin-face-success-icon');
   const video = document.getElementById('admin-face-video');
+  const ownerChip = document.getElementById('admin-face-owner-chip');
+  const ownerChipImg = document.getElementById('admin-face-owner-chip-img');
+  const unregisteredBox = document.getElementById('admin-face-unregistered-box');
   const registeredProfile = getRegisteredFaceProfile();
 
+  faceIdScanningActive = false;
+  faceIdConfidenceCounter = 0;
+
+  if (successIcon) successIcon.classList.add('hidden');
+
+  // CRITICAL SECURITY ENFORCEMENT: If no face registered, DO NOT SCAN & DO NOT UNLOCK!
+  if (!registeredProfile) {
+    if (ownerChip) ownerChip.classList.add('hidden');
+    if (unregisteredBox) unregisteredBox.classList.remove('hidden');
+    if (placeholder) placeholder.classList.remove('hidden');
+    if (statusText) {
+      statusText.textContent = '⚠️ មិនទាន់មានទិន្នន័យ Face ID ម្ចាស់ហាងទេ!';
+    }
+    if (statusBadge) {
+      statusBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-950/90 border border-amber-700 text-xs font-bold text-amber-300';
+    }
+    return;
+  }
+
+  // Registered Face Profile Found
+  if (unregisteredBox) unregisteredBox.classList.add('hidden');
+  if (ownerChip) {
+    if (ownerChipImg && registeredProfile.thumbnailDataUrl) {
+      ownerChipImg.src = registeredProfile.thumbnailDataUrl;
+    }
+    ownerChip.classList.remove('hidden');
+  }
+
   if (statusText) {
-    statusText.textContent = registeredProfile ? 'សូមសម្លឹងមើលកាមេរ៉ាដើម្បីផ្ទៀងផ្ទាត់...' : 'កំពុងបើកកាមេរ៉ា...';
+    statusText.textContent = 'សូមសម្លឹងមើលកាមេរ៉ាដើម្បីផ្ទៀងផ្ទាត់...';
   }
   if (statusBadge) {
     statusBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-800 border border-slate-700 text-xs font-bold text-sky-400';
   }
   if (placeholder) placeholder.classList.remove('hidden');
-  if (successIcon) successIcon.classList.add('hidden');
 
   faceIdScanningActive = true;
-  faceIdConfidenceCounter = 0;
 
   try {
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
@@ -569,7 +849,7 @@ async function openAdminFaceIdModal() {
       video.onloadedmetadata = () => {
         video.play().catch(() => {});
         if (placeholder) placeholder.classList.add('hidden');
-        if (statusText) statusText.textContent = registeredProfile ? 'កំពុងស្វែងរក និងផ្ទៀងផ្ទាត់ផ្ទៃមុខ...' : 'កំពុងស្វែងរកផ្ទៃមុខ...';
+        if (statusText) statusText.textContent = 'កំពុងស្វែងរក និងផ្ទៀងផ្ទាត់ផ្ទៃមុខ...';
         startFaceDetectionLoop();
       };
     }
@@ -627,125 +907,70 @@ function startFaceDetectionLoop() {
     return;
   }
 
-  // Modern Shape/Face Detection API if available and no specific profile signature to match
   const registeredProfile = getRegisteredFaceProfile();
-  if (!registeredProfile && ('FaceDetector' in window)) {
-    try {
-      const faceDetector = new window.FaceDetector({ fastMode: true, maxDetectedFaces: 1 });
-      faceDetector.detect(video).then(faces => {
-        if (!faceIdScanningActive) return;
-        if (faces && faces.length > 0) {
-          faceIdConfidenceCounter += 2;
-          if (statusText) statusText.textContent = `ផ្ទៀងផ្ទាត់ផ្ទៃមុខ... ${Math.min(100, Math.round(faceIdConfidenceCounter * 20))}%`;
-          if (statusBadge) {
-            statusBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-teal-950 border border-teal-700 text-xs font-bold text-teal-300';
-          }
-          if (faceIdConfidenceCounter >= 5) {
-            handleFaceIdSuccess();
-            return;
-          }
-        } else {
-          faceIdConfidenceCounter = Math.max(0, faceIdConfidenceCounter - 1);
-          if (statusText) statusText.textContent = 'សូមដាក់ផ្ទៃមុខឱ្យចំរង្វង់ស្កេន...';
-        }
-        if (faceIdScanningActive) {
-          faceIdDetectionTimer = setTimeout(startFaceDetectionLoop, 150);
-        }
-      }).catch(() => {
-        runFallbackFaceDetection(video, canvas);
-      });
-      return;
-    } catch (e) {
-      // Fallback
-    }
+  if (!registeredProfile) {
+    stopFaceIdCamera();
+    const unregisteredBox = document.getElementById('admin-face-unregistered-box');
+    if (unregisteredBox) unregisteredBox.classList.remove('hidden');
+    if (statusText) statusText.textContent = '⚠️ មិនទាន់មាន Face ID ម្ចាស់ហាងទេ!';
+    return;
   }
 
-  runFallbackFaceDetection(video, canvas);
-}
+  // Extract candidate face descriptor using exact center square crop
+  const candidate = extractFaceBiometricDescriptor(video, canvas);
+  if (!candidate || candidate.chroma.skinRatio < 0.12) {
+    faceIdConfidenceCounter = Math.max(0, faceIdConfidenceCounter - 1);
+    if (statusText) statusText.textContent = 'សូមដាក់ផ្ទៃមុខឱ្យចំរង្វង់ស្កេន...';
+    if (statusBadge) {
+      statusBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-800 border border-slate-700 text-xs font-bold text-sky-400';
+    }
+    if (faceIdScanningActive) {
+      faceIdDetectionTimer = setTimeout(startFaceDetectionLoop, 150);
+    }
+    return;
+  }
 
-function runFallbackFaceDetection(video, canvas) {
-  if (!faceIdScanningActive) return;
-  const statusText = document.getElementById('admin-face-status-text');
-  const statusBadge = document.getElementById('admin-face-status-badge');
-  const registeredProfile = getRegisteredFaceProfile();
+  // High-Security Biometric Evaluation
+  const result = evaluateBiometricMatch(candidate, registeredProfile);
 
-  if (canvas && video.videoWidth > 0) {
-    canvas.width = 120;
-    canvas.height = 120;
-    const ctx = canvas.getContext('2d');
-    if (ctx) {
-      ctx.drawImage(video, 0, 0, 120, 120);
-      const frame = ctx.getImageData(30, 30, 60, 60);
-      let totalLuminance = 0;
-      let skinTones = 0;
-      const data = frame.data;
-      for (let i = 0; i < data.length; i += 4) {
-        const r = data[i], g = data[i+1], b = data[i+2];
-        const lum = (0.299 * r + 0.587 * g + 0.114 * b);
-        totalLuminance += lum;
-        // Human skin tone heuristic in RGB space
-        if (r > 60 && g > 40 && b > 20 && r > g && r > b && Math.abs(r - g) > 10) {
-          skinTones++;
-        }
-      }
-      const pixelCount = data.length / 4;
-      const skinRatio = skinTones / pixelCount;
-      const avgLum = totalLuminance / pixelCount;
+  if (result.isMatch) {
+    // Owner matched!
+    const step = result.percentage >= 82 ? 2 : 1;
+    faceIdConfidenceCounter += step;
+    const progressPct = Math.min(100, Math.round(faceIdConfidenceCounter * 18));
+    if (statusText) {
+      statusText.textContent = `✓ ផ្ទៀងផ្ទាត់ផ្ទៃមុខម្ចាស់ហាង... (${result.percentage}%)`;
+    }
+    if (statusBadge) {
+      statusBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-950 border border-emerald-600 text-xs font-bold text-emerald-300';
+    }
 
-      const hasFaceFeatures = skinRatio > 0.15 && avgLum > 35 && avgLum < 235;
-
-      if (hasFaceFeatures) {
-        // If a specific face profile is registered, compare against it
-        if (registeredProfile && Array.isArray(registeredProfile.signature)) {
-          canvas.width = 16;
-          canvas.height = 16;
-          ctx.drawImage(video, 0, 0, 16, 16);
-          const candData = ctx.getImageData(0, 0, 16, 16).data;
-          const candidateSig = [];
-          for (let i = 0; i < candData.length; i += 8) {
-            const r = candData[i], g = candData[i+1], b = candData[i+2];
-            candidateSig.push(Math.round(0.299 * r + 0.587 * g + 0.114 * b));
-          }
-
-          const sim = computeSignatureSimilarity(candidateSig, registeredProfile.signature);
-          if (sim >= 0.72) {
-            faceIdConfidenceCounter += 2;
-            const pct = Math.min(100, Math.round(faceIdConfidenceCounter * 20));
-            if (statusText) statusText.textContent = `ផ្ទៀងផ្ទាត់ផ្ទៃមុខម្ចាស់ហាង... ${pct}%`;
-            if (statusBadge) {
-              statusBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-teal-950 border border-teal-700 text-xs font-bold text-teal-300';
-            }
-            if (faceIdConfidenceCounter >= 5) {
-              handleFaceIdSuccess();
-              return;
-            }
-          } else {
-            faceIdConfidenceCounter = Math.max(0, faceIdConfidenceCounter - 1);
-            if (statusText) statusText.textContent = '⚠️ ផ្ទៃមុខមិនទាន់ត្រូវគ្នាទេ សូមសម្លឹងមើលកាមេរ៉ា...';
-          }
-        } else {
-          // Default face verification when not specifically enrolled
-          faceIdConfidenceCounter++;
-          const pct = Math.min(100, Math.round(faceIdConfidenceCounter * 20));
-          if (statusText) statusText.textContent = `ផ្ទៀងផ្ទាត់ផ្ទៃមុខ... ${pct}%`;
-          if (statusBadge) {
-            statusBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-teal-950 border border-teal-700 text-xs font-bold text-teal-300';
-          }
-          if (faceIdConfidenceCounter >= 5) {
-            handleFaceIdSuccess();
-            return;
-          }
-        }
+    if (faceIdConfidenceCounter >= 6) {
+      handleFaceIdSuccess();
+      return;
+    }
+  } else {
+    // Non-matching person (imposter or bystander)
+    faceIdConfidenceCounter = Math.max(0, faceIdConfidenceCounter - 2);
+    if (statusText) {
+      if (candidate.chroma.skinRatio >= 0.18) {
+        statusText.textContent = `❌ ផ្ទៃមុខមិនត្រូវគ្នាទេ (${result.percentage}%) — មិនអនុញ្ញាត!`;
       } else {
-        faceIdConfidenceCounter = Math.max(0, faceIdConfidenceCounter - 1);
-        if (statusText) statusText.textContent = 'សូមដាក់ផ្ទៃមុខឱ្យចំរង្វង់ស្កេន...';
+        statusText.textContent = 'សូមដាក់ផ្ទៃមុខឱ្យចំរង្វង់ស្កេន...';
       }
+    }
+    if (statusBadge) {
+      statusBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-950/90 border border-rose-800 text-xs font-bold text-rose-300';
     }
   }
 
   if (faceIdScanningActive) {
-    faceIdDetectionTimer = setTimeout(startFaceDetectionLoop, 150);
+    faceIdDetectionTimer = setTimeout(startFaceDetectionLoop, 140);
   }
+}
+
+function runFallbackFaceDetection(video, canvas) {
+  startFaceDetectionLoop();
 }
 
 function handleFaceIdSuccess() {
@@ -762,7 +987,6 @@ function handleFaceIdSuccess() {
     successIcon.classList.remove('hidden');
   }
 
-  // Play subtle sound if available
   if (typeof playOrderNotificationChime === 'function') {
     try { playOrderNotificationChime(); } catch (e) {}
   }
@@ -771,7 +995,6 @@ function handleFaceIdSuccess() {
     stopFaceIdCamera();
     closeAdminFaceIdModal();
 
-    // Authenticate session
     sessionStorage.setItem(ADMIN_AUTH_SESSION_KEY, 'true');
     const lockModal = document.getElementById('admin-pin-lock-modal');
     if (lockModal) {
@@ -800,7 +1023,6 @@ async function triggerNativeBiometrics() {
     const challenge = new Uint8Array(32);
     window.crypto.getRandomValues(challenge);
 
-    // Prompt user verification
     const cred = await navigator.credentials.create({
       publicKey: {
         challenge: challenge,

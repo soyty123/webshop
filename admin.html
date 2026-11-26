@@ -3786,7 +3786,13 @@
         <span class="text-2xl animate-pulse">🧑‍💼</span>
         <h3 class="text-lg font-black text-white">ស្កេន Face ID</h3>
       </div>
-      <p class="text-xs text-slate-400 mb-5">សូមដាក់ផ្ទៃមុខឱ្យចំរង្វង់ស្កេន ដើម្បីបើកសោ Admin</p>
+      <p class="text-xs text-slate-400 mb-3">សូមដាក់ផ្ទៃមុខឱ្យចំរង្វង់ស្កេន ដើម្បីបើកសោ Admin</p>
+
+      <!-- Registered Face Owner Chip (Shown when registered) -->
+      <div id="admin-face-owner-chip" class="hidden mb-3 inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-800/90 border border-slate-700 text-slate-300 text-[11px] font-medium mx-auto">
+        <img id="admin-face-owner-chip-img" class="w-5 h-5 rounded-full object-cover border border-emerald-400" alt="Owner Face" />
+        <span>ផ្ទៀងផ្ទាត់៖ <strong class="text-emerald-400">ម្ចាស់ហាង EduShop</strong></span>
+      </div>
 
       <!-- Video & Scanner Frame -->
       <div class="relative w-56 h-56 mx-auto rounded-full overflow-hidden border-4 border-dashed border-sky-400 shadow-2xl shadow-sky-500/20 bg-black flex items-center justify-center">
@@ -3811,11 +3817,28 @@
       </div>
 
       <!-- Status Indicator -->
-      <div class="mt-5 mb-4">
+      <div class="mt-4 mb-2">
         <div id="admin-face-status-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-800 border border-slate-700 text-xs font-bold text-sky-400">
           <span class="w-2 h-2 rounded-full bg-sky-400 animate-ping"></span>
           <span id="admin-face-status-text">កំពុងស្វែងរកផ្ទៃមុខ...</span>
         </div>
+      </div>
+
+      <!-- Unregistered Warning Notice Box (Shown when no face profile exists) -->
+      <div id="admin-face-unregistered-box" class="hidden my-2.5 p-3.5 bg-amber-950/80 border border-amber-600/80 rounded-2xl text-left text-amber-200 text-xs shadow-lg animate-scale-up">
+        <div class="flex items-start gap-2.5">
+          <span class="text-xl flex-shrink-0">⚠️</span>
+          <div>
+            <div class="font-bold text-amber-100 text-xs mb-0.5">មិនទាន់បានកត់ត្រា Face ID ម្ចាស់ហាងនៅឡើយទេ!</div>
+            <div class="text-[11px] text-amber-300/90 leading-relaxed">ដើម្បីការពារសុវត្ថិភាព មិនអនុញ្ញាតឱ្យផ្ទៃមុខទូទៅដោះសោឡើយ។ សូមចុះឈ្មោះស្កេនផ្ទៃមុខម្ចាស់ហាងជាមុនសិន ឬប្រើប្រាស់លេខកូដ PIN។</div>
+          </div>
+        </div>
+        <button 
+          type="button" 
+          onclick="closeAdminFaceIdModal(); switchSecuritySettingsTab('face'); openAdminPinSettingsModal();" 
+          class="mt-2.5 w-full py-2 px-3 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white rounded-xl text-xs font-black transition flex items-center justify-center gap-1.5 shadow-md shadow-emerald-600/20 cursor-pointer">
+          <span>📸</span> <span>ស្កេនចុះឈ្មោះ Face ID ឥឡូវនេះ</span>
+        </button>
       </div>
 
       <!-- Alternative Action: Switch to PIN -->
@@ -3947,7 +3970,7 @@
               <span>⚠️</span> <span>មិនទាន់បានកត់ត្រាផ្ទៃមុខ</span>
             </div>
             <div id="face-id-registered-date" class="text-[11px] text-slate-500 font-medium">
-              ប្រើប្រាស់ទម្រង់ស្កេនទូទៅ (Default Detection)
+              មិនទាន់បានកត់ត្រា Face ID (Unenrolled)
             </div>
           </div>
         </div>
