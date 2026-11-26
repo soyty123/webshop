@@ -58,6 +58,17 @@
 
       <!-- Action Buttons -->
       <div class="flex items-center gap-2.5">
+        <!-- Lock Admin Dashboard Button -->
+        <button 
+          id="btn-lock-admin"
+          type="button"
+          onclick="lockAdminDashboard()" 
+          title="ចាក់សោ Dashboard (Lock Screen)"
+          class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-800 hover:bg-rose-950/70 text-slate-300 hover:text-rose-200 border border-slate-700 hover:border-rose-600/50 text-xs font-semibold transition active:scale-95 shadow-sm cursor-pointer">
+          <span>🔒</span>
+          <span class="hidden sm:inline">ចាក់សោ (Lock)</span>
+        </button>
+
         <!-- View Live User Web Shop Button -->
         <a 
           href="index.html" 
@@ -349,6 +360,19 @@
               <span class="truncate">ដំឡើង Admin</span>
             </div>
             <span class="text-[10px] bg-indigo-800 text-indigo-200 px-2 py-0.5 rounded font-bold">PWA App</span>
+          </button>
+          <!-- 14. 🔒 សុវត្ថិភាព PIN Code -->
+          <button 
+            id="btn-admin-pin-settings"
+            type="button"
+            onclick="openAdminPinSettingsModal()" 
+            title="កំណត់ ឬផ្លាស់ប្តូរលេខកូដសម្ងាត់ PIN ការពារ Dashboard"
+            class="w-full px-3.5 py-2.5 rounded-xl text-xs font-semibold transition flex items-center justify-between gap-2 text-slate-300 hover:text-white hover:bg-slate-800/80 cursor-pointer group text-left">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="text-base flex-shrink-0">🔒</span>
+              <span class="truncate">សុវត្ថិភាព PIN Code</span>
+            </div>
+            <span class="text-[10px] bg-rose-950/80 text-rose-300 border border-rose-700/40 px-2 py-0.5 rounded font-bold">Security</span>
           </button>
         </nav>
       </div>
@@ -3664,6 +3688,145 @@
         </div>
       </div>
 
+    </div>
+  </div>
+
+  <!-- ================= ADMIN PIN AUTHENTICATION LOCK MODAL ================= -->
+  <div id="admin-pin-lock-modal" class="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-slate-950/90 backdrop-blur-xl animate-fade-in hidden">
+    <div class="bg-white rounded-3xl max-w-sm w-full overflow-hidden shadow-2xl border border-slate-100 flex flex-col p-6 sm:p-7 text-center animate-scale-up">
+      <div class="w-16 h-16 rounded-2xl bg-gradient-to-tr from-sky-600 to-indigo-600 text-white flex items-center justify-center text-3xl mx-auto mb-4 shadow-lg shadow-sky-600/30">
+        🔐
+      </div>
+      <h2 class="text-lg font-black text-slate-900 leading-tight">ផ្ទាំងគ្រប់គ្រង EduShop</h2>
+      <p class="text-xs text-slate-500 mt-1 mb-5">សូមបញ្ចូលលេខកូដសម្ងាត់ PIN ដើម្បីចូលប្រើប្រាស់</p>
+
+      <!-- PIN Input Display -->
+      <div class="relative mb-3">
+        <input 
+          type="password" 
+          id="admin-pin-input" 
+          maxlength="8" 
+          inputmode="numeric" 
+          pattern="[0-9]*" 
+          autocomplete="off" 
+          placeholder="••••••" 
+          class="w-full text-center text-2xl font-mono tracking-widest py-3 px-4 bg-slate-50 border-2 border-slate-200 rounded-2xl font-black text-slate-800 focus:bg-white focus:border-sky-500 focus:outline-none transition shadow-inner"
+          onkeydown="if(event.key==='Enter') submitAdminPin()"
+        />
+        <button 
+          type="button" 
+          onclick="toggleAdminPinVisibility()" 
+          title="បង្ហាញ/លាក់ PIN" 
+          class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-sm p-1.5 cursor-pointer">
+          👁️
+        </button>
+      </div>
+
+      <!-- Error Message -->
+      <div id="admin-pin-error" class="text-xs text-rose-600 font-bold mb-3 hidden flex items-center justify-center gap-1">
+        <span>⚠️</span> <span id="admin-pin-error-text">លេខកូដ PIN មិនត្រឹមត្រូវទេ!</span>
+      </div>
+
+      <!-- Quick Numeric Keypad (for mobile / touchscreen) -->
+      <div class="grid grid-cols-3 gap-2 mb-4">
+        <button type="button" onclick="appendAdminPinDigit('1')" class="py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-black text-base transition active:scale-95 cursor-pointer">1</button>
+        <button type="button" onclick="appendAdminPinDigit('2')" class="py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-black text-base transition active:scale-95 cursor-pointer">2</button>
+        <button type="button" onclick="appendAdminPinDigit('3')" class="py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-black text-base transition active:scale-95 cursor-pointer">3</button>
+        <button type="button" onclick="appendAdminPinDigit('4')" class="py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-black text-base transition active:scale-95 cursor-pointer">4</button>
+        <button type="button" onclick="appendAdminPinDigit('5')" class="py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-black text-base transition active:scale-95 cursor-pointer">5</button>
+        <button type="button" onclick="appendAdminPinDigit('6')" class="py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-black text-base transition active:scale-95 cursor-pointer">6</button>
+        <button type="button" onclick="appendAdminPinDigit('7')" class="py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-black text-base transition active:scale-95 cursor-pointer">7</button>
+        <button type="button" onclick="appendAdminPinDigit('8')" class="py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-black text-base transition active:scale-95 cursor-pointer">8</button>
+        <button type="button" onclick="appendAdminPinDigit('9')" class="py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-black text-base transition active:scale-95 cursor-pointer">9</button>
+        <button type="button" onclick="clearAdminPin()" class="py-3 rounded-xl bg-slate-200/70 hover:bg-slate-300 text-slate-600 font-bold text-xs transition active:scale-95 cursor-pointer">C</button>
+        <button type="button" onclick="appendAdminPinDigit('0')" class="py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-black text-base transition active:scale-95 cursor-pointer">0</button>
+        <button type="button" onclick="backspaceAdminPin()" class="py-3 rounded-xl bg-slate-200/70 hover:bg-slate-300 text-slate-600 font-bold text-xs transition active:scale-95 cursor-pointer">⌫</button>
+      </div>
+
+      <!-- Action Button -->
+      <button 
+        type="button" 
+        onclick="submitAdminPin()" 
+        class="w-full py-3 bg-gradient-to-r from-sky-600 via-indigo-600 to-sky-700 hover:from-sky-700 hover:to-indigo-700 text-white rounded-xl text-sm font-black transition shadow-lg shadow-sky-600/30 active:scale-95 cursor-pointer">
+        <span>🔓 បើកសោចូលប្រើប្រាស់ (Unlock)</span>
+      </button>
+
+      <div class="mt-4 pt-3 border-t border-slate-100 text-[11px] text-slate-400">
+        លេខ PIN ដើមគឺ៖ <span class="font-mono font-bold text-slate-600">123456</span> (អាចប្តូរបានក្នុង Settings)
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= ADMIN PIN SETTINGS MODAL ================= -->
+  <div id="admin-pin-settings-modal" onclick="if(event.target.id==='admin-pin-settings-modal') closeAdminPinSettingsModal()" class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 modal-backdrop hidden animate-fade-in">
+    <div class="bg-white rounded-3xl max-w-md w-full overflow-hidden shadow-2xl border border-slate-200 flex flex-col max-h-[92vh]">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-900 text-white">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-2xl bg-slate-800 text-rose-400 flex items-center justify-center text-xl shadow-xs border border-slate-700">
+            🔒
+          </div>
+          <div>
+            <h3 class="font-bold text-white text-sm sm:text-base">កំណត់លេខសម្ងាត់ PIN ការពារ</h3>
+            <p class="text-xs text-slate-400">ការពារផ្ទាំងគ្រប់គ្រងមិនឱ្យអ្នកដទៃចូលមើល</p>
+          </div>
+        </div>
+        <button onclick="closeAdminPinSettingsModal()" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center text-sm font-bold transition cursor-pointer" title="បិទ">
+          ✕
+        </button>
+      </div>
+
+      <form id="admin-pin-settings-form" onsubmit="saveNewAdminPin(event)" class="p-5 overflow-y-auto space-y-4 flex-1">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">លេខកូដ PIN បច្ចុប្បន្ន (Current PIN)</label>
+          <input 
+            type="password" 
+            id="pin-settings-current" 
+            required 
+            maxlength="8" 
+            placeholder="បញ្ចូលលេខ PIN ចាស់ (ដើមគឺ 123456)" 
+            class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-mono font-bold text-slate-800 focus:bg-white focus:ring-2 focus:ring-sky-500 focus:outline-none transition"
+          />
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">លេខកូដ PIN ថ្មី (New PIN - ៤ ទៅ ៨ ខ្ទង់)</label>
+          <input 
+            type="password" 
+            id="pin-settings-new" 
+            required 
+            maxlength="8" 
+            pattern="[0-9]{4,8}" 
+            placeholder="បញ្ចូលលេខ PIN ថ្មី..." 
+            class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-mono font-bold text-slate-800 focus:bg-white focus:ring-2 focus:ring-sky-500 focus:outline-none transition"
+          />
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">ផ្ទៀងផ្ទាត់លេខកូដ PIN ថ្មី (Confirm New PIN)</label>
+          <input 
+            type="password" 
+            id="pin-settings-confirm" 
+            required 
+            maxlength="8" 
+            pattern="[0-9]{4,8}" 
+            placeholder="បញ្ចូលលេខ PIN ថ្មីម្តងទៀត..." 
+            class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-mono font-bold text-slate-800 focus:bg-white focus:ring-2 focus:ring-sky-500 focus:outline-none transition"
+          />
+        </div>
+
+        <div class="p-3 bg-amber-50 rounded-xl border border-amber-200 text-[11px] text-amber-900 leading-relaxed">
+          💡 <strong>ចំណាំ៖</strong> លេខកូដ PIN នេះត្រូវបានរក្សាទុកដោយសុវត្ថិភាពក្នុង Browser របស់អ្នក។ សូមចងចាំលេខ PIN នេះឱ្យបានច្បាស់លាស់។
+        </div>
+
+        <div class="pt-2 flex items-center justify-end gap-2.5 border-t border-slate-100">
+          <button type="button" onclick="closeAdminPinSettingsModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 text-xs font-semibold hover:bg-slate-100 transition cursor-pointer">
+            បោះបង់
+          </button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-sky-600 to-indigo-600 hover:from-sky-700 hover:to-indigo-700 text-white text-xs font-black transition shadow-md shadow-sky-600/25 active:scale-95 cursor-pointer">
+            💾 រក្សាទុកលេខ PIN ថ្មី
+          </button>
+        </div>
+      </form>
     </div>
   </div>
 

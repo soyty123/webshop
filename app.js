@@ -17,6 +17,17 @@ const WISHLIST_STORAGE_KEY = 'edushop_wishlist_data';
 const TELEGRAM_BOT_STORAGE_KEY = 'edushop_telegram_bot_settings';
 const EXCHANGE_RATE = 4000; // 1 USD = 4,000 KHR
 
+// HTML Sanitizer for XSS Prevention
+function escapeHtml(str) {
+  if (str === null || str === undefined) return '';
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
 // Available Coupons (ប្រព័ន្ធលេខកូដបញ្ចុះតម្លៃ)
 const AVAILABLE_COUPONS = [
   { code: 'TEACHER2026', type: 'percent', value: 5, label: 'បញ្ចុះតម្លៃពិសេស ៥% (5% Off)' },
@@ -6604,7 +6615,7 @@ function searchCustomerOrder() {
       <div class="p-6 text-center bg-slate-50 rounded-2xl border border-slate-200">
         <span class="text-4xl block mb-2">🔍</span>
         <h4 class="font-bold text-slate-800 text-sm mb-1">រកមិនឃើញទិន្នន័យនៃការបញ្ជាទិញ</h4>
-        <p class="text-xs text-slate-500 mb-3">មិនមានការកុម្ម៉ង់ណាដែលត្រូវនឹង «${rawQuery}» ឡើយ។</p>
+        <p class="text-xs text-slate-500 mb-3">មិនមានការកុម្ម៉ង់ណាដែលត្រូវនឹង «${escapeHtml(rawQuery)}» ឡើយ។</p>
         <p class="text-[11px] text-slate-400">សូមពិនិត្យមើលលេខទូរស័ព្ទ ឬឆាតសួរក្រុមការងារតាម Telegram៖ <strong>031 971 1333</strong></p>
       </div>
     `;
