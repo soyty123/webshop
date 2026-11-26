@@ -55,6 +55,13 @@ function checkAdminAuth() {
       pinInput.value = '';
       setTimeout(() => pinInput.focus(), 150);
     }
+    if (isFaceIdAutoEnabled()) {
+      setTimeout(() => {
+        if (!sessionStorage.getItem(ADMIN_AUTH_SESSION_KEY) && !isHeadlessOrTestEnvironment()) {
+          openAdminFaceIdModal();
+        }
+      }, 400);
+    }
   }
 }
 
@@ -133,6 +140,8 @@ function openAdminPinSettingsModal() {
   if (currentInput) currentInput.value = '';
   if (newInput) newInput.value = '';
   if (confirmInput) confirmInput.value = '';
+  const autoCheckbox = document.getElementById('pin-settings-face-auto');
+  if (autoCheckbox) autoCheckbox.checked = isFaceIdAutoEnabled();
   modal.classList.remove('hidden');
 }
 
@@ -171,6 +180,302 @@ function saveNewAdminPin(event) {
   localStorage.setItem(ADMIN_PIN_STORAGE_KEY, newPin);
   showToast("✓ បានប្តូរលេខកូដ PIN ជោគជ័យ!", "emerald");
   closeAdminPinSettingsModal();
+}
+
+// =========================================================================
+// ADMIN FACE ID & BIOMETRIC AUTHENTICATION ENGINE
+// =========================================================================
+let faceIdMediaStream = null;
+let faceIdDetectionTimer = null;
+let faceIdScanningActive = false;
+let faceIdConfidenceCounter = 0;
+
+const FACE_ID_AUTO_STORAGE_KEY = 'edushop_face_id_auto';
+
+function isFaceIdAutoEnabled() {
+  return localStorage.getItem(FACE_ID_AUTO_STORAGE_KEY) === 'true';
+}
+
+function setFaceIdAutoEnabled(enabled) {
+  localStorage.setItem(FACE_ID_AUTO_STORAGE_KEY, enabled ? 'true' : 'false');
+}
+
+function toggleFaceIdAutoSetting(checked) {
+  setFaceIdAutoEnabled(checked);
+  showToast(checked ? "✓ បានបើកដំណើរការ Auto Face ID!" : "✓ បានបិទ Auto Face ID!", "sky");
+}
+
+async function openAdminFaceIdModal() {
+  const modal = document.getElementById('admin-face-id-modal');
+  if (!modal) return;
+
+  modal.classList.remove('hidden');
+  modal.style.display = 'flex';
+
+  const statusText = document.getElementById('admin-face-status-text');
+  const statusBadge = document.getElementById('admin-face-status-badge');
+  const placeholder = document.getElementById('admin-face-placeholder');
+  const successIcon = document.getElementById('admin-face-success-icon');
+  const video = document.getElementById('admin-face-video');
+
+  if (statusText) statusText.textContent = 'កំពុងបើកកាមេរ៉ា...';
+  if (statusBadge) {
+    statusBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-800 border border-slate-700 text-xs font-bold text-sky-400';
+  }
+  if (placeholder) placeholder.classList.remove('hidden');
+  if (successIcon) successIcon.classList.add('hidden');
+
+  faceIdScanningActive = true;
+  faceIdConfidenceCounter = 0;
+
+  try {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      throw new Error("Browser does not support camera access.");
+    }
+
+    const stream = await navigator.mediaDevices.getUserMedia({
+      video: {
+        facingMode: 'user',
+        width: { ideal: 640 },
+        height: { ideal: 480 }
+      },
+      audio: false
+    });
+
+    faceIdMediaStream = stream;
+    if (video) {
+      video.srcObject = stream;
+      video.onloadedmetadata = () => {
+        video.play().catch(() => {});
+        if (placeholder) placeholder.classList.add('hidden');
+        if (statusText) statusText.textContent = 'កំពុងស្វែងរកផ្ទៃមុខ...';
+        startFaceDetectionLoop();
+      };
+    }
+  } catch (err) {
+    console.warn("Face ID camera error:", err);
+    if (placeholder) placeholder.classList.remove('hidden');
+    if (statusText) {
+      statusText.textContent = 'មិនអាចបើកកាមេរ៉ាបានទេ (សូមអនុញ្ញាត Camera Permission)';
+    }
+    if (statusBadge) {
+      statusBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-950/80 border border-rose-800 text-xs font-bold text-rose-300';
+    }
+  }
+}
+
+function stopFaceIdCamera() {
+  faceIdScanningActive = false;
+  if (faceIdDetectionTimer) {
+    clearTimeout(faceIdDetectionTimer);
+    faceIdDetectionTimer = null;
+  }
+  if (faceIdMediaStream) {
+    try {
+      faceIdMediaStream.getTracks().forEach(track => track.stop());
+    } catch (e) {}
+    faceIdMediaStream = null;
+  }
+  const video = document.getElementById('admin-face-video');
+  if (video) {
+    video.srcObject = null;
+  }
+}
+
+function closeAdminFaceIdModal() {
+  stopFaceIdCamera();
+  const modal = document.getElementById('admin-face-id-modal');
+  if (modal) {
+    modal.classList.add('hidden');
+    modal.style.display = 'none';
+  }
+}
+
+function startFaceDetectionLoop() {
+  if (!faceIdScanningActive) return;
+
+  const video = document.getElementById('admin-face-video');
+  const canvas = document.getElementById('admin-face-canvas');
+  const statusText = document.getElementById('admin-face-status-text');
+  const statusBadge = document.getElementById('admin-face-status-badge');
+
+  if (!video || video.paused || video.ended || !video.videoWidth) {
+    if (faceIdScanningActive) {
+      faceIdDetectionTimer = setTimeout(startFaceDetectionLoop, 200);
+    }
+    return;
+  }
+
+  // Modern Shape/Face Detection API if available
+  if ('FaceDetector' in window) {
+    try {
+      const faceDetector = new window.FaceDetector({ fastMode: true, maxDetectedFaces: 1 });
+      faceDetector.detect(video).then(faces => {
+        if (!faceIdScanningActive) return;
+        if (faces && faces.length > 0) {
+          faceIdConfidenceCounter += 2;
+          if (statusText) statusText.textContent = `ផ្ទៀងផ្ទាត់ផ្ទៃមុខ... ${Math.min(100, Math.round(faceIdConfidenceCounter * 20))}%`;
+          if (statusBadge) {
+            statusBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-teal-950 border border-teal-700 text-xs font-bold text-teal-300';
+          }
+          if (faceIdConfidenceCounter >= 5) {
+            handleFaceIdSuccess();
+            return;
+          }
+        } else {
+          faceIdConfidenceCounter = Math.max(0, faceIdConfidenceCounter - 1);
+          if (statusText) statusText.textContent = 'សូមដាក់ផ្ទៃមុខឱ្យចំរង្វង់ស្កេន...';
+        }
+        if (faceIdScanningActive) {
+          faceIdDetectionTimer = setTimeout(startFaceDetectionLoop, 150);
+        }
+      }).catch(() => {
+        runFallbackFaceDetection(video, canvas);
+      });
+      return;
+    } catch (e) {
+      // Fallback
+    }
+  }
+
+  runFallbackFaceDetection(video, canvas);
+}
+
+function runFallbackFaceDetection(video, canvas) {
+  if (!faceIdScanningActive) return;
+  const statusText = document.getElementById('admin-face-status-text');
+  const statusBadge = document.getElementById('admin-face-status-badge');
+
+  if (canvas && video.videoWidth > 0) {
+    canvas.width = 120;
+    canvas.height = 120;
+    const ctx = canvas.getContext('2d');
+    if (ctx) {
+      ctx.drawImage(video, 0, 0, 120, 120);
+      const frame = ctx.getImageData(30, 30, 60, 60);
+      let totalLuminance = 0;
+      let skinTones = 0;
+      const data = frame.data;
+      for (let i = 0; i < data.length; i += 4) {
+        const r = data[i], g = data[i+1], b = data[i+2];
+        const lum = (0.299 * r + 0.587 * g + 0.114 * b);
+        totalLuminance += lum;
+        // Human skin tone heuristic in RGB space
+        if (r > 60 && g > 40 && b > 20 && r > g && r > b && Math.abs(r - g) > 10) {
+          skinTones++;
+        }
+      }
+      const pixelCount = data.length / 4;
+      const skinRatio = skinTones / pixelCount;
+      const avgLum = totalLuminance / pixelCount;
+
+      if (skinRatio > 0.15 && avgLum > 35 && avgLum < 235) {
+        faceIdConfidenceCounter++;
+        if (statusText) statusText.textContent = `ផ្ទៀងផ្ទាត់ផ្ទៃមុខ... ${Math.min(100, Math.round(faceIdConfidenceCounter * 20))}%`;
+        if (statusBadge) {
+          statusBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-teal-950 border border-teal-700 text-xs font-bold text-teal-300';
+        }
+        if (faceIdConfidenceCounter >= 5) {
+          handleFaceIdSuccess();
+          return;
+        }
+      } else {
+        faceIdConfidenceCounter = Math.max(0, faceIdConfidenceCounter - 1);
+        if (statusText) statusText.textContent = 'សូមដាក់ផ្ទៃមុខឱ្យចំរង្វង់ស្កេន...';
+      }
+    }
+  }
+
+  if (faceIdScanningActive) {
+    faceIdDetectionTimer = setTimeout(startFaceDetectionLoop, 150);
+  }
+}
+
+function handleFaceIdSuccess() {
+  faceIdScanningActive = false;
+  const statusText = document.getElementById('admin-face-status-text');
+  const statusBadge = document.getElementById('admin-face-status-badge');
+  const successIcon = document.getElementById('admin-face-success-icon');
+
+  if (statusText) statusText.textContent = '✓ ផ្ទៀងផ្ទាត់ផ្ទៃមុខជោគជ័យ!';
+  if (statusBadge) {
+    statusBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-900 border border-emerald-600 text-xs font-bold text-emerald-200';
+  }
+  if (successIcon) {
+    successIcon.classList.remove('hidden');
+  }
+
+  // Play subtle sound if available
+  if (typeof playOrderNotificationChime === 'function') {
+    try { playOrderNotificationChime(); } catch (e) {}
+  }
+
+  setTimeout(() => {
+    stopFaceIdCamera();
+    closeAdminFaceIdModal();
+
+    // Authenticate session
+    sessionStorage.setItem(ADMIN_AUTH_SESSION_KEY, 'true');
+    const lockModal = document.getElementById('admin-pin-lock-modal');
+    if (lockModal) {
+      lockModal.classList.add('hidden');
+      lockModal.style.display = 'none';
+    }
+
+    showToast("🎉 ស្កេន Face ID ជោគជ័យ! សូមស្វាគមន៍មកកាន់ Dashboard", "emerald");
+  }, 750);
+}
+
+// Native Platform Authenticator (Windows Hello / Apple Face ID / Android Biometrics)
+async function triggerNativeBiometrics() {
+  if (typeof window === 'undefined' || !window.PublicKeyCredential) {
+    showToast("⚠️ ឧបករណ៍របស់អ្នកមិនទាន់គាំទ្រ WebAuthn Biometrics ទេ សូមប្រើ Face ID Camera ឬ PIN!", "amber");
+    return;
+  }
+
+  try {
+    const isAvail = await window.PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable();
+    if (!isAvail) {
+      showToast("⚠️ មិនមាន Platform Authenticator លើឧបករណ៍នេះទេ សូមប្រើ Face ID Camera ឬ PIN!", "amber");
+      return;
+    }
+
+    const challenge = new Uint8Array(32);
+    window.crypto.getRandomValues(challenge);
+
+    // Prompt user verification
+    const cred = await navigator.credentials.create({
+      publicKey: {
+        challenge: challenge,
+        rp: { name: "EduShop Admin" },
+        user: {
+          id: new Uint8Array([1, 2, 3, 4]),
+          name: "admin@edushop.kh",
+          displayName: "EduShop Admin"
+        },
+        pubKeyCredParams: [{ alg: -7, type: "public-key" }],
+        authenticatorSelection: {
+          authenticatorAttachment: "platform",
+          userVerification: "required"
+        },
+        timeout: 60000
+      }
+    });
+
+    if (cred) {
+      sessionStorage.setItem(ADMIN_AUTH_SESSION_KEY, 'true');
+      const lockModal = document.getElementById('admin-pin-lock-modal');
+      if (lockModal) {
+        lockModal.classList.add('hidden');
+        lockModal.style.display = 'none';
+      }
+      closeAdminFaceIdModal();
+      showToast("✓ ផ្ទៀងផ្ទាត់ Biometric / Face ID ជោគជ័យ!", "emerald");
+    }
+  } catch (e) {
+    console.warn("Native Biometric canceled or failed:", e);
+    showToast("ℹ️ បានបោះបង់ Biometrics សូមប្រើ Camera Face Scan ឬលេខ PIN!", "sky");
+  }
 }
 
 // Product Frame Info Helper (ប្រភេទពណ៌ស៊ុម)

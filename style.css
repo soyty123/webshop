@@ -2337,6 +2337,27 @@ body.night-mode .cat-btn:not(.active) span[id^="user-count"] {
   animation: spinSlow 12s linear infinite;
 }
 
+/* Face ID Scanner Laser Animation */
+@keyframes faceLaserSweep {
+  0% {
+    top: 6%;
+    opacity: 0.3;
+  }
+  50% {
+    top: 92%;
+    opacity: 1;
+  }
+  100% {
+    top: 6%;
+    opacity: 0.3;
+  }
+}
+
+.animate-face-laser {
+  animation: faceLaserSweep 2.2s ease-in-out infinite;
+}
+
+
 
 
 
