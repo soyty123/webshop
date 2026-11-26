@@ -185,12 +185,27 @@ function saveNewAdminPin(event) {
 // =========================================================================
 // ADMIN FACE ID & BIOMETRIC AUTHENTICATION ENGINE
 // =========================================================================
+const REGISTERED_FACE_STORAGE_KEY = 'edushop_registered_face_profile';
+const FACE_ID_AUTO_STORAGE_KEY = 'edushop_face_id_auto';
+
 let faceIdMediaStream = null;
 let faceIdDetectionTimer = null;
 let faceIdScanningActive = false;
 let faceIdConfidenceCounter = 0;
 
-const FACE_ID_AUTO_STORAGE_KEY = 'edushop_face_id_auto';
+let faceEnrollMediaStream = null;
+let faceEnrollCountdownTimer = null;
+let capturedEnrollmentProfile = null;
+let currentSecuritySettingsTab = 'pin';
+
+function getRegisteredFaceProfile() {
+  try {
+    const raw = localStorage.getItem(REGISTERED_FACE_STORAGE_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch (e) {
+    return null;
+  }
+}
 
 function isFaceIdAutoEnabled() {
   return localStorage.getItem(FACE_ID_AUTO_STORAGE_KEY) === 'true';
@@ -205,6 +220,309 @@ function toggleFaceIdAutoSetting(checked) {
   showToast(checked ? "✓ បានបើកដំណើរការ Auto Face ID!" : "✓ បានបិទ Auto Face ID!", "sky");
 }
 
+function switchSecuritySettingsTab(tab) {
+  currentSecuritySettingsTab = tab || 'pin';
+  const btnPin = document.getElementById('btn-tab-security-pin');
+  const btnFace = document.getElementById('btn-tab-security-face');
+  const formPin = document.getElementById('admin-pin-settings-form');
+  const panelFace = document.getElementById('admin-face-manage-panel');
+
+  if (currentSecuritySettingsTab === 'face') {
+    if (btnFace) btnFace.className = 'flex-1 py-2 px-3 rounded-xl text-xs font-black transition bg-slate-900 text-white shadow-xs cursor-pointer flex items-center justify-center gap-1.5';
+    if (btnPin) btnPin.className = 'flex-1 py-2 px-3 rounded-xl text-xs font-bold transition text-slate-600 hover:text-slate-900 hover:bg-slate-200/80 cursor-pointer flex items-center justify-center gap-1.5';
+    if (formPin) formPin.classList.add('hidden');
+    if (panelFace) {
+      panelFace.classList.remove('hidden');
+      updateFaceIdManagementUI();
+    }
+  } else {
+    if (btnPin) btnPin.className = 'flex-1 py-2 px-3 rounded-xl text-xs font-black transition bg-slate-900 text-white shadow-xs cursor-pointer flex items-center justify-center gap-1.5';
+    if (btnFace) btnFace.className = 'flex-1 py-2 px-3 rounded-xl text-xs font-bold transition text-slate-600 hover:text-slate-900 hover:bg-slate-200/80 cursor-pointer flex items-center justify-center gap-1.5';
+    if (formPin) formPin.classList.remove('hidden');
+    if (panelFace) panelFace.classList.add('hidden');
+  }
+}
+
+function updateFaceIdManagementUI() {
+  const profile = getRegisteredFaceProfile();
+  const avatarPlaceholder = document.getElementById('face-id-avatar-placeholder');
+  const enrolledPreview = document.getElementById('face-id-enrolled-preview');
+  const verifiedCheck = document.getElementById('face-id-verified-check');
+  const statusBadge = document.getElementById('face-id-status-badge');
+  const regDate = document.getElementById('face-id-registered-date');
+  const btnEnrollText = document.getElementById('btn-face-enroll-text');
+  const autoCheckbox = document.getElementById('pin-settings-face-auto');
+
+  if (autoCheckbox) autoCheckbox.checked = isFaceIdAutoEnabled();
+
+  if (profile && profile.thumbnailDataUrl) {
+    if (avatarPlaceholder) avatarPlaceholder.classList.add('hidden');
+    if (enrolledPreview) {
+      enrolledPreview.src = profile.thumbnailDataUrl;
+      enrolledPreview.classList.remove('hidden');
+    }
+    if (verifiedCheck) verifiedCheck.classList.remove('hidden');
+    if (statusBadge) {
+      statusBadge.className = 'inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-300';
+      statusBadge.innerHTML = '<span>✅</span> <span>បានចុះឈ្មោះ Face ID រួចរាល់</span>';
+    }
+    if (regDate) {
+      const d = profile.registeredAt ? formatDateKh(profile.registeredAt) : 'ថ្មីៗនេះ';
+      regDate.textContent = `ចុះឈ្មោះកាលពី៖ ${d}`;
+    }
+    if (btnEnrollText) {
+      btnEnrollText.textContent = 'ផ្លាស់ប្តូរផ្ទៃមុខ Face ID ថ្មី (Re-enroll)';
+    }
+  } else {
+    if (avatarPlaceholder) avatarPlaceholder.classList.remove('hidden');
+    if (enrolledPreview) enrolledPreview.classList.add('hidden');
+    if (verifiedCheck) verifiedCheck.classList.add('hidden');
+    if (statusBadge) {
+      statusBadge.className = 'inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800 border border-amber-300';
+      statusBadge.innerHTML = '<span>⚠️</span> <span>មិនទាន់បានកត់ត្រាផ្ទៃមុខ</span>';
+    }
+    if (regDate) {
+      regDate.textContent = 'ប្រើប្រាស់ទម្រង់ស្កេនទូទៅ (Default Detection)';
+    }
+    if (btnEnrollText) {
+      btnEnrollText.textContent = 'ស្កេនថតកត់ត្រាផ្ទៃមុខថ្មី (Enroll Face ID)';
+    }
+  }
+}
+
+// ---------------- Face Enrollment & Change Management ----------------
+async function openFaceEnrollmentModal() {
+  const modal = document.getElementById('admin-face-enroll-modal');
+  if (!modal) return;
+
+  modal.classList.remove('hidden');
+  modal.style.display = 'flex';
+
+  const video = document.getElementById('admin-enroll-video');
+  const snapshotPreview = document.getElementById('admin-enroll-snapshot-preview');
+  const placeholder = document.getElementById('admin-enroll-placeholder');
+  const countdownEl = document.getElementById('admin-enroll-countdown');
+  const statusText = document.getElementById('admin-enroll-status-text');
+  const laser = document.getElementById('admin-enroll-laser');
+  const actionsCapture = document.getElementById('admin-enroll-actions-capture');
+  const actionsConfirm = document.getElementById('admin-enroll-actions-confirm');
+
+  if (snapshotPreview) snapshotPreview.classList.add('hidden');
+  if (placeholder) placeholder.classList.remove('hidden');
+  if (countdownEl) countdownEl.classList.add('hidden');
+  if (laser) laser.classList.remove('hidden');
+  if (actionsCapture) actionsCapture.classList.remove('hidden');
+  if (actionsConfirm) actionsConfirm.classList.add('hidden');
+  if (statusText) statusText.textContent = 'កំពុងបើកកាមេរ៉ា...';
+
+  try {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      throw new Error("Camera API not supported");
+    }
+    const stream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } },
+      audio: false
+    });
+    faceEnrollMediaStream = stream;
+    if (video) {
+      video.srcObject = stream;
+      video.classList.remove('hidden');
+      video.onloadedmetadata = () => {
+        video.play().catch(() => {});
+        if (placeholder) placeholder.classList.add('hidden');
+        if (statusText) statusText.textContent = 'សូមដាក់ផ្ទៃមុខឱ្យចំរង្វង់មូល ហើយចុចថត...';
+      };
+    }
+  } catch (err) {
+    console.warn("Face enrollment camera error:", err);
+    if (statusText) statusText.textContent = 'មិនអាចបើកកាមេរ៉ាបានទេ (សូមអនុញ្ញាត Permission)';
+  }
+}
+
+function closeFaceEnrollmentModal() {
+  stopFaceEnrollmentCamera();
+  const modal = document.getElementById('admin-face-enroll-modal');
+  if (modal) {
+    modal.classList.add('hidden');
+    modal.style.display = 'none';
+  }
+}
+
+function stopFaceEnrollmentCamera() {
+  if (faceEnrollCountdownTimer) {
+    clearInterval(faceEnrollCountdownTimer);
+    faceEnrollCountdownTimer = null;
+  }
+  if (faceEnrollMediaStream) {
+    try {
+      faceEnrollMediaStream.getTracks().forEach(t => t.stop());
+    } catch (e) {}
+    faceEnrollMediaStream = null;
+  }
+  const video = document.getElementById('admin-enroll-video');
+  if (video) video.srcObject = null;
+}
+
+function startFaceEnrollmentCapture() {
+  const countdownEl = document.getElementById('admin-enroll-countdown');
+  const statusText = document.getElementById('admin-enroll-status-text');
+  const btnCapture = document.querySelector('#admin-enroll-actions-capture button');
+  if (btnCapture) btnCapture.disabled = true;
+
+  let count = 3;
+  if (countdownEl) {
+    countdownEl.textContent = String(count);
+    countdownEl.classList.remove('hidden');
+  }
+  if (statusText) statusText.textContent = `កំពុងថតក្នុងរយៈពេល ${count} វិនាទី...`;
+
+  if (faceEnrollCountdownTimer) clearInterval(faceEnrollCountdownTimer);
+  faceEnrollCountdownTimer = setInterval(() => {
+    count--;
+    if (count > 0) {
+      if (countdownEl) countdownEl.textContent = String(count);
+      if (statusText) statusText.textContent = `កំពុងថតក្នុងរយៈពេល ${count} វិនាទី...`;
+    } else {
+      clearInterval(faceEnrollCountdownTimer);
+      faceEnrollCountdownTimer = null;
+      if (countdownEl) countdownEl.classList.add('hidden');
+      executeFaceEnrollmentSnapshot();
+      if (btnCapture) btnCapture.disabled = false;
+    }
+  }, 850);
+}
+
+function executeFaceEnrollmentSnapshot() {
+  const video = document.getElementById('admin-enroll-video');
+  const canvas = document.getElementById('admin-enroll-canvas');
+  const snapshotPreview = document.getElementById('admin-enroll-snapshot-preview');
+  const statusText = document.getElementById('admin-enroll-status-text');
+  const laser = document.getElementById('admin-enroll-laser');
+  const actionsCapture = document.getElementById('admin-enroll-actions-capture');
+  const actionsConfirm = document.getElementById('admin-enroll-actions-confirm');
+
+  if (!video || !canvas || video.videoWidth === 0) {
+    if (statusText) statusText.textContent = '⚠️ កាមេរ៉ាមិនទាន់រួចរាល់ សូមព្យាយាមម្តងទៀត!';
+    return;
+  }
+
+  const size = Math.min(video.videoWidth, video.videoHeight);
+  const startX = (video.videoWidth - size) / 2;
+  const startY = (video.videoHeight - size) / 2;
+
+  // 1. High-res preview thumbnail (160x160)
+  canvas.width = 160;
+  canvas.height = 160;
+  const ctx = canvas.getContext('2d');
+  ctx.drawImage(video, startX, startY, size, size, 0, 0, 160, 160);
+  const thumbnailDataUrl = canvas.toDataURL('image/jpeg', 0.85);
+
+  // 2. Compact 32-sample feature signature
+  canvas.width = 16;
+  canvas.height = 16;
+  ctx.drawImage(video, startX, startY, size, size, 0, 0, 16, 16);
+  const imgData = ctx.getImageData(0, 0, 16, 16).data;
+  const signature = [];
+  for (let i = 0; i < imgData.length; i += 8) {
+    const r = imgData[i];
+    const g = imgData[i + 1];
+    const b = imgData[i + 2];
+    const lum = Math.round(0.299 * r + 0.587 * g + 0.114 * b);
+    signature.push(lum);
+  }
+
+  capturedEnrollmentProfile = {
+    registeredAt: new Date().toISOString(),
+    thumbnailDataUrl: thumbnailDataUrl,
+    signature: signature
+  };
+
+  if (snapshotPreview) {
+    snapshotPreview.src = thumbnailDataUrl;
+    snapshotPreview.classList.remove('hidden');
+  }
+  if (video) video.classList.add('hidden');
+  if (laser) laser.classList.add('hidden');
+  if (actionsCapture) actionsCapture.classList.add('hidden');
+  if (actionsConfirm) actionsConfirm.classList.remove('hidden');
+  if (statusText) statusText.textContent = '✓ ថតបានជោគជ័យ! សូមពិនិត្យ ហើយចុចរក្សាទុក';
+
+  if (typeof playOrderNotificationChime === 'function') {
+    try { playOrderNotificationChime(); } catch (e) {}
+  }
+}
+
+function retakeFaceEnrollment() {
+  const video = document.getElementById('admin-enroll-video');
+  const snapshotPreview = document.getElementById('admin-enroll-snapshot-preview');
+  const laser = document.getElementById('admin-enroll-laser');
+  const actionsCapture = document.getElementById('admin-enroll-actions-capture');
+  const actionsConfirm = document.getElementById('admin-enroll-actions-confirm');
+  const statusText = document.getElementById('admin-enroll-status-text');
+
+  capturedEnrollmentProfile = null;
+  if (snapshotPreview) snapshotPreview.classList.add('hidden');
+  if (video) video.classList.remove('hidden');
+  if (laser) laser.classList.remove('hidden');
+  if (actionsCapture) actionsCapture.classList.remove('hidden');
+  if (actionsConfirm) actionsConfirm.classList.add('hidden');
+  if (statusText) statusText.textContent = 'សូមដាក់ផ្ទៃមុខឱ្យចំរង្វង់មូល ហើយចុចថត...';
+}
+
+function confirmSaveFaceEnrollment() {
+  if (!capturedEnrollmentProfile) {
+    showToast("⚠️ មិនទាន់មានទិន្នន័យផ្ទៃមុខដែលបានថតទេ!", "rose");
+    return;
+  }
+
+  localStorage.setItem(REGISTERED_FACE_STORAGE_KEY, JSON.stringify(capturedEnrollmentProfile));
+  closeFaceEnrollmentModal();
+  updateFaceIdManagementUI();
+  showToast("🎉 បានផ្លាស់ប្តូរ និងរក្សាទុក Face ID ថ្មីដោយជោគជ័យ!", "emerald");
+
+  if (typeof playOrderNotificationChime === 'function') {
+    try { playOrderNotificationChime(); } catch (e) {}
+  }
+}
+
+function deleteRegisteredFaceProfile() {
+  const profile = getRegisteredFaceProfile();
+  if (!profile) {
+    showToast("ℹ️ មិនទាន់មានទិន្នន័យ Face ID ត្រូវលុបឡើយ!", "sky");
+    return;
+  }
+
+  if (!confirm("តើអ្នកពិតជាចង់លុបទិន្នន័យផ្ទៃមុខ Face ID ចាស់នេះចេញមែនទេ?")) {
+    return;
+  }
+
+  localStorage.removeItem(REGISTERED_FACE_STORAGE_KEY);
+  updateFaceIdManagementUI();
+  showToast("🗑️ បានលុបទិន្នន័យ Face ID រួចរាល់!", "sky");
+}
+
+function testFaceIdFromSettings() {
+  closeAdminPinSettingsModal();
+  setTimeout(() => {
+    openAdminFaceIdModal();
+  }, 200);
+}
+
+function computeSignatureSimilarity(sigA, sigB) {
+  if (!sigA || !sigB || sigA.length !== sigB.length || sigA.length === 0) return 0.5;
+  let dotProduct = 0;
+  let magA = 0;
+  let magB = 0;
+  for (let i = 0; i < sigA.length; i++) {
+    dotProduct += sigA[i] * sigB[i];
+    magA += sigA[i] * sigA[i];
+    magB += sigB[i] * sigB[i];
+  }
+  const mag = Math.sqrt(magA) * Math.sqrt(magB);
+  return mag > 0 ? (dotProduct / mag) : 0;
+}
+
+// ---------------- Face ID Authentication Scanner ----------------
 async function openAdminFaceIdModal() {
   const modal = document.getElementById('admin-face-id-modal');
   if (!modal) return;
@@ -217,8 +535,11 @@ async function openAdminFaceIdModal() {
   const placeholder = document.getElementById('admin-face-placeholder');
   const successIcon = document.getElementById('admin-face-success-icon');
   const video = document.getElementById('admin-face-video');
+  const registeredProfile = getRegisteredFaceProfile();
 
-  if (statusText) statusText.textContent = 'កំពុងបើកកាមេរ៉ា...';
+  if (statusText) {
+    statusText.textContent = registeredProfile ? 'សូមសម្លឹងមើលកាមេរ៉ាដើម្បីផ្ទៀងផ្ទាត់...' : 'កំពុងបើកកាមេរ៉ា...';
+  }
   if (statusBadge) {
     statusBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-800 border border-slate-700 text-xs font-bold text-sky-400';
   }
@@ -248,7 +569,7 @@ async function openAdminFaceIdModal() {
       video.onloadedmetadata = () => {
         video.play().catch(() => {});
         if (placeholder) placeholder.classList.add('hidden');
-        if (statusText) statusText.textContent = 'កំពុងស្វែងរកផ្ទៃមុខ...';
+        if (statusText) statusText.textContent = registeredProfile ? 'កំពុងស្វែងរក និងផ្ទៀងផ្ទាត់ផ្ទៃមុខ...' : 'កំពុងស្វែងរកផ្ទៃមុខ...';
         startFaceDetectionLoop();
       };
     }
@@ -306,8 +627,9 @@ function startFaceDetectionLoop() {
     return;
   }
 
-  // Modern Shape/Face Detection API if available
-  if ('FaceDetector' in window) {
+  // Modern Shape/Face Detection API if available and no specific profile signature to match
+  const registeredProfile = getRegisteredFaceProfile();
+  if (!registeredProfile && ('FaceDetector' in window)) {
     try {
       const faceDetector = new window.FaceDetector({ fastMode: true, maxDetectedFaces: 1 });
       faceDetector.detect(video).then(faces => {
@@ -345,6 +667,7 @@ function runFallbackFaceDetection(video, canvas) {
   if (!faceIdScanningActive) return;
   const statusText = document.getElementById('admin-face-status-text');
   const statusBadge = document.getElementById('admin-face-status-badge');
+  const registeredProfile = getRegisteredFaceProfile();
 
   if (canvas && video.videoWidth > 0) {
     canvas.width = 120;
@@ -369,15 +692,49 @@ function runFallbackFaceDetection(video, canvas) {
       const skinRatio = skinTones / pixelCount;
       const avgLum = totalLuminance / pixelCount;
 
-      if (skinRatio > 0.15 && avgLum > 35 && avgLum < 235) {
-        faceIdConfidenceCounter++;
-        if (statusText) statusText.textContent = `ផ្ទៀងផ្ទាត់ផ្ទៃមុខ... ${Math.min(100, Math.round(faceIdConfidenceCounter * 20))}%`;
-        if (statusBadge) {
-          statusBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-teal-950 border border-teal-700 text-xs font-bold text-teal-300';
-        }
-        if (faceIdConfidenceCounter >= 5) {
-          handleFaceIdSuccess();
-          return;
+      const hasFaceFeatures = skinRatio > 0.15 && avgLum > 35 && avgLum < 235;
+
+      if (hasFaceFeatures) {
+        // If a specific face profile is registered, compare against it
+        if (registeredProfile && Array.isArray(registeredProfile.signature)) {
+          canvas.width = 16;
+          canvas.height = 16;
+          ctx.drawImage(video, 0, 0, 16, 16);
+          const candData = ctx.getImageData(0, 0, 16, 16).data;
+          const candidateSig = [];
+          for (let i = 0; i < candData.length; i += 8) {
+            const r = candData[i], g = candData[i+1], b = candData[i+2];
+            candidateSig.push(Math.round(0.299 * r + 0.587 * g + 0.114 * b));
+          }
+
+          const sim = computeSignatureSimilarity(candidateSig, registeredProfile.signature);
+          if (sim >= 0.72) {
+            faceIdConfidenceCounter += 2;
+            const pct = Math.min(100, Math.round(faceIdConfidenceCounter * 20));
+            if (statusText) statusText.textContent = `ផ្ទៀងផ្ទាត់ផ្ទៃមុខម្ចាស់ហាង... ${pct}%`;
+            if (statusBadge) {
+              statusBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-teal-950 border border-teal-700 text-xs font-bold text-teal-300';
+            }
+            if (faceIdConfidenceCounter >= 5) {
+              handleFaceIdSuccess();
+              return;
+            }
+          } else {
+            faceIdConfidenceCounter = Math.max(0, faceIdConfidenceCounter - 1);
+            if (statusText) statusText.textContent = '⚠️ ផ្ទៃមុខមិនទាន់ត្រូវគ្នាទេ សូមសម្លឹងមើលកាមេរ៉ា...';
+          }
+        } else {
+          // Default face verification when not specifically enrolled
+          faceIdConfidenceCounter++;
+          const pct = Math.min(100, Math.round(faceIdConfidenceCounter * 20));
+          if (statusText) statusText.textContent = `ផ្ទៀងផ្ទាត់ផ្ទៃមុខ... ${pct}%`;
+          if (statusBadge) {
+            statusBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-teal-950 border border-teal-700 text-xs font-bold text-teal-300';
+          }
+          if (faceIdConfidenceCounter >= 5) {
+            handleFaceIdSuccess();
+            return;
+          }
         }
       } else {
         faceIdConfidenceCounter = Math.max(0, faceIdConfidenceCounter - 1);
