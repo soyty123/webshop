@@ -2733,7 +2733,326 @@ function closeProductModal() {
   document.getElementById('product-modal').classList.add('hidden');
 }
 
-// ================= BATCH MULTI-PRODUCT CREATION LOGIC =================
+// ================= BATCH MULTI-PRODUCT CREATION & DUPLICATE DETECTION LOGIC =================
+let activeBatchDuplicates = [];
+let batchDuplicateAlertSource = 'upload'; // 'upload' | 'queue' | 'save' | 'single'
+
+// Generate a compact 256-bit perceptual difference hash from canvas/dataURL for visual duplicate detection
+function computeImageHashFromDataUrl(dataUrl) {
+  return new Promise(resolve => {
+    if (!dataUrl || typeof dataUrl !== 'string' || !dataUrl.startsWith('data:image')) {
+      return resolve(null);
+    }
+    const img = new Image();
+    img.onload = () => {
+      try {
+        const cvs = document.createElement('canvas');
+        cvs.width = 16;
+        cvs.height = 16;
+        const ctx = cvs.getContext('2d');
+        ctx.drawImage(img, 0, 0, 16, 16);
+        const data = ctx.getImageData(0, 0, 16, 16).data;
+        let sum = 0;
+        const vals = new Float32Array(256);
+        for (let i = 0; i < 256; i++) {
+          const idx = i * 4;
+          const gray = data[idx] * 0.299 + data[idx + 1] * 0.587 + data[idx + 2] * 0.114;
+          vals[i] = gray;
+          sum += gray;
+        }
+        const avg = sum / 256;
+        let bits = '';
+        for (let i = 0; i < 256; i++) {
+          bits += vals[i] >= avg ? '1' : '0';
+        }
+        resolve(bits);
+      } catch (e) {
+        resolve(null);
+      }
+    };
+    img.onerror = () => resolve(null);
+    img.src = dataUrl;
+  });
+}
+
+function areImageHashesSimilar(h1, h2, threshold = 0.90) {
+  if (!h1 || !h2 || h1.length !== h2.length) return false;
+  let matches = 0;
+  for (let i = 0; i < h1.length; i++) {
+    if (h1[i] === h2[i]) matches++;
+  }
+  return (matches / h1.length) >= threshold;
+}
+
+// Check if candidate product has duplicate name or duplicate image against a catalog
+function checkBatchItemDuplicate(candidate, catalog = adminProducts) {
+  if (!candidate || !Array.isArray(catalog) || catalog.length === 0) return null;
+
+  const candNameRaw = (candidate.name || '').trim();
+  const candNameNorm = candNameRaw.toLowerCase().replace(/\s+/g, ' ');
+  const candFileName = (candidate.originalFileName || '').trim().toLowerCase();
+  const candImgUrl = (candidate.imageUrl || '').trim();
+
+  for (const existing of catalog) {
+    if (!existing) continue;
+    if (candidate.id && existing.id && candidate.id === existing.id) continue;
+
+    const existNameRaw = (existing.name || '').trim();
+    const existNameNorm = existNameRaw.toLowerCase().replace(/\s+/g, ' ');
+    const existImgUrl = (existing.imageUrl || '').trim();
+    const existFileName = (existing.originalFileName || '').trim().toLowerCase();
+    const existBaseName = existImgUrl.split('?')[0].split('/').pop().toLowerCase();
+
+    // 1. Name Check (Exact or embedded name match)
+    let isNameMatch = false;
+    if (candNameNorm && existNameNorm) {
+      if (candNameNorm === existNameNorm) {
+        isNameMatch = true;
+      } else if (
+        candNameNorm.length >= 4 &&
+        (existNameNorm.includes(candNameNorm) || candNameNorm.includes(existNameNorm))
+      ) {
+        isNameMatch = true;
+      }
+    }
+
+    // 2. Image Check (URL, DataURL, original file name, or visual hash)
+    let isImageMatch = false;
+    let imageReason = '';
+
+    if (candImgUrl && existImgUrl && candImgUrl === existImgUrl) {
+      isImageMatch = true;
+      imageReason = 'រូបភាពដូចគ្នា (URL/Data)';
+    } else if (candFileName && (candFileName === existFileName || candFileName === existBaseName)) {
+      isImageMatch = true;
+      imageReason = `ឈ្មោះឯកសាររូបភាពដូចគ្នា (${candFileName})`;
+    } else if (candidate.imageHash && existing.imageHash && areImageHashesSimilar(candidate.imageHash, existing.imageHash, 0.90)) {
+      isImageMatch = true;
+      imageReason = 'រូបភាពដូចគ្នា (Pixel Visual Match)';
+    }
+
+    if (isNameMatch || isImageMatch) {
+      const reasons = [];
+      if (isNameMatch) reasons.push(`ឈ្មោះទំនិញដូចគ្នា៖ «${existNameRaw}»`);
+      if (isImageMatch) reasons.push(imageReason || 'រូបភាពទំនិញដូចគ្នា');
+
+      return {
+        isDuplicate: true,
+        matchedProduct: existing,
+        isNameMatch,
+        isImageMatch,
+        reasons,
+        reasonSummary: reasons.join(' និង ')
+      };
+    }
+  }
+
+  return null;
+}
+
+// Open the Duplicate Verification Alert Modal
+function openBatchDuplicateAlertModal(duplicatesList, source = 'upload') {
+  activeBatchDuplicates = duplicatesList;
+  batchDuplicateAlertSource = source;
+
+  const modal = document.getElementById('batch-duplicate-alert-modal');
+  if (!modal) return;
+
+  renderBatchDuplicateModalList();
+  modal.classList.remove('hidden');
+}
+
+function closeBatchDuplicateAlertModal() {
+  const modal = document.getElementById('batch-duplicate-alert-modal');
+  if (modal) modal.classList.add('hidden');
+}
+
+// Render the list of duplicate candidate comparisons inside modal
+function renderBatchDuplicateModalList() {
+  const container = document.getElementById('batch-duplicate-items-list');
+  const countPill = document.getElementById('batch-duplicate-count-pill');
+  const summaryEl = document.getElementById('batch-duplicate-status-summary');
+  if (!container) return;
+
+  if (countPill) {
+    countPill.textContent = `រកឃើញ ${activeBatchDuplicates.length} មុខ`;
+  }
+
+  const skipCount = activeBatchDuplicates.filter(d => d.decision === 'skip').length;
+  const keepCount = activeBatchDuplicates.filter(d => d.decision === 'keep').length;
+  const overwriteCount = activeBatchDuplicates.filter(d => d.decision === 'overwrite').length;
+
+  if (summaryEl) {
+    summaryEl.innerHTML = `ស្ថានភាពជ្រើសរើស៖ <span class="text-rose-600 font-bold">🚫 មិនដាក់ (${skipCount})</span>, <span class="text-emerald-600 font-bold">➕ ដាក់ចូល (${keepCount})</span>, <span class="text-sky-600 font-bold">🔄 ជំនួស (${overwriteCount})</span>`;
+  }
+
+  container.innerHTML = activeBatchDuplicates.map((dup, index) => {
+    const cand = dup.candidateItem;
+    const exist = dup.matchedProduct;
+    const decision = dup.decision || 'skip';
+
+    return `
+      <div class="p-3.5 bg-slate-50 hover:bg-amber-50/40 rounded-2xl border ${decision === 'skip' ? 'border-rose-300 bg-rose-50/20' : decision === 'keep' ? 'border-emerald-300 bg-emerald-50/20' : 'border-sky-300 bg-sky-50/20'} transition shadow-2xs space-y-3">
+        <!-- Top reason bar -->
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <div class="flex items-center gap-1.5">
+            <span class="px-2 py-0.5 rounded-md bg-amber-100 text-amber-900 font-extrabold text-[10.5px] border border-amber-300 flex items-center gap-1">
+              <span>⚠️</span> <span>${dup.reasonSummary}</span>
+            </span>
+          </div>
+          <span class="text-[10.5px] font-black ${decision === 'skip' ? 'text-rose-600' : decision === 'keep' ? 'text-emerald-600' : 'text-sky-600'}">
+            ${decision === 'skip' ? '🚫 ជ្រើសរើស៖ មិនដាក់ (រំលង)' : decision === 'keep' ? '➕ ជ្រើសរើស៖ ដាក់ចូលដដែល' : '🔄 ជ្រើសរើស៖ ជំនួសទំនិញចាស់'}
+          </span>
+        </div>
+
+        <!-- Comparison: New vs Existing -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <!-- New Uploaded Item -->
+          <div class="p-2.5 bg-white rounded-xl border border-slate-200 flex items-start gap-2.5">
+            <div class="w-14 h-16 rounded-lg bg-slate-100 overflow-hidden flex-shrink-0 border border-slate-200">
+              <img src="${cand.imageUrl}" alt="" class="w-full h-full object-cover">
+            </div>
+            <div class="min-w-0 flex-1 space-y-0.5">
+              <span class="text-[9.5px] font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded">ទំនិញថ្មីដែលទើបដាក់ចូល</span>
+              <p class="font-bold text-xs text-slate-900 truncate" title="${escapeBatchHtml(cand.name)}">${escapeBatchHtml(cand.name)}</p>
+              <p class="text-[10px] text-slate-500 truncate">📄 ឯកសារ៖ ${escapeBatchHtml(cand.originalFileName || 'image')}</p>
+              <p class="text-[10.5px] font-bold text-emerald-600">${formatKHR(cand.priceKHR)} (${cand.size})</p>
+            </div>
+          </div>
+
+          <!-- Existing Catalog Item -->
+          <div class="p-2.5 bg-white rounded-xl border border-amber-200 flex items-start gap-2.5">
+            <div class="w-14 h-16 rounded-lg bg-slate-100 overflow-hidden flex-shrink-0 border border-slate-200">
+              <img src="${exist.imageUrl}" alt="" class="w-full h-full object-cover">
+            </div>
+            <div class="min-w-0 flex-1 space-y-0.5">
+              <span class="text-[9.5px] font-bold text-amber-800 bg-amber-50 px-1.5 py-0.5 rounded">ទំនិញដែលមានស្រាប់ក្នុងហាង</span>
+              <p class="font-bold text-xs text-slate-900 truncate" title="${escapeBatchHtml(exist.name)}">${escapeBatchHtml(exist.name)}</p>
+              <p class="text-[10px] text-slate-500 truncate">📁 ប្រភេទ៖ ${escapeBatchHtml(exist.categoryLabel || exist.category || 'ទូទៅ')}</p>
+              <p class="text-[10.5px] font-bold text-slate-700">${formatKHR(exist.priceKHR)} (${exist.size})</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Decision Buttons for this Item -->
+        <div class="pt-1 flex items-center gap-1.5 flex-wrap">
+          <button 
+            type="button" 
+            onclick="resolveBatchDuplicate(${index}, 'skip')" 
+            class="flex-1 py-1.5 px-2.5 rounded-lg text-xs font-bold transition cursor-pointer flex items-center justify-center gap-1 ${decision === 'skip' ? 'bg-rose-600 text-white shadow-xs' : 'bg-white hover:bg-rose-50 text-rose-700 border border-rose-200'}">
+            <span>🚫</span>
+            <span>មិនដាក់ (Skip)</span>
+          </button>
+
+          <button 
+            type="button" 
+            onclick="resolveBatchDuplicate(${index}, 'keep')" 
+            class="flex-1 py-1.5 px-2.5 rounded-lg text-xs font-bold transition cursor-pointer flex items-center justify-center gap-1 ${decision === 'keep' ? 'bg-emerald-600 text-white shadow-xs' : 'bg-white hover:bg-emerald-50 text-emerald-700 border border-emerald-200'}">
+            <span>➕</span>
+            <span>ដាក់ចូល (Add Anyway)</span>
+          </button>
+
+          <button 
+            type="button" 
+            onclick="resolveBatchDuplicate(${index}, 'overwrite')" 
+            class="flex-1 py-1.5 px-2.5 rounded-lg text-xs font-bold transition cursor-pointer flex items-center justify-center gap-1 ${decision === 'overwrite' ? 'bg-sky-600 text-white shadow-xs' : 'bg-white hover:bg-sky-50 text-sky-700 border border-sky-200'}">
+            <span>🔄</span>
+            <span>ជំនួសចាស់ (Update)</span>
+          </button>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function resolveBatchDuplicate(index, decision) {
+  if (activeBatchDuplicates[index]) {
+    activeBatchDuplicates[index].decision = decision;
+    renderBatchDuplicateModalList();
+  }
+}
+
+function resolveAllBatchDuplicates(decision) {
+  activeBatchDuplicates.forEach(d => {
+    d.decision = decision;
+  });
+  renderBatchDuplicateModalList();
+}
+
+function applyBatchDuplicateDecisions() {
+  let keptCount = 0;
+  let skippedCount = 0;
+  let overwrittenCount = 0;
+
+  activeBatchDuplicates.forEach(dup => {
+    const cand = dup.candidateItem;
+    const exist = dup.matchedProduct;
+
+    if (dup.decision === 'keep') {
+      cand._duplicateConfirmed = true;
+      keptCount++;
+      if (!batchProductsQueue.some(item => item.id === cand.id)) {
+        batchProductsQueue.push(cand);
+      }
+    } else if (dup.decision === 'overwrite') {
+      overwrittenCount++;
+      if (exist) {
+        exist.imageUrl = cand.imageUrl;
+        exist.originalFileName = cand.originalFileName;
+        if (cand.imageHash) exist.imageHash = cand.imageHash;
+        if (cand.material) exist.material = cand.material;
+        if (cand.badge) exist.badge = cand.badge;
+      }
+      batchProductsQueue = batchProductsQueue.filter(item => item.id !== cand.id);
+    } else {
+      // 'skip'
+      skippedCount++;
+      batchProductsQueue = batchProductsQueue.filter(item => item.id !== cand.id);
+    }
+  });
+
+  if (overwrittenCount > 0) {
+    saveProducts();
+    renderAdminTable();
+  }
+
+  closeBatchDuplicateAlertModal();
+  renderBatchItemsList();
+
+  const summary = [];
+  if (keptCount > 0) summary.push(`ដាក់ចូល ${keptCount} មុខ`);
+  if (skippedCount > 0) summary.push(`រំលងមិនដាក់ ${skippedCount} មុខ`);
+  if (overwrittenCount > 0) summary.push(`ជំនួសចាស់ ${overwrittenCount} មុខ`);
+
+  showToast(`✅ បានផ្ទៀងផ្ទាត់រួចរាល់ ៖ ${summary.join(', ')}`);
+
+  if (batchDuplicateAlertSource === 'save') {
+    executeSaveBatchProducts();
+  }
+}
+
+function openSingleDuplicateVerifyModal(index) {
+  const item = batchProductsQueue[index];
+  if (!item) return;
+
+  const dup = checkBatchItemDuplicate(item, adminProducts);
+  if (!dup) {
+    showToast("ទំនិញនេះពុំមានជាន់គ្នាជាមួយទំនិញណាមួយឡើយ!");
+    return;
+  }
+
+  activeBatchDuplicates = [{
+    id: item.id,
+    candidateItem: item,
+    matchedProduct: dup.matchedProduct,
+    reasons: dup.reasons,
+    reasonSummary: dup.reasonSummary,
+    decision: 'skip'
+  }];
+
+  openBatchDuplicateAlertModal(activeBatchDuplicates, 'single');
+}
+
 async function handleBatchFiles(files) {
   if (!files || files.length === 0) return;
 
@@ -2764,8 +3083,10 @@ async function handleBatchFiles(files) {
   const newBatchItems = await Promise.all(imageFiles.map(async (file, idx) => {
     const productName = getCleanFileName(file.name);
     let compressedDataUrl = '';
+    let hash = null;
     try {
       compressedDataUrl = await resizeAndCompressImage(file, 800, 800, 0.78);
+      hash = await computeImageHashFromDataUrl(compressedDataUrl);
     } catch (err) {
       console.warn("Could not compress, reading direct:", file.name, err);
       compressedDataUrl = await new Promise(r => {
@@ -2773,11 +3094,14 @@ async function handleBatchFiles(files) {
         reader.onload = ev => r(ev.target.result);
         reader.readAsDataURL(file);
       });
+      hash = await computeImageHashFromDataUrl(compressedDataUrl);
     }
 
     return {
       id: Date.now() + idx + Math.floor(Math.random() * 10000),
       name: productName,
+      originalFileName: file.name,
+      imageHash: hash,
       category: defaultCategory,
       categoryLabel: getCategoryLabel(defaultCategory),
       size: defaultSize,
@@ -2799,11 +3123,42 @@ async function handleBatchFiles(files) {
     };
   }));
 
-  // Append new items to batch queue
-  batchProductsQueue = [...batchProductsQueue, ...newBatchItems];
+  // Duplicate detection against existing adminProducts AND batchProductsQueue
+  const detectedDuplicates = [];
+  const uniqueItems = [];
+
+  for (const item of newBatchItems) {
+    const dupInCatalog = checkBatchItemDuplicate(item, adminProducts);
+    const dupInQueue = checkBatchItemDuplicate(item, batchProductsQueue);
+    const dup = dupInCatalog || dupInQueue;
+
+    if (dup) {
+      detectedDuplicates.push({
+        id: item.id,
+        candidateItem: item,
+        matchedProduct: dup.matchedProduct,
+        reasons: dup.reasons,
+        reasonSummary: dup.reasonSummary,
+        decision: 'skip' // Default to 'skip' for safety
+      });
+    } else {
+      uniqueItems.push(item);
+    }
+  }
+
+  if (uniqueItems.length > 0) {
+    batchProductsQueue = [...batchProductsQueue, ...uniqueItems];
+  }
 
   renderBatchItemsList();
-  showToast(`🎉 បានបញ្ចូលរូបភាពចំនួន ${newBatchItems.length} សន្លឹកទៅក្នុងបញ្ជីជោគជ័យ!`);
+
+  if (detectedDuplicates.length > 0) {
+    // Alert the store owner with the duplicate verification modal immediately
+    openBatchDuplicateAlertModal(detectedDuplicates, 'upload');
+    showToast(`⚠️ បានរកឃើញទំនិញជាន់គ្នាចំនួន ${detectedDuplicates.length} មុខ! សូមពិនិត្យផ្ទៀងផ្ទាត់`);
+  } else {
+    showToast(`🎉 បានបញ្ចូលរូបភាពចំនួន ${newBatchItems.length} សន្លឹកទៅក្នុងបញ្ជីជោគជ័យ!`);
+  }
 }
 
 function handleBatchFileSelect(e) {
@@ -2883,6 +3238,24 @@ function renderBatchItemsList() {
     const frameInfo = getFrameInfo(item.frameColor);
     const frameClass = frameInfo.classSm ? ` ${frameInfo.classSm}` : ' border border-slate-200';
     const isCustom = item.isCustom || isCustomBatchSize(item.size, itemSizes);
+    const dup = checkBatchItemDuplicate(item, adminProducts);
+    const dupNoticeHtml = dup ? `
+      <!-- Duplicate Warning Alert Banner -->
+      <div class="px-2.5 py-1.5 bg-amber-50 border border-amber-300 rounded-xl flex items-center justify-between gap-2 text-[11px] text-amber-900 shadow-2xs">
+        <div class="flex items-center gap-1.5 min-w-0">
+          <span class="text-sm flex-shrink-0">⚠️</span>
+          <span class="truncate"><strong>ទំនិញជាន់គ្នាជាមួយ៖</strong> «${escapeBatchHtml(dup.matchedProduct.name)}» (${dup.reasonSummary})</span>
+        </div>
+        <div class="flex items-center gap-1.5 flex-shrink-0">
+          <button type="button" onclick="openSingleDuplicateVerifyModal(${index})" class="px-2 py-0.5 rounded-md bg-amber-600 hover:bg-amber-700 active:scale-95 text-white font-bold text-[10px] cursor-pointer transition shadow-2xs">
+            🔍 ផ្ទៀងផ្ទាត់
+          </button>
+          <button type="button" onclick="removeBatchItem(${index})" title="ដកចេញពីបញ្ជី (មិនដាក់)" class="px-2 py-0.5 rounded-md bg-white hover:bg-rose-50 text-rose-600 border border-rose-200 font-bold text-[10px] cursor-pointer transition shadow-2xs">
+            🚫 មិនដាក់
+          </button>
+        </div>
+      </div>
+    ` : '';
 
     return `
     <div class="flex flex-col sm:flex-row items-start sm:items-center gap-3 p-3 bg-white rounded-2xl border border-slate-200 shadow-2xs hover:border-sky-300 hover:shadow-xs transition">
@@ -2949,6 +3322,7 @@ function renderBatchItemsList() {
             ✕
           </button>
         </div>
+        ${dupNoticeHtml}
 
         <!-- 1-Click Quick Size Preset Pills (ដាច់ដោយឡែកពីគ្នា ចំពោះទំនិញនីមួយៗ) -->
         <div class="flex items-center gap-1.5 flex-wrap">
@@ -3569,6 +3943,36 @@ function applyBatchBadgeToAll() {
 function saveBatchProducts() {
   if (batchProductsQueue.length === 0) {
     alert("សូមជ្រើសរើសរូបភាពយ៉ាងហោចណាស់ ១ សន្លឹកជាមុនសិន!");
+    return;
+  }
+
+  // Pre-save check: Check if any unconfirmed duplicates exist against adminProducts
+  const unconfirmedDuplicates = [];
+  batchProductsQueue.forEach((item, idx) => {
+    const dup = checkBatchItemDuplicate(item, adminProducts);
+    if (dup && !item._duplicateConfirmed) {
+      unconfirmedDuplicates.push({
+        id: item.id,
+        candidateItem: item,
+        matchedProduct: dup.matchedProduct,
+        reasons: dup.reasons,
+        reasonSummary: dup.reasonSummary,
+        decision: 'skip' // Default to 'skip' for safety
+      });
+    }
+  });
+
+  if (unconfirmedDuplicates.length > 0) {
+    openBatchDuplicateAlertModal(unconfirmedDuplicates, 'save');
+    return;
+  }
+
+  executeSaveBatchProducts();
+}
+
+function executeSaveBatchProducts() {
+  if (batchProductsQueue.length === 0) {
+    showToast("ពុំមានទំនិញសម្រាប់រក្សាទុកឡើយ!");
     return;
   }
 

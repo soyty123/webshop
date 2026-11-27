@@ -1,4 +1,4 @@
-# ==============================================================================
+﻿# ==============================================================================
 # EduShop Project Verification & Health Check Script
 # Usage: powershell -ExecutionPolicy Bypass -File .\verify-project.ps1 [-Quick]
 # ==============================================================================
@@ -187,6 +187,12 @@ if (Test-Path "admin.html") {
         Report-Pass "Element #preset-size-manager-modal & #batch-item-add-size-modal exist in admin.html"
     } else {
         Report-Fail "Missing #preset-size-manager-modal or #batch-item-add-size-modal in admin.html"
+    }
+
+    if ($adminHtmlContent -match 'id="batch-duplicate-alert-modal"') {
+        Report-Pass "Element #batch-duplicate-alert-modal exists in admin.html" "Batch product duplicate detection and verification modal present"
+    } else {
+        Report-Fail "Missing #batch-duplicate-alert-modal in admin.html"
     }
 
     if ($adminHtmlContent -match 'id="btn-single-frame-none"' -and $adminHtmlContent -match 'id="btn-single-frame-has"' -and $adminHtmlContent -match 'id="btn-batch-frame-none"' -and $adminHtmlContent -match 'id="btn-batch-frame-has"') {
@@ -432,6 +438,13 @@ if (Test-Path "admin.js") {
         Report-Pass "Per-item independent size management defined" "removeSizeFromBatchItem, openBatchItemAddSizeModal, saveBatchItemCustomAsSize operational"
     } else {
         Report-Fail "Missing per-item independent size management functions in admin.js"
+    }
+
+    # Batch Product Duplicate Detection Engine Check
+    if ($adminContent -match 'function checkBatchItemDuplicate' -and $adminContent -match 'function openBatchDuplicateAlertModal' -and $adminContent -match 'function applyBatchDuplicateDecisions') {
+        Report-Pass "Batch Product Duplicate Detection Engine defined in admin.js" "checkBatchItemDuplicate, openBatchDuplicateAlertModal & applyBatchDuplicateDecisions verified"
+    } else {
+        Report-Fail "Missing Batch Product Duplicate Detection functions in admin.js"
     }
 
     # Frame Selection (Has Frame / No Frame) Check
@@ -1802,6 +1815,57 @@ window.addEventListener('DOMContentLoaded', async () => {
         record(true, 'Runtime Admin 1-Click Telegram Customer Notification Button', '1-Click Telegram notification action buttons rendered across orders table');
       } else {
         record(false, 'Runtime Admin 1-Click Telegram Customer Notification Button', 'Failed: hasTgBtn=' + hasTgBtn + ', text=' + firstBtnText);
+      }
+    }
+
+    // 11. Check Batch Product Duplicate Detection & Verification Engine
+    if (typeof checkBatchItemDuplicate === 'function' && typeof openBatchDuplicateAlertModal === 'function' && typeof applyBatchDuplicateDecisions === 'function' && typeof saveBatchProducts === 'function') {
+      const existingItem = adminProducts && adminProducts[0] ? adminProducts[0] : { name: 'ផ្ទាំងស្វាគមន៍', imageUrl: 'poster_welcome.jpg' };
+      
+      // Test A: Name duplicate
+      const candidateNameDup = {
+        id: 9991,
+        name: existingItem.name,
+        originalFileName: 'unrelated_name.jpg',
+        imageUrl: 'data:image/jpeg;base64,sample1',
+        size: '40 cm x 60 cm',
+        priceUSD: 1.25,
+        priceKHR: 5000
+      };
+      const dupByName = checkBatchItemDuplicate(candidateNameDup, adminProducts);
+      const isNameDupDetected = dupByName && dupByName.isNameMatch === true;
+
+      // Test B: Image filename duplicate
+      const candidateImgDup = {
+        id: 9992,
+        name: 'ឈ្មោះថ្មីមិនធ្លាប់មាន',
+        originalFileName: (existingItem.originalFileName || existingItem.imageUrl || '').split('/').pop(),
+        imageUrl: 'data:image/jpeg;base64,sample2',
+        size: '40 cm x 60 cm',
+        priceUSD: 1.25,
+        priceKHR: 5000
+      };
+      const dupByImg = checkBatchItemDuplicate(candidateImgDup, adminProducts);
+      const isImgDupDetected = dupByImg && dupByImg.isImageMatch === true;
+
+      // Test C: Modal Lifecycle
+      const dModal = document.getElementById('batch-duplicate-alert-modal');
+      openBatchDuplicateAlertModal([{
+        id: candidateNameDup.id,
+        candidateItem: candidateNameDup,
+        matchedProduct: existingItem,
+        reasons: ['ឈ្មោះទំនិញដូចគ្នា'],
+        reasonSummary: 'ឈ្មោះទំនិញដូចគ្នា',
+        decision: 'skip'
+      }], 'test');
+      const isModalOpened = dModal && !dModal.classList.contains('hidden');
+      closeBatchDuplicateAlertModal();
+      const isModalClosed = dModal && dModal.classList.contains('hidden');
+
+      if (isNameDupDetected && isImgDupDetected && isModalOpened && isModalClosed) {
+        record(true, 'Runtime Admin Batch Product Duplicate Detection & Alert Engine', 'Name duplicate, image duplicate detection & verification modal lifecycle verified');
+      } else {
+        record(false, 'Runtime Admin Batch Product Duplicate Detection & Alert Engine', 'Failed: nameDup=' + isNameDupDetected + ', imgDup=' + isImgDupDetected + ', modalOpen=' + isModalOpened + ', modalClose=' + isModalClosed);
       }
     }
 
