@@ -7787,8 +7787,8 @@ function openAdminCatalogueModal() {
     <div class="catalogue-page p-6 bg-white rounded-2xl border border-slate-200 shadow-xs space-y-6">
       <div class="flex items-center justify-between border-b-2 border-slate-900 pb-4">
         <div class="flex items-center gap-3">
-          <div class="w-14 h-14 rounded-2xl bg-gradient-to-tr from-sky-600 to-indigo-600 text-white flex items-center justify-center font-black text-2xl shadow-md">
-            📚
+          <div class="w-14 h-14 rounded-2xl bg-white p-1 flex items-center justify-center shadow-md border border-slate-200 overflow-hidden flex-shrink-0">
+            <img src="logo.png" alt="EduShop Logo" class="w-full h-full object-contain rounded-xl">
           </div>
           <div>
             <h2 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">EduShop</h2>
@@ -7796,10 +7796,13 @@ function openAdminCatalogueModal() {
             <p class="text-[10.5px] text-slate-500 mt-0.5">ផ្ញើជូន ២៥ រាជធានី-ខេត្ត • ធានាគុណភាពបោះពុម្ព HD អ៊ុតស្វិតការពារទឹក</p>
           </div>
         </div>
-        <div class="text-right">
-          <div class="bg-sky-50 text-sky-900 border border-sky-200 px-3 py-1.5 rounded-xl text-center">
+        <div class="flex items-center gap-2.5 text-right">
+          <div class="bg-sky-50 text-sky-900 border border-sky-200 px-3 py-1.5 rounded-xl text-center hidden sm:block">
             <span class="text-[10px] uppercase font-bold text-sky-600 block">ទំនាក់ទំនងម្ចាស់ហាង (Telegram)</span>
             <span class="font-black text-xs sm:text-sm font-mono text-slate-900">031 97 11 333 / 096 436 1201</span>
+          </div>
+          <div class="w-14 h-14 bg-white p-1 rounded-xl border border-sky-300 shadow-xs flex-shrink-0" title="ស្កេន QR Telegram (0319711333)">
+            <img src="telegram_qr.png" alt="Telegram QR" class="w-full h-full object-contain">
           </div>
         </div>
       </div>
@@ -7831,11 +7834,33 @@ function closeAdminCatalogueModal() {
 }
 
 function printAdminCatalogue() {
+  const printArea = document.getElementById('admin-catalogue-printable-area');
+  if (!printArea || !printArea.innerHTML.trim()) {
+    showToast('⚠️ មិនមានទិន្នន័យកាតាឡុកសម្រាប់បោះពុម្ពទេ', 'amber');
+    return;
+  }
+
   document.body.classList.add('printing-catalogue');
-  window.print();
-  setTimeout(() => {
+
+  let cleanedUp = false;
+  const cleanup = () => {
+    if (cleanedUp) return;
+    cleanedUp = true;
     document.body.classList.remove('printing-catalogue');
-  }, 500);
+    window.removeEventListener('afterprint', cleanup);
+  };
+
+  window.addEventListener('afterprint', cleanup);
+  setTimeout(cleanup, 8000);
+
+  setTimeout(() => {
+    try {
+      window.print();
+    } catch (err) {
+      console.warn('Admin catalogue print error:', err);
+      cleanup();
+    }
+  }, 120);
 }
 
 // --- 4. ADMIN SCHOOL OFFICIAL QUOTATION ---

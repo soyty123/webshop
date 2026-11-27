@@ -979,9 +979,18 @@ header a.flex:hover,
   }
 
   /* Hide app shell and navigation elements */
+  body.printing-invoice > *:not(#order-invoice-modal),
+  body:has(#order-invoice-modal:not(.hidden)) > *:not(#order-invoice-modal),
   body.printing-invoice header,
   body.printing-invoice nav,
+  body.printing-invoice section,
   body.printing-invoice main,
+  body.printing-invoice aside,
+  body.printing-invoice footer,
+  body.printing-invoice #top-promo-bar,
+  body.printing-invoice #hero-section,
+  body.printing-invoice #admin-layout-wrapper,
+  body.printing-invoice #admin-sidebar,
   body.printing-invoice #product-modal,
   body.printing-invoice #create-invoice-modal,
   body.printing-invoice #admin-image-preview-modal,
@@ -991,7 +1000,14 @@ header a.flex:hover,
   body.printing-invoice #invoice-modal-footer,
   body:has(#order-invoice-modal:not(.hidden)) header,
   body:has(#order-invoice-modal:not(.hidden)) nav,
+  body:has(#order-invoice-modal:not(.hidden)) section,
   body:has(#order-invoice-modal:not(.hidden)) main,
+  body:has(#order-invoice-modal:not(.hidden)) aside,
+  body:has(#order-invoice-modal:not(.hidden)) footer,
+  body:has(#order-invoice-modal:not(.hidden)) #top-promo-bar,
+  body:has(#order-invoice-modal:not(.hidden)) #hero-section,
+  body:has(#order-invoice-modal:not(.hidden)) #admin-layout-wrapper,
+  body:has(#order-invoice-modal:not(.hidden)) #admin-sidebar,
   body:has(#order-invoice-modal:not(.hidden)) #product-modal,
   body:has(#order-invoice-modal:not(.hidden)) #create-invoice-modal,
   body:has(#order-invoice-modal:not(.hidden)) #admin-image-preview-modal,
@@ -1516,17 +1532,30 @@ body.theme-vacation {
   }
 
   /* 2. CATALOGUE PRINTING */
-  body.printing-catalogue {
+  body.printing-catalogue,
+  body:has(#product-catalogue-modal:not(.hidden)),
+  body:has(#admin-catalogue-modal:not(.hidden)) {
     background: #ffffff !important;
     color: #0f172a !important;
     margin: 0 !important;
     padding: 0 !important;
+    overflow: visible !important;
   }
 
+  body.printing-catalogue > *:not(#product-catalogue-modal):not(#admin-catalogue-modal),
+  body:has(#product-catalogue-modal:not(.hidden)) > *:not(#product-catalogue-modal),
+  body:has(#admin-catalogue-modal:not(.hidden)) > *:not(#admin-catalogue-modal),
+  body.printing-catalogue #top-promo-bar,
   body.printing-catalogue header,
   body.printing-catalogue nav,
+  body.printing-catalogue section,
   body.printing-catalogue main,
+  body.printing-catalogue aside,
   body.printing-catalogue footer,
+  body.printing-catalogue #hero-section,
+  body.printing-catalogue #lucky-spin-standout-banner,
+  body.printing-catalogue #admin-layout-wrapper,
+  body.printing-catalogue #admin-sidebar,
   body.printing-catalogue #floating-telegram,
   body.printing-catalogue .mobile-bottom-nav,
   body.printing-catalogue #toast-container,
@@ -1537,19 +1566,58 @@ body.theme-vacation {
   body.printing-catalogue #product-catalogue-modal > div > div:last-child,
   body.printing-catalogue #admin-catalogue-modal > div > div:first-child,
   body.printing-catalogue #admin-catalogue-modal > div > div:last-child,
-  body.printing-catalogue .no-print {
+  body.printing-catalogue .no-print,
+  body:has(#product-catalogue-modal:not(.hidden)) #top-promo-bar,
+  body:has(#product-catalogue-modal:not(.hidden)) header,
+  body:has(#product-catalogue-modal:not(.hidden)) nav,
+  body:has(#product-catalogue-modal:not(.hidden)) section,
+  body:has(#product-catalogue-modal:not(.hidden)) main,
+  body:has(#product-catalogue-modal:not(.hidden)) aside,
+  body:has(#product-catalogue-modal:not(.hidden)) footer,
+  body:has(#product-catalogue-modal:not(.hidden)) #hero-section,
+  body:has(#product-catalogue-modal:not(.hidden)) #lucky-spin-standout-banner,
+  body:has(#product-catalogue-modal:not(.hidden)) #floating-telegram,
+  body:has(#product-catalogue-modal:not(.hidden)) .mobile-bottom-nav,
+  body:has(#product-catalogue-modal:not(.hidden)) #toast-container,
+  body:has(#product-catalogue-modal:not(.hidden)) #cart-drawer,
+  body:has(#product-catalogue-modal:not(.hidden)) #cart-drawer-backdrop,
+  body:has(#product-catalogue-modal:not(.hidden)) .modal-backdrop:not(#product-catalogue-modal),
+  body:has(#product-catalogue-modal:not(.hidden)) #product-catalogue-modal > div > div:first-child,
+  body:has(#product-catalogue-modal:not(.hidden)) #product-catalogue-modal > div > div:last-child,
+  body:has(#product-catalogue-modal:not(.hidden)) .no-print,
+  body:has(#admin-catalogue-modal:not(.hidden)) header,
+  body:has(#admin-catalogue-modal:not(.hidden)) nav,
+  body:has(#admin-catalogue-modal:not(.hidden)) section,
+  body:has(#admin-catalogue-modal:not(.hidden)) main,
+  body:has(#admin-catalogue-modal:not(.hidden)) aside,
+  body:has(#admin-catalogue-modal:not(.hidden)) footer,
+  body:has(#admin-catalogue-modal:not(.hidden)) #admin-layout-wrapper,
+  body:has(#admin-catalogue-modal:not(.hidden)) #admin-sidebar,
+  body:has(#admin-catalogue-modal:not(.hidden)) #toast-container,
+  body:has(#admin-catalogue-modal:not(.hidden)) .modal-backdrop:not(#admin-catalogue-modal),
+  body:has(#admin-catalogue-modal:not(.hidden)) #admin-catalogue-modal > div > div:first-child,
+  body:has(#admin-catalogue-modal:not(.hidden)) #admin-catalogue-modal > div > div:last-child,
+  body:has(#admin-catalogue-modal:not(.hidden)) .no-print {
     display: none !important;
     visibility: hidden !important;
+    height: 0 !important;
+    max-height: 0 !important;
+    overflow: hidden !important;
+    margin: 0 !important;
+    padding: 0 !important;
   }
 
   body.printing-catalogue #product-catalogue-modal,
-  body.printing-catalogue #admin-catalogue-modal {
+  body.printing-catalogue #admin-catalogue-modal,
+  body:has(#product-catalogue-modal:not(.hidden)) #product-catalogue-modal,
+  body:has(#admin-catalogue-modal:not(.hidden)) #admin-catalogue-modal {
     position: static !important;
     inset: auto !important;
     display: block !important;
+    visibility: visible !important;
     background: #ffffff !important;
     padding: 0 !important;
-    margin: 0 auto !important;
+    margin: 0 !important;
     width: 100% !important;
     max-width: 100% !important;
     height: auto !important;
@@ -1561,9 +1629,12 @@ body.theme-vacation {
   }
 
   body.printing-catalogue #product-catalogue-modal > div,
-  body.printing-catalogue #admin-catalogue-modal > div {
+  body.printing-catalogue #admin-catalogue-modal > div,
+  body:has(#product-catalogue-modal:not(.hidden)) #product-catalogue-modal > div,
+  body:has(#admin-catalogue-modal:not(.hidden)) #admin-catalogue-modal > div {
     position: static !important;
     display: block !important;
+    visibility: visible !important;
     max-width: 100% !important;
     width: 100% !important;
     height: auto !important;
@@ -1574,10 +1645,13 @@ body.theme-vacation {
     border-radius: 0 !important;
     padding: 0 !important;
     margin: 0 !important;
+    background: #ffffff !important;
   }
 
   body.printing-catalogue #catalogue-printable-area,
-  body.printing-catalogue #admin-catalogue-printable-area {
+  body.printing-catalogue #admin-catalogue-printable-area,
+  body:has(#product-catalogue-modal:not(.hidden)) #catalogue-printable-area,
+  body:has(#admin-catalogue-modal:not(.hidden)) #admin-catalogue-printable-area {
     position: static !important;
     display: block !important;
     width: 100% !important;
@@ -1592,12 +1666,16 @@ body.theme-vacation {
   }
 
   body.printing-catalogue #catalogue-printable-area *,
-  body.printing-catalogue #admin-catalogue-printable-area * {
+  body.printing-catalogue #admin-catalogue-printable-area *,
+  body:has(#product-catalogue-modal:not(.hidden)) #catalogue-printable-area *,
+  body:has(#admin-catalogue-modal:not(.hidden)) #admin-catalogue-printable-area * {
     visibility: visible !important;
   }
 
   body.printing-catalogue #catalogue-printable-area img,
-  body.printing-catalogue #admin-catalogue-printable-area img {
+  body.printing-catalogue #admin-catalogue-printable-area img,
+  body:has(#product-catalogue-modal:not(.hidden)) #catalogue-printable-area img,
+  body:has(#admin-catalogue-modal:not(.hidden)) #admin-catalogue-printable-area img {
     max-width: 100% !important;
     display: block !important;
     print-color-adjust: exact !important;
@@ -1605,31 +1683,84 @@ body.theme-vacation {
   }
 
   /* 3. SCHOOL QUOTATION PRINTING */
-  body.printing-quotation {
+  body.printing-quotation,
+  body:has(#school-quotation-modal:not(.hidden)),
+  body:has(#admin-quotation-modal:not(.hidden)) {
     background: #ffffff !important;
     color: #0f172a !important;
     margin: 0 !important;
     padding: 0 !important;
+    overflow: visible !important;
   }
 
+  body.printing-quotation > *:not(#school-quotation-modal):not(#admin-quotation-modal),
+  body:has(#school-quotation-modal:not(.hidden)) > *:not(#school-quotation-modal),
+  body:has(#admin-quotation-modal:not(.hidden)) > *:not(#admin-quotation-modal),
+  body.printing-quotation #top-promo-bar,
   body.printing-quotation header,
   body.printing-quotation nav,
+  body.printing-quotation section,
   body.printing-quotation main,
+  body.printing-quotation aside,
   body.printing-quotation footer,
+  body.printing-quotation #hero-section,
+  body.printing-quotation #lucky-spin-standout-banner,
+  body.printing-quotation #admin-layout-wrapper,
+  body.printing-quotation #admin-sidebar,
   body.printing-quotation #floating-telegram,
   body.printing-quotation .mobile-bottom-nav,
   body.printing-quotation #toast-container,
   body.printing-quotation #cart-drawer,
   body.printing-quotation #cart-drawer-backdrop,
-  body.printing-quotation .modal-backdrop:not(#school-quotation-modal),
+  body.printing-quotation .modal-backdrop:not(#school-quotation-modal):not(#admin-quotation-modal),
   body.printing-quotation #school-quotation-modal > div > div:first-child,
   body.printing-quotation #school-quotation-modal > div > div:last-child,
-  body.printing-quotation .no-print {
+  body.printing-quotation #admin-quotation-modal > div > div:first-child,
+  body.printing-quotation #admin-quotation-modal > div > div:last-child,
+  body.printing-quotation .no-print,
+  body:has(#school-quotation-modal:not(.hidden)) #top-promo-bar,
+  body:has(#school-quotation-modal:not(.hidden)) header,
+  body:has(#school-quotation-modal:not(.hidden)) nav,
+  body:has(#school-quotation-modal:not(.hidden)) section,
+  body:has(#school-quotation-modal:not(.hidden)) main,
+  body:has(#school-quotation-modal:not(.hidden)) aside,
+  body:has(#school-quotation-modal:not(.hidden)) footer,
+  body:has(#school-quotation-modal:not(.hidden)) #hero-section,
+  body:has(#school-quotation-modal:not(.hidden)) #floating-telegram,
+  body:has(#school-quotation-modal:not(.hidden)) .mobile-bottom-nav,
+  body:has(#school-quotation-modal:not(.hidden)) #toast-container,
+  body:has(#school-quotation-modal:not(.hidden)) #cart-drawer,
+  body:has(#school-quotation-modal:not(.hidden)) #cart-drawer-backdrop,
+  body:has(#school-quotation-modal:not(.hidden)) .modal-backdrop:not(#school-quotation-modal),
+  body:has(#school-quotation-modal:not(.hidden)) #school-quotation-modal > div > div:first-child,
+  body:has(#school-quotation-modal:not(.hidden)) #school-quotation-modal > div > div:last-child,
+  body:has(#school-quotation-modal:not(.hidden)) .no-print,
+  body:has(#admin-quotation-modal:not(.hidden)) header,
+  body:has(#admin-quotation-modal:not(.hidden)) nav,
+  body:has(#admin-quotation-modal:not(.hidden)) section,
+  body:has(#admin-quotation-modal:not(.hidden)) main,
+  body:has(#admin-quotation-modal:not(.hidden)) aside,
+  body:has(#admin-quotation-modal:not(.hidden)) footer,
+  body:has(#admin-quotation-modal:not(.hidden)) #admin-layout-wrapper,
+  body:has(#admin-quotation-modal:not(.hidden)) #admin-sidebar,
+  body:has(#admin-quotation-modal:not(.hidden)) #toast-container,
+  body:has(#admin-quotation-modal:not(.hidden)) .modal-backdrop:not(#admin-quotation-modal),
+  body:has(#admin-quotation-modal:not(.hidden)) #admin-quotation-modal > div > div:first-child,
+  body:has(#admin-quotation-modal:not(.hidden)) #admin-quotation-modal > div > div:last-child,
+  body:has(#admin-quotation-modal:not(.hidden)) .no-print {
     display: none !important;
     visibility: hidden !important;
+    height: 0 !important;
+    max-height: 0 !important;
+    overflow: hidden !important;
+    margin: 0 !important;
+    padding: 0 !important;
   }
 
-  body.printing-quotation #school-quotation-modal {
+  body.printing-quotation #school-quotation-modal,
+  body.printing-quotation #admin-quotation-modal,
+  body:has(#school-quotation-modal:not(.hidden)) #school-quotation-modal,
+  body:has(#admin-quotation-modal:not(.hidden)) #admin-quotation-modal {
     position: static !important;
     inset: auto !important;
     display: block !important;
@@ -1646,7 +1777,10 @@ body.theme-vacation {
     z-index: auto !important;
   }
 
-  body.printing-quotation #school-quotation-modal > div {
+  body.printing-quotation #school-quotation-modal > div,
+  body.printing-quotation #admin-quotation-modal > div,
+  body:has(#school-quotation-modal:not(.hidden)) #school-quotation-modal > div,
+  body:has(#admin-quotation-modal:not(.hidden)) #admin-quotation-modal > div {
     position: static !important;
     display: block !important;
     max-width: 100% !important;
@@ -1661,7 +1795,10 @@ body.theme-vacation {
     margin: 0 !important;
   }
 
-  body.printing-quotation #quotation-printable-area {
+  body.printing-quotation #quotation-printable-area,
+  body.printing-quotation #admin-quotation-printable-area,
+  body:has(#school-quotation-modal:not(.hidden)) #quotation-printable-area,
+  body:has(#admin-quotation-modal:not(.hidden)) #admin-quotation-printable-area {
     position: static !important;
     display: block !important;
     width: 100% !important;
@@ -1675,7 +1812,10 @@ body.theme-vacation {
     visibility: visible !important;
   }
 
-  body.printing-quotation #quotation-printable-area * {
+  body.printing-quotation #quotation-printable-area *,
+  body.printing-quotation #admin-quotation-printable-area *,
+  body:has(#school-quotation-modal:not(.hidden)) #quotation-printable-area *,
+  body:has(#admin-quotation-modal:not(.hidden)) #admin-quotation-printable-area * {
     visibility: visible !important;
   }
 
