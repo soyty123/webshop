@@ -1532,15 +1532,18 @@ body.theme-vacation {
   body.printing-catalogue #toast-container,
   body.printing-catalogue #cart-drawer,
   body.printing-catalogue #cart-drawer-backdrop,
-  body.printing-catalogue .modal-backdrop:not(#product-catalogue-modal),
+  body.printing-catalogue .modal-backdrop:not(#product-catalogue-modal):not(#admin-catalogue-modal),
   body.printing-catalogue #product-catalogue-modal > div > div:first-child,
   body.printing-catalogue #product-catalogue-modal > div > div:last-child,
+  body.printing-catalogue #admin-catalogue-modal > div > div:first-child,
+  body.printing-catalogue #admin-catalogue-modal > div > div:last-child,
   body.printing-catalogue .no-print {
     display: none !important;
     visibility: hidden !important;
   }
 
-  body.printing-catalogue #product-catalogue-modal {
+  body.printing-catalogue #product-catalogue-modal,
+  body.printing-catalogue #admin-catalogue-modal {
     position: static !important;
     inset: auto !important;
     display: block !important;
@@ -1557,7 +1560,8 @@ body.theme-vacation {
     z-index: auto !important;
   }
 
-  body.printing-catalogue #product-catalogue-modal > div {
+  body.printing-catalogue #product-catalogue-modal > div,
+  body.printing-catalogue #admin-catalogue-modal > div {
     position: static !important;
     display: block !important;
     max-width: 100% !important;
@@ -1572,7 +1576,8 @@ body.theme-vacation {
     margin: 0 !important;
   }
 
-  body.printing-catalogue #catalogue-printable-area {
+  body.printing-catalogue #catalogue-printable-area,
+  body.printing-catalogue #admin-catalogue-printable-area {
     position: static !important;
     display: block !important;
     width: 100% !important;
@@ -1586,8 +1591,17 @@ body.theme-vacation {
     visibility: visible !important;
   }
 
-  body.printing-catalogue #catalogue-printable-area * {
+  body.printing-catalogue #catalogue-printable-area *,
+  body.printing-catalogue #admin-catalogue-printable-area * {
     visibility: visible !important;
+  }
+
+  body.printing-catalogue #catalogue-printable-area img,
+  body.printing-catalogue #admin-catalogue-printable-area img {
+    max-width: 100% !important;
+    display: block !important;
+    print-color-adjust: exact !important;
+    -webkit-print-color-adjust: exact !important;
   }
 
   /* 3. SCHOOL QUOTATION PRINTING */

@@ -7641,14 +7641,30 @@ function openProductCatalogueModal() {
 
     const cardsHtml = items.map((p) => {
       const fInfo = getFrameInfo(p.frameColor);
+      const hasImage = !!p.imageUrl;
+      const imageHtml = hasImage 
+        ? `
+          <div class="w-full h-24 sm:h-28 rounded-lg overflow-hidden bg-slate-100 border border-slate-200/80 mb-2 relative flex items-center justify-center">
+            <img src="${p.imageUrl}" alt="${p.name}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" loading="lazy" onerror="this.onerror=null; this.parentElement.innerHTML='<div class=\\'w-full h-full flex items-center justify-center bg-slate-100 text-2xl\\'>📦</div>';">
+            ${p.frameColor && p.frameColor !== 'none' ? `<span class="absolute bottom-1 right-1 text-[8.5px] bg-slate-900/80 text-white font-bold px-1.5 py-0.2 rounded shadow-2xs backdrop-blur-xs">${fInfo.label || 'ស៊ុម'}</span>` : ''}
+          </div>
+        `
+        : `
+          <div class="w-full h-24 sm:h-28 rounded-lg overflow-hidden bg-gradient-to-br ${p.iconBg || 'from-sky-400 to-blue-500'} mb-2 relative flex items-center justify-center text-3xl sm:text-4xl text-white shadow-inner">
+            <span class="group-hover:scale-110 transition-transform duration-300">${p.iconEmoji || '📦'}</span>
+            ${p.frameColor && p.frameColor !== 'none' ? `<span class="absolute bottom-1 right-1 text-[8.5px] bg-slate-900/80 text-white font-bold px-1.5 py-0.2 rounded shadow-2xs backdrop-blur-xs">${fInfo.label || 'ស៊ុម'}</span>` : ''}
+          </div>
+        `;
+
       return `
-        <div class="p-3 bg-white rounded-xl border border-slate-200 flex flex-col justify-between space-y-2 shadow-2xs break-inside-avoid">
+        <div onclick="if(typeof openImageModal==='function') openImageModal(${p.id})" title="ចុចដើម្បីពិនិត្យរូបភាពធំ" class="p-2.5 sm:p-3 bg-white rounded-xl border border-slate-200 hover:border-sky-400 hover:shadow-md transition flex flex-col justify-between space-y-2 shadow-2xs break-inside-avoid cursor-pointer group">
           <div>
-            <div class="flex items-center justify-between gap-1 mb-1">
+            <div class="flex items-center justify-between gap-1 mb-1.5">
               <span class="text-[10px] font-mono text-slate-400 font-bold">#${String(p.id).padStart(3, '0')}</span>
               ${p.badge ? `<span class="text-[9px] font-bold px-1.5 py-0.2 rounded-full bg-amber-100 text-amber-800">${p.badge}</span>` : ''}
             </div>
-            <div class="font-bold text-slate-900 text-xs leading-snug line-clamp-2">${p.name}</div>
+            ${imageHtml}
+            <div class="font-bold text-slate-900 text-xs leading-snug line-clamp-2 group-hover:text-sky-700 transition">${p.name}</div>
             <div class="text-[10.5px] text-slate-500 mt-1">
               <span>ទំហំ៖ <strong class="text-slate-700">${p.size}</strong></span>
               ${p.frameColor && p.frameColor !== 'none' ? `<span class="block text-slate-600 font-medium">${fInfo.emoji} ${fInfo.label}</span>` : ''}
