@@ -175,7 +175,7 @@ const initialProductsData = [
     badge: "ឧបករណ៍ស្តង់ដារ ⏰",
     iconBg: "from-amber-500 to-yellow-600",
     iconEmoji: "🕒",
-    imageUrl: "",
+    imageUrl: "product_clock.svg",
     inStock: true,
     description: "ទ្រនិចម៉ោង និងនាទីអាចបង្វិលរៀនជាក់ស្ដែង មានលេខច្បាស់ៗ ងាយយល់ទាំងម៉ោងព្រឹក និងម៉ោងរសៀល។"
   },
@@ -191,7 +191,7 @@ const initialProductsData = [
     badge: "សម្រាប់លោកគ្រូអ្នកគ្រូ 📐",
     iconBg: "from-cyan-500 to-blue-600",
     iconEmoji: "📐",
-    imageUrl: "",
+    imageUrl: "product_ruler_set.svg",
     inStock: true,
     description: "ជំនួយការដ៏ល្អសម្រាប់បង្រៀនធរណីមាត្រ គូសបន្ទាត់ត្រង់ វាស់មុំ និងគូសរង្វង់បានស្អាតឥតខ្ចោះ។"
   },
@@ -207,7 +207,7 @@ const initialProductsData = [
     badge: "លក់ដាច់ 💡",
     iconBg: "from-violet-500 to-purple-600",
     iconEmoji: "🗂️",
-    imageUrl: "",
+    imageUrl: "product_flashcards.svg",
     inStock: true,
     description: "មានវាក្យសព្ទ ផ្លែឈើ សត្វ សម្ភារៈ និងពណ៌ ជួយបង្កើនការចងចាំ និងជំនាញភាសាយ៉ាងឆាប់រហ័ស។"
   },
@@ -223,7 +223,7 @@ const initialProductsData = [
     badge: "STEM Learning 🧩",
     iconBg: "from-emerald-500 to-green-600",
     iconEmoji: "🔢",
-    imageUrl: "",
+    imageUrl: "product_cubes.svg",
     inStock: true,
     description: "អាចផ្គុំតភ្ជាប់គ្នាបាន ងាយស្រួលបង្រៀនការបូកដកលេខ គុណចែក និងការយល់ដឹងអំពីមាឌ និងផ្ទៃក្រឡា។"
   },
@@ -241,7 +241,7 @@ const initialProductsData = [
     badge: "ល្បែងជាតិខ្មែរ 🇰🇭",
     iconBg: "from-blue-600 to-indigo-700",
     iconEmoji: "🗺️",
-    imageUrl: "",
+    imageUrl: "product_map.svg",
     inStock: true,
     description: "មានគ្រប់ ២៥ រាជធានី-ខេត្ត ជួយសិស្សឱ្យស្គាល់ទីតាំងភូមិសាស្ត្រ និងចំណុចពិសេសនៃខេត្តនីមួយៗ។"
   },
@@ -257,7 +257,7 @@ const initialProductsData = [
     badge: "ជំនាញភាសាខ្មែរ 📚",
     iconBg: "from-teal-500 to-emerald-600",
     iconEmoji: "🔤",
-    imageUrl: "",
+    imageUrl: "product_words.svg",
     inStock: true,
     description: "ល្បែងប្រកួតផ្គុំពាក្យ បណ្ដុះគំនិតច្នៃប្រឌិត និងការប្រើប្រាស់ពាក្យពេចន៍ខ្មែរឱ្យបានត្រឹមត្រូវតាមអក្ខរាវិរុទ្ធ។"
   },
@@ -273,7 +273,7 @@ const initialProductsData = [
     badge: "IQ Booster 🧠",
     iconBg: "from-amber-500 to-red-500",
     iconEmoji: "🧩",
-    imageUrl: "",
+    imageUrl: "product_tangram.svg",
     inStock: true,
     description: "បណ្ដុះការគិតបែបវិភាគ ការស្រមើលស្រមៃ និងការដោះស្រាយបញ្ហាធរណីមាត្រតាមរយៈការផ្គុំរាងផ្សេងៗ។"
   },
@@ -289,7 +289,7 @@ const initialProductsData = [
     badge: "Montessori 🌈",
     iconBg: "from-purple-500 to-pink-500",
     iconEmoji: "🎯",
-    imageUrl: "",
+    imageUrl: "product_montessori.svg",
     inStock: true,
     description: "ហ្វឹកហាត់សាច់ដុំដៃ ភ្នែក និងការយល់ដឹងអំពីពណ៌ លំនាំ និងការរាប់ចំនួនសម្រាប់កុមារតូច។"
   }
@@ -353,6 +353,16 @@ function loadStoreProducts() {
         if (p.id === 2 && !p.imageUrl) { p.imageUrl = "poster_reading_tree.jpg"; modified = true; }
         if (p.id === 3 && !p.imageUrl) { p.imageUrl = "poster_khmer_alphabet.jpg"; modified = true; }
         if (p.id === 4 && !p.imageUrl) { p.imageUrl = "poster_rules_schedule.jpg"; modified = true; }
+        if (p.id === 5 && !p.imageUrl) { p.imageUrl = "product_clock.svg"; modified = true; }
+        if (p.id === 6 && !p.imageUrl) { p.imageUrl = "product_ruler_set.svg"; modified = true; }
+        if (p.id === 7 && !p.imageUrl) { p.imageUrl = "product_flashcards.svg"; modified = true; }
+        if (p.id === 8 && !p.imageUrl) { p.imageUrl = "product_cubes.svg"; modified = true; }
+        if (p.id === 9 && !p.imageUrl) { p.imageUrl = "product_map.svg"; modified = true; }
+        if (p.id === 10 && !p.imageUrl) { p.imageUrl = "product_words.svg"; modified = true; }
+        if (p.id === 11 && !p.imageUrl) { p.imageUrl = "product_tangram.svg"; modified = true; }
+        if (p.id === 12 && !p.imageUrl) { p.imageUrl = "product_montessori.svg"; modified = true; }
+        if (p.id === 13 && !p.imageUrl) { p.imageUrl = "product_starter_combo.svg"; modified = true; }
+        if (p.id === 14 && !p.imageUrl) { p.imageUrl = "product_stem_pack.svg"; modified = true; }
         if (!p.frameColor) {
           p.frameColor = 'none';
           modified = true;
@@ -383,7 +393,7 @@ function loadStoreProducts() {
             badge: "COMBO SET 🎁",
             iconBg: "from-sky-500 via-indigo-500 to-purple-600",
             iconEmoji: "🎁",
-            imageUrl: "",
+            imageUrl: "product_starter_combo.svg",
             inStock: true,
             stockQty: 15,
             description: "កញ្ចប់ពិសេសរួមបញ្ចូលទាំងផ្ទាំងបដាស្វាគមន៍ តារាងព្យញ្ជនៈ ដើមឈើអំណាន និងកាលវិភាគបង្រៀន ចំណេញជាងទិញរាយ 20%!"
@@ -400,7 +410,7 @@ function loadStoreProducts() {
             badge: "SUPER VALUE 🌟",
             iconBg: "from-amber-500 via-emerald-500 to-teal-600",
             iconEmoji: "📦",
-            imageUrl: "",
+            imageUrl: "product_stem_pack.svg",
             inStock: true,
             stockQty: 4,
             description: "រួមបញ្ចូលទាំងផែនទីកម្ពុជាពីឈើ គូបរាប់លេខ STEM និងល្បែង Tangram 7 បំណែក ជួយកូនៗឆ្លាតវៃ!"
@@ -7623,6 +7633,26 @@ function submitQuickOrderToCart() {
 }
 
 // --- 4. PRODUCT CATALOGUE MODAL (A4 PRINTABLE) ---
+function getProductDefaultImageUrl(id) {
+  const map = {
+    1: 'poster_welcome.jpg',
+    2: 'poster_reading_tree.jpg',
+    3: 'poster_khmer_alphabet.jpg',
+    4: 'poster_rules_schedule.jpg',
+    5: 'product_clock.svg',
+    6: 'product_ruler_set.svg',
+    7: 'product_flashcards.svg',
+    8: 'product_cubes.svg',
+    9: 'product_map.svg',
+    10: 'product_words.svg',
+    11: 'product_tangram.svg',
+    12: 'product_montessori.svg',
+    13: 'product_starter_combo.svg',
+    14: 'product_stem_pack.svg'
+  };
+  return map[id] || 'poster_welcome.jpg';
+}
+
 function openProductCatalogueModal() {
   const modal = document.getElementById('product-catalogue-modal');
   const printArea = document.getElementById('catalogue-printable-area');
@@ -7641,36 +7671,49 @@ function openProductCatalogueModal() {
 
     const cardsHtml = items.map((p) => {
       const fInfo = getFrameInfo(p.frameColor);
-      const hasImage = !!p.imageUrl;
-      const imageHtml = hasImage 
-        ? `
-          <div class="w-full h-24 sm:h-28 rounded-lg overflow-hidden bg-slate-100 border border-slate-200/80 mb-2 relative flex items-center justify-center">
-            <img src="${p.imageUrl}" alt="${p.name}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" loading="lazy" onerror="this.onerror=null; this.parentElement.innerHTML='<div class=\\'w-full h-full flex items-center justify-center bg-slate-100 text-2xl\\'>📦</div>';">
-            ${p.frameColor && p.frameColor !== 'none' ? `<span class="absolute bottom-1 right-1 text-[8.5px] bg-slate-900/80 text-white font-bold px-1.5 py-0.2 rounded shadow-2xs backdrop-blur-xs">${fInfo.label || 'ស៊ុម'}</span>` : ''}
-          </div>
-        `
-        : `
-          <div class="w-full h-24 sm:h-28 rounded-lg overflow-hidden bg-gradient-to-br ${p.iconBg || 'from-sky-400 to-blue-500'} mb-2 relative flex items-center justify-center text-3xl sm:text-4xl text-white shadow-inner">
-            <span class="group-hover:scale-110 transition-transform duration-300">${p.iconEmoji || '📦'}</span>
-            ${p.frameColor && p.frameColor !== 'none' ? `<span class="absolute bottom-1 right-1 text-[8.5px] bg-slate-900/80 text-white font-bold px-1.5 py-0.2 rounded shadow-2xs backdrop-blur-xs">${fInfo.label || 'ស៊ុម'}</span>` : ''}
-          </div>
-        `;
+      const productImgUrl = p.imageUrl || getProductDefaultImageUrl(p.id);
 
       return `
-        <div onclick="if(typeof openImageModal==='function') openImageModal(${p.id})" title="ចុចដើម្បីពិនិត្យរូបភាពធំ" class="p-2.5 sm:p-3 bg-white rounded-xl border border-slate-200 hover:border-sky-400 hover:shadow-md transition flex flex-col justify-between space-y-2 shadow-2xs break-inside-avoid cursor-pointer group">
+        <div onclick="if(typeof openImageModal==='function') openImageModal(${p.id})" title="ចុចដើម្បីពិនិត្យរូបភាពធំ" class="p-2.5 sm:p-3 bg-white rounded-2xl border border-slate-200 hover:border-sky-400 hover:shadow-lg transition-all flex flex-col justify-between space-y-2 shadow-2xs break-inside-avoid cursor-pointer group">
           <div>
-            <div class="flex items-center justify-between gap-1 mb-1.5">
-              <span class="text-[10px] font-mono text-slate-400 font-bold">#${String(p.id).padStart(3, '0')}</span>
-              ${p.badge ? `<span class="text-[9px] font-bold px-1.5 py-0.2 rounded-full bg-amber-100 text-amber-800">${p.badge}</span>` : ''}
+            <!-- Image with Product ID, Frame/Badge & Bottom Floating Name + Price Pill -->
+            <div class="relative w-full h-32 sm:h-36 rounded-xl overflow-hidden bg-slate-100 border border-slate-200/90 mb-2.5 flex items-center justify-center group-hover:border-sky-400 transition-all">
+              <img src="${productImgUrl}" alt="${p.name}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy" onerror="this.onerror=null; this.parentElement.innerHTML='<div class=\\'w-full h-full flex flex-col items-center justify-center bg-slate-100 text-slate-400 p-2 text-center\\'><span class=\\'text-3xl mb-1\\'>📦</span><span class=\\'text-[10px] font-bold text-slate-700\\'>${p.name}</span></div>';">
+              
+              <!-- Top Left: ID Badge -->
+              <span class="absolute top-1.5 left-1.5 z-10 text-[9px] font-mono font-bold px-1.5 py-0.5 rounded-md bg-slate-900/85 text-white backdrop-blur-xs shadow-xs">
+                #${String(p.id).padStart(3, '0')}
+              </span>
+
+              <!-- Top Right: Product Badge / Frame Badge -->
+              <div class="absolute top-1.5 right-1.5 z-10 flex items-center gap-1">
+                ${p.badge ? `<span class="text-[8.5px] font-bold px-1.5 py-0.5 rounded-md bg-amber-400 text-slate-950 shadow-xs">${p.badge}</span>` : ''}
+                ${p.frameColor && p.frameColor !== 'none' ? `<span class="text-[8px] bg-slate-900/85 text-white font-bold px-1.5 py-0.5 rounded shadow-xs backdrop-blur-xs">${fInfo.label || 'ស៊ុម'}</span>` : ''}
+              </div>
+
+              <!-- Bottom Overlay: Real Product Name & Price Tag directly on the image -->
+              <div class="absolute bottom-0 inset-x-0 bg-gradient-to-t from-slate-950/95 via-slate-950/70 to-transparent pt-4 pb-1.5 px-2 flex items-center justify-between text-white z-10">
+                <span class="text-[9.5px] font-bold text-amber-300 truncate max-w-[62%] drop-shadow-xs" title="${p.name}">
+                  ${p.name}
+                </span>
+                <span class="text-[10px] font-black font-mono text-emerald-300 bg-black/50 px-1.5 py-0.5 rounded border border-emerald-400/40 shadow-xs flex-shrink-0">
+                  ${formatUSD(p.priceUSD)}
+                </span>
+              </div>
             </div>
-            ${imageHtml}
-            <div class="font-bold text-slate-900 text-xs leading-snug line-clamp-2 group-hover:text-sky-700 transition">${p.name}</div>
+
+            <!-- Product Details -->
+            <div class="font-bold text-slate-900 text-xs leading-snug line-clamp-2 group-hover:text-sky-700 transition" title="${p.name}">
+              ${p.name}
+            </div>
             <div class="text-[10.5px] text-slate-500 mt-1">
               <span>ទំហំ៖ <strong class="text-slate-700">${p.size}</strong></span>
-              ${p.frameColor && p.frameColor !== 'none' ? `<span class="block text-slate-600 font-medium">${fInfo.emoji} ${fInfo.label}</span>` : ''}
+              ${p.frameColor && p.frameColor !== 'none' ? `<span class="block text-slate-600 font-medium">${fInfo.emoji || ''} ${fInfo.label}</span>` : ''}
             </div>
             ${p.material ? `<div class="text-[9.5px] text-slate-400 mt-0.5 line-clamp-1">សម្ភារៈ៖ ${p.material}</div>` : ''}
           </div>
+
+          <!-- Bottom Price Row (USD + KHR) -->
           <div class="pt-2 border-t border-slate-100 flex items-baseline justify-between">
             <span class="text-xs font-black text-sky-700 font-mono">${formatUSD(p.priceUSD)}</span>
             <span class="text-[10.5px] font-bold text-emerald-700 font-mono">${formatKHR(p.priceKHR)}</span>

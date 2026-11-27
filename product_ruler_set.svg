@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 360" width="500" height="360">
+  <defs>
+    <linearGradient id="rulerBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ecfeff"/>
+      <stop offset="50%" stop-color="#cffafe"/>
+      <stop offset="100%" stop-color="#a5f3fc"/>
+    </linearGradient>
+    <linearGradient id="woodYellow" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#fef08a"/>
+      <stop offset="50%" stop-color="#fde047"/>
+      <stop offset="100%" stop-color="#eab308"/>
+    </linearGradient>
+    <filter id="shadow6" x="-10%" y="-10%" width="130%" height="130%">
+      <feDropShadow dx="3" dy="5" stdDeviation="5" flood-color="#0e7490" flood-opacity="0.25"/>
+    </filter>
+  </defs>
+
+  <rect width="500" height="360" rx="20" fill="url(#rulerBg)"/>
+  <rect x="12" y="12" width="476" height="336" rx="14" fill="none" stroke="#0891b2" stroke-width="2" stroke-dasharray="6,4" opacity="0.4"/>
+
+  <!-- Blackboard Mockup Background -->
+  <rect x="50" y="45" width="400" height="250" rx="12" fill="#064e3b" stroke="#78350f" stroke-width="8" filter="url(#shadow6)"/>
+  
+  <!-- Chalk Grid & Math Drawings -->
+  <g stroke="#ffffff" stroke-width="1.5" opacity="0.4">
+    <circle cx="160" cy="165" r="50" fill="none" stroke-dasharray="4,4"/>
+    <line x1="160" y1="165" x2="195" y2="130"/>
+    <text x="180" y="160" fill="#ffffff" font-size="11" font-family="sans-serif">r=50cm</text>
+    <line x1="260" y1="210" x2="390" y2="210"/>
+    <line x1="260" y1="210" x2="350" y2="100"/>
+    <line x1="390" y1="210" x2="350" y2="100"/>
+    <path d="M 290 210 A 30 30 0 0 0 280 185" fill="none"/>
+    <text x="300" y="195" fill="#fde047" font-size="12" font-family="sans-serif">θ=60°</text>
+  </g>
+
+  <!-- Big 100cm Ruler -->
+  <g transform="rotate(-18 250 170)" filter="url(#shadow6)">
+    <rect x="70" y="155" width="360" height="32" rx="4" fill="url(#woodYellow)" stroke="#ca8a04" stroke-width="1.5"/>
+    <!-- Ruler Marks -->
+    <g stroke="#854d0e" stroke-width="1.2">
+      <line x1="80" y1="155" x2="80" y2="175"/><line x1="100" y1="155" x2="100" y2="168"/><line x1="120" y1="155" x2="120" y2="175"/>
+      <line x1="140" y1="155" x2="140" y2="168"/><line x1="160" y1="155" x2="160" y2="175"/><line x1="180" y1="155" x2="180" y2="168"/>
+      <line x1="200" y1="155" x2="200" y2="175"/><line x1="220" y1="155" x2="220" y2="168"/><line x1="240" y1="155" x2="240" y2="175"/>
+      <line x1="260" y1="155" x2="260" y2="168"/><line x1="280" y1="155" x2="280" y2="175"/><line x1="300" y1="155" x2="300" y2="168"/>
+      <line x1="320" y1="155" x2="320" y2="175"/><line x1="340" y1="155" x2="340" y2="168"/><line x1="360" y1="155" x2="360" y2="175"/>
+      <line x1="380" y1="155" x2="380" y2="168"/><line x1="400" y1="155" x2="400" y2="175"/><line x1="420" y1="155" x2="420" y2="168"/>
+    </g>
+    <text x="250" y="178" font-family="sans-serif" font-size="11" font-weight="900" fill="#713f12" text-anchor="middle">EduShop Cambodia 100 CM</text>
+  </g>
+
+  <!-- Giant Protractor (រង្វាស់មុំ) -->
+  <g transform="translate(90, 160)" filter="url(#shadow6)">
+    <path d="M 0 0 A 70 70 0 0 1 140 0 Z" fill="#ffffff" fill-opacity="0.85" stroke="#0284c7" stroke-width="2"/>
+    <circle cx="70" cy="0" r="18" fill="none" stroke="#0284c7" stroke-width="1.5"/>
+    <line x1="0" y1="0" x2="140" y2="0" stroke="#0284c7" stroke-width="2.5"/>
+    <text x="70" y="-25" font-family="sans-serif" font-size="10" font-weight="bold" fill="#0369a1" text-anchor="middle">180°</text>
+  </g>
+
+  <!-- Teacher Compass (ត្រីវិស័យក្តារខៀន) -->
+  <g transform="translate(340, 120)" filter="url(#shadow6)">
+    <line x1="0" y1="0" x2="-35" y2="110" stroke="#f97316" stroke-width="8" stroke-linecap="round"/>
+    <line x1="0" y1="0" x2="35" y2="110" stroke="#f97316" stroke-width="8" stroke-linecap="round"/>
+    <circle cx="0" cy="0" r="14" fill="#ea580c"/>
+    <circle cx="0" cy="0" r="6" fill="#ffffff"/>
+    <circle cx="-35" cy="110" r="5" fill="#334155"/>
+    <!-- Chalk holder -->
+    <rect x="25" y="105" width="20" height="15" rx="3" fill="#ffffff" stroke="#94a3b8"/>
+  </g>
+
+  <!-- Banner & Price Tag -->
+  <g font-family="'Kantumruy Pro', 'Siemreap', sans-serif">
+    <rect x="25" y="20" width="180" height="28" rx="8" fill="#0284c7"/>
+    <text x="115" y="38" fill="#ffffff" font-size="12" font-weight="bold" text-anchor="middle">📐 ឈុតសម្ភារៈបង្រៀនគណិត</text>
+
+    <rect x="25" y="305" width="450" height="36" rx="10" fill="#0f172a" opacity="0.92"/>
+    <text x="40" y="328" fill="#a5f3fc" font-size="13" font-weight="bold">ឈុតបន្ទាត់ធំ និងត្រីវិស័យសម្រាប់ក្ដារខៀន</text>
+    <rect x="365" y="310" width="100" height="26" rx="6" fill="#059669"/>
+    <text x="415" y="327" fill="#ffffff" font-size="12" font-weight="bold" text-anchor="middle">$8.50 (34,000៛)</text>
+  </g>
+</svg>

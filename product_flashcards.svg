@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 360" width="500" height="360">
+  <defs>
+    <linearGradient id="fcBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f5f3ff"/>
+      <stop offset="50%" stop-color="#ede9fe"/>
+      <stop offset="100%" stop-color="#ddd6fe"/>
+    </linearGradient>
+    <filter id="shadow7" x="-10%" y="-10%" width="130%" height="130%">
+      <feDropShadow dx="3" dy="5" stdDeviation="5" flood-color="#4c1d95" flood-opacity="0.2"/>
+    </filter>
+  </defs>
+
+  <rect width="500" height="360" rx="20" fill="url(#fcBg)"/>
+  <rect x="12" y="12" width="476" height="336" rx="14" fill="none" stroke="#8b5cf6" stroke-width="2" stroke-dasharray="6,4" opacity="0.4"/>
+
+  <!-- Multiple Layered Flashcards -->
+  <!-- Card 3 (Back) -->
+  <g transform="translate(130, 75) rotate(-14)" filter="url(#shadow7)">
+    <rect width="140" height="185" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+    <rect x="10" y="10" width="120" height="165" rx="8" fill="#fef2f2" stroke="#fca5a5"/>
+    <text x="70" y="95" font-family="sans-serif" font-size="48" text-anchor="middle">🍎</text>
+    <text x="70" y="145" font-family="'Kantumruy Pro', sans-serif" font-weight="bold" font-size="16" fill="#b91c1c" text-anchor="middle">ផ្លែប៉ោម</text>
+    <text x="70" y="163" font-family="sans-serif" font-weight="bold" font-size="12" fill="#64748b" text-anchor="middle">Apple</text>
+  </g>
+
+  <!-- Card 2 (Middle) -->
+  <g transform="translate(290, 85) rotate(12)" filter="url(#shadow7)">
+    <rect width="140" height="185" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+    <rect x="10" y="10" width="120" height="165" rx="8" fill="#eff6ff" stroke="#93c5fd"/>
+    <text x="70" y="95" font-family="sans-serif" font-size="48" text-anchor="middle">🐘</text>
+    <text x="70" y="145" font-family="'Kantumruy Pro', sans-serif" font-weight="bold" font-size="16" fill="#1d4ed8" text-anchor="middle">ដំរី</text>
+    <text x="70" y="163" font-family="sans-serif" font-weight="bold" font-size="12" fill="#64748b" text-anchor="middle">Elephant</text>
+  </g>
+
+  <!-- Card 1 (Front & Center) -->
+  <g transform="translate(180, 80)" filter="url(#shadow7)">
+    <rect width="140" height="195" rx="14" fill="#ffffff" stroke="#a78bfa" stroke-width="3"/>
+    <rect x="10" y="10" width="120" height="175" rx="10" fill="#fdf4ff" stroke="#e879f9"/>
+    
+    <!-- Top Card Brand -->
+    <rect x="25" y="16" width="90" height="18" rx="6" fill="#9333ea"/>
+    <text x="70" y="29" fill="#ffffff" font-family="sans-serif" font-size="9" font-weight="bold" text-anchor="middle">FLASHCARD #01</text>
+    
+    <text x="70" y="105" font-family="sans-serif" font-size="56" text-anchor="middle">⭐</text>
+    
+    <text x="70" y="152" font-family="'Kantumruy Pro', sans-serif" font-weight="bold" font-size="19" fill="#7e22ce" text-anchor="middle">ផ្កាយ</text>
+    <text x="70" y="172" font-family="sans-serif" font-weight="bold" font-size="13" fill="#475569" text-anchor="middle">Star</text>
+  </g>
+
+  <!-- Box Storage Display Indicator -->
+  <g transform="translate(50, 160)" filter="url(#shadow7)">
+    <rect width="90" height="110" rx="10" fill="#7c3aed" stroke="#6d28d9" stroke-width="2"/>
+    <rect x="8" y="8" width="74" height="94" rx="6" fill="#a78bfa" opacity="0.3"/>
+    <text x="45" y="45" fill="#ffffff" font-family="'Kantumruy Pro', sans-serif" font-size="11" font-weight="bold" text-anchor="middle">ឈុត ១២០</text>
+    <text x="45" y="62" fill="#ffffff" font-family="'Kantumruy Pro', sans-serif" font-size="11" font-weight="bold" text-anchor="middle">សន្លឹកកាត</text>
+    <text x="45" y="90" fill="#fef08a" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle">120 CARDS</text>
+  </g>
+
+  <!-- Banner & Price Tag -->
+  <g font-family="'Kantumruy Pro', 'Siemreap', sans-serif">
+    <rect x="25" y="20" width="180" height="28" rx="8" fill="#7c3aed"/>
+    <text x="115" y="38" fill="#ffffff" font-size="12" font-weight="bold" text-anchor="middle">🗂️ កាតពាក្យភាសាខ្មែរ-អង់គ្លេស</text>
+
+    <rect x="25" y="305" width="450" height="36" rx="10" fill="#0f172a" opacity="0.92"/>
+    <text x="40" y="328" fill="#ddd6fe" font-size="13" font-weight="bold">កាតពាក្យ Flashcards ភាសាខ្មែរ-អង់គ្លេស (120 សន្លឹក)</text>
+    <rect x="365" y="310" width="100" height="26" rx="6" fill="#059669"/>
+    <text x="415" y="327" fill="#ffffff" font-size="12" font-weight="bold" text-anchor="middle">$4.00 (16,000៛)</text>
+  </g>
+</svg>
