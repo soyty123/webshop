@@ -602,13 +602,13 @@ function renderProducts() {
               </div>
             </div>
 
-            <!-- Right: Telegram QR Code & 0964361201 -->
-            <div onclick="event.stopPropagation(); window.open('https://t.me/+855964361201', '_blank')" class="flex items-center gap-1 sm:gap-1.5 flex-shrink-0 cursor-pointer group/tg" title="ស្កេន ឬចុចចូល Telegram (096 436 1201)">
+            <!-- Right: Telegram QR Code & 0319711333 -->
+            <div onclick="event.stopPropagation(); window.open('https://t.me/+855319711333', '_blank')" class="flex items-center gap-1 sm:gap-1.5 flex-shrink-0 cursor-pointer group/tg" title="ស្កេន ឬចុចចូល Telegram (031 97 11 333)">
               <div class="flex flex-col text-right leading-none">
                 <span class="text-[7px] sm:text-[8px] text-sky-300 font-bold flex items-center justify-end gap-0.5">
                   <span>✈️</span> <span class="hidden min-[380px]:inline">Telegram</span>
                 </span>
-                <span class="text-[8px] sm:text-[9.5px] font-mono font-bold text-white tracking-tight">0964361201</span>
+                <span class="text-[8px] sm:text-[9.5px] font-mono font-bold text-white tracking-tight">0319711333</span>
               </div>
               <div class="w-6 h-6 sm:w-7 sm:h-7 bg-white p-0.5 rounded-md shadow-md ring-1 ring-sky-400 overflow-hidden flex-shrink-0 group-hover/tg:scale-110 transition-transform">
                 <img src="telegram_qr.png" alt="Telegram QR" class="w-full h-full object-contain">
@@ -657,13 +657,13 @@ function renderProducts() {
               </div>
             </div>
 
-            <!-- Right: Telegram QR Code & 0964361201 -->
-            <div onclick="event.stopPropagation(); window.open('https://t.me/+855964361201', '_blank')" class="flex items-center gap-1 sm:gap-1.5 flex-shrink-0 cursor-pointer group/tg" title="ស្កេន ឬចុចចូល Telegram (096 436 1201)">
+            <!-- Right: Telegram QR Code & 0319711333 -->
+            <div onclick="event.stopPropagation(); window.open('https://t.me/+855319711333', '_blank')" class="flex items-center gap-1 sm:gap-1.5 flex-shrink-0 cursor-pointer group/tg" title="ស្កេន ឬចុចចូល Telegram (031 97 11 333)">
               <div class="flex flex-col text-right leading-none">
                 <span class="text-[7px] sm:text-[8px] text-sky-300 font-bold flex items-center justify-end gap-0.5">
                   <span>✈️</span> <span class="hidden min-[380px]:inline">Telegram</span>
                 </span>
-                <span class="text-[8px] sm:text-[9.5px] font-mono font-bold text-white tracking-tight">0964361201</span>
+                <span class="text-[8px] sm:text-[9.5px] font-mono font-bold text-white tracking-tight">0319711333</span>
               </div>
               <div class="w-6 h-6 sm:w-7 sm:h-7 bg-white p-0.5 rounded-md shadow-md ring-1 ring-sky-400 overflow-hidden flex-shrink-0 group-hover/tg:scale-110 transition-transform">
                 <img src="telegram_qr.png" alt="Telegram QR" class="w-full h-full object-contain">
@@ -1362,7 +1362,7 @@ function shareCartForPrincipalApproval() {
   propText += `💰 តម្លៃស្នើសុំទូទាត់សរុប: ${formatUSD(bulkInfo.payableUSD)} (${formatKHR(bulkInfo.payableKHR)})\n`;
   propText += `----------------------------------------\n`;
   propText += `✨ សេវាឆ្លាក់ឈ្មោះសាលា & ថ្នាក់រៀន: ឥតគិតថ្លៃ 100% (Free Engraving)\n`;
-  propText += `📞 ទំនាក់ទំនងម្ចាស់ហាង: 031 97 11 333 / 096 436 1201 (Telegram)\n`;
+  propText += `📞 ទំនាក់ទំនងម្ចាស់ហាង: 031 97 11 333 (Telegram) / 096 436 1201\n`;
   propText += `🌐 ឆាតតាម Telegram: https://t.me/+855964361201\n`;
 
   if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -1888,13 +1888,13 @@ function openImageModal(productId) {
             </div>
           </div>
 
-          <!-- Right: Telegram QR Code & 0964361201 -->
-          <a href="https://t.me/+855964361201" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="flex items-center gap-2 bg-slate-900/80 hover:bg-slate-900 px-2 sm:px-2.5 py-1 rounded-xl border border-sky-400/50 shadow-md group transition flex-shrink-0" title="ចុចដើម្បីចូល Telegram 096 436 1201">
+          <!-- Right: Telegram QR Code & 0319711333 -->
+          <a href="https://t.me/+855319711333" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="flex items-center gap-2 bg-slate-900/80 hover:bg-slate-900 px-2 sm:px-2.5 py-1 rounded-xl border border-sky-400/50 shadow-md group transition flex-shrink-0" title="ចុចដើម្បីចូល Telegram 031 97 11 333">
             <div class="text-right leading-tight">
               <div class="text-[9px] sm:text-[10px] text-sky-300 font-bold flex items-center justify-end gap-1">
                 <span>✈️</span> <span>Telegram QR</span>
               </div>
-              <div class="text-xs sm:text-sm font-mono font-bold text-white tracking-wide">096 436 1201</div>
+              <div class="text-xs sm:text-sm font-mono font-bold text-white tracking-wide">031 97 11 333</div>
             </div>
             <div class="w-10 h-10 sm:w-11 sm:h-11 bg-white p-0.5 rounded-lg shadow ring-1 ring-sky-400 overflow-hidden flex-shrink-0 group-hover:scale-105 transition">
               <img src="telegram_qr.png" alt="Telegram QR" class="w-full h-full object-contain">
@@ -1931,13 +1931,13 @@ function openImageModal(productId) {
             </div>
           </div>
 
-          <!-- Right: Telegram QR Code & 0964361201 -->
-          <a href="https://t.me/+855964361201" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="flex items-center gap-2 bg-slate-900/80 hover:bg-slate-900 px-2 sm:px-2.5 py-1 rounded-xl border border-sky-400/50 shadow-md group transition flex-shrink-0" title="ចុចដើម្បីចូល Telegram 096 436 1201">
+          <!-- Right: Telegram QR Code & 0319711333 -->
+          <a href="https://t.me/+855319711333" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="flex items-center gap-2 bg-slate-900/80 hover:bg-slate-900 px-2 sm:px-2.5 py-1 rounded-xl border border-sky-400/50 shadow-md group transition flex-shrink-0" title="ចុចដើម្បីចូល Telegram 031 97 11 333">
             <div class="text-right leading-tight">
               <div class="text-[9px] sm:text-[10px] text-sky-300 font-bold flex items-center justify-end gap-1">
                 <span>✈️</span> <span>Telegram QR</span>
               </div>
-              <div class="text-xs sm:text-sm font-mono font-bold text-white tracking-wide">096 436 1201</div>
+              <div class="text-xs sm:text-sm font-mono font-bold text-white tracking-wide">031 97 11 333</div>
             </div>
             <div class="w-10 h-10 sm:w-11 sm:h-11 bg-white p-0.5 rounded-lg shadow ring-1 ring-sky-400 overflow-hidden flex-shrink-0 group-hover:scale-105 transition">
               <img src="telegram_qr.png" alt="Telegram QR" class="w-full h-full object-contain">
@@ -2382,7 +2382,7 @@ async function downloadCurrentLightboxImage() {
 
     ctx.fillStyle = '#ffffff';
     ctx.font = `bold ${Math.max(14, Math.round(barHeight * 0.28))}px 'Kantumruy Pro', monospace`;
-    ctx.fillText('0964361201', qrX - 10, qrY + Math.round(barHeight * 0.32));
+    ctx.fillText('0319711333', qrX - 10, qrY + Math.round(barHeight * 0.32));
 
     let exported = false;
     try {
@@ -3520,7 +3520,7 @@ function handleOrderSubmit(e) {
   if (autoTelegram) {
     try {
       window.open(shopOwnerTgUrl, '_blank');
-      showToast("✈️ កំពុងភ្ជាប់ទៅកាន់ Telegram ម្ចាស់ហាង (096 436 1201)...", "sky");
+      showToast("✈️ កំពុងភ្ជាប់ទៅកាន់ Telegram ម្ចាស់ហាង (031 97 11 333)...", "sky");
     } catch (err) {
       console.warn("Could not auto open telegram:", err);
     }
@@ -7136,7 +7136,7 @@ function getShopTelegramContact() {
       }
     }
   } catch (e) {}
-  return '0964361201';
+  return '0319711333';
 }
 
 function getShopTelegramUrl(messageText) {
@@ -7153,7 +7153,7 @@ function getShopTelegramUrl(messageText) {
   } else if (/^[a-zA-Z0-9_]+$/.test(contact)) {
     return `https://t.me/${contact}${textParam}`;
   }
-  return `https://t.me/+855964361201${textParam}`;
+  return `https://t.me/+855319711333${textParam}`;
 }
 
 // Multi-Platform Robust Telegram Direct Launcher (Mobile App Deep Link + Web Fallback + Clipboard Auto-Sync)
@@ -7175,7 +7175,7 @@ function openShopDirectTelegram(event, customText) {
   const webUrl = getShopTelegramUrl(text);
 
   if (typeof showToast === 'function') {
-    showToast("✈️ កំពុងភ្ជាប់ទៅកាន់ Telegram (096 436 1201)...", "sky");
+    showToast("✈️ កំពុងភ្ជាប់ទៅកាន់ Telegram (031 97 11 333)...", "sky");
   }
 
   const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
@@ -8204,7 +8204,7 @@ function onOrderShippingLocationChange() {
 // =========================================================================
 
 const WEBSITE_URL_STORAGE_KEY = 'edushop_website_url';
-const STORE_TELEGRAM_URL = 'https://t.me/+855964361201';
+const STORE_TELEGRAM_URL = 'https://t.me/+855319711333';
 
 let currentWebsiteQrMode = (typeof window !== 'undefined' && window.location && window.location.protocol.startsWith('http') && !window.location.hostname.includes('localhost') && !window.location.hostname.includes('127.0.0.1')) ? 'website' : 'telegram';
 
@@ -8312,7 +8312,7 @@ function updateWebsiteQrElements() {
   const modeBadge = document.getElementById('website-qr-mode-badge');
   if (modeBadge) {
     if (currentWebsiteQrMode === 'telegram') {
-      modeBadge.textContent = '💬 ស្កេនចូល Telegram ម្ចាស់ហាង (096 436 1201) 🌟';
+      modeBadge.textContent = '💬 ស្កេនចូល Telegram ម្ចាស់ហាង (031 97 11 333) 🌟';
     } else {
       modeBadge.textContent = '🌐 ស្កេនចូលគេហទំព័រហាង (Website) 🌟';
     }
@@ -8321,7 +8321,7 @@ function updateWebsiteQrElements() {
   const modeHint = document.getElementById('website-qr-url-mode-hint');
   if (modeHint) {
     if (currentWebsiteQrMode === 'telegram') {
-      modeHint.textContent = 'Telegram ហាង (096 436 1201)';
+      modeHint.textContent = 'Telegram ហាង (031 97 11 333)';
     } else {
       modeHint.textContent = 'តំណភ្ជាប់គេហទំព័រ (Website URL)';
     }
@@ -9899,7 +9899,7 @@ function downloadFreeResource(resourceId) {
   // Footer branding
   ctx.fillStyle = '#64748b';
   ctx.font = '14px "Kantumruy Pro", sans-serif';
-  ctx.fillText('EduShop KH • ផ្ដល់ជូនដោយឥតគិតថ្លៃសម្រាប់លោកគ្រូ-អ្នកគ្រូ • 👑 ម្ចាស់ហាង: 031 97 11 333 • Telegram: 096 436 1201', w / 2, h - 35);
+  ctx.fillText('EduShop KH • ផ្ដល់ជូនដោយឥតគិតថ្លៃសម្រាប់លោកគ្រូ-អ្នកគ្រូ • 👑 ម្ចាស់ហាង: 031 97 11 333 • Telegram: 031 97 11 333', w / 2, h - 35);
 
   const link = document.createElement('a');
   link.download = filename;
@@ -10969,7 +10969,7 @@ function renderProformaInvoiceSheet() {
         <div>
           <h2 class="text-base sm:text-lg font-black text-slate-900 font-display">EDUSHOP CAMBODIA</h2>
           <p class="text-[11px] font-bold text-slate-700">សម្ភារៈតុបតែងថ្នាក់រៀន & ជំនួយការបង្រៀនខ្មែរ</p>
-          <p class="text-[10px] text-slate-500">👑 ម្ចាស់ហាង៖ 031 97 11 333 • Telegram: 096 436 1201 • ដឹកជញ្ជូន ២៥ ខេត្ត-ក្រុង</p>
+          <p class="text-[10px] text-slate-500">👑 ម្ចាស់ហាង៖ 031 97 11 333 • Telegram: 031 97 11 333 • ដឹកជញ្ជូន ២៥ ខេត្ត-ក្រុង</p>
         </div>
       </div>
       <div class="text-right">
@@ -11417,7 +11417,7 @@ function renderTracingWorksheetCanvas() {
   ctx.fillStyle = '#64748b';
   ctx.font = '13px "Kantumruy Pro", sans-serif';
   ctx.textAlign = 'center';
-  ctx.fillText('🏫 EduShop Cambodia • សម្ភារៈបង្រៀន & តុបតែងថ្នាក់រៀនខ្មែរ • 👑 ម្ចាស់ហាង: 031 97 11 333 • Telegram: 096 436 1201', w / 2, h - 50);
+  ctx.fillText('🏫 EduShop Cambodia • សម្ភារៈបង្រៀន & តុបតែងថ្នាក់រៀនខ្មែរ • 👑 ម្ចាស់ហាង: 031 97 11 333 • Telegram: 031 97 11 333', w / 2, h - 50);
 }
 
 function downloadTracingWorksheetPng() {
