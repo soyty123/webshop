@@ -4652,6 +4652,7 @@ function renderAdminOrdersTable() {
       const pm = (order.paymentMethod || '').toLowerCase();
       if (payment === 'ABA KHQR' && !pm.includes('aba')) return false;
       if (payment.includes('អេស៊ីលីដា') && !pm.includes('អេស៊ីលីដា') && !pm.includes('acleda')) return false;
+      if (payment === 'COD' && !pm.includes('cod') && !pm.includes('ទទួល') && !pm.includes('telegram')) return false;
     }
     // Search filter
     if (search) {
@@ -4813,9 +4814,11 @@ function renderAdminOrdersTable() {
           <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold ${
             order.paymentMethod === 'ABA KHQR' 
               ? 'bg-red-50 text-red-700 border border-red-200' 
-              : 'bg-blue-50 text-blue-700 border border-blue-200'
+              : ((order.paymentMethod || '').includes('COD') || (order.paymentMethod || '').includes('ពេលទទួល')
+                ? 'bg-amber-50 text-amber-800 border border-amber-200'
+                : 'bg-blue-50 text-blue-700 border border-blue-200')
           }">
-            <span>${order.paymentMethod === 'ABA KHQR' ? '📲' : '🏦'}</span>
+            <span>${order.paymentMethod === 'ABA KHQR' ? '📲' : ((order.paymentMethod || '').includes('COD') || (order.paymentMethod || '').includes('ពេលទទួល') ? '💵' : '🏦')}</span>
             <span>${order.paymentMethod || 'ABA KHQR'}</span>
           </span>
           ${order.paymentSlip ? `
@@ -5732,7 +5735,57 @@ function submitCreateInvoice() {
   }
 }
 
-// Cross-tab Synchronization via Storage Events
+// Cross-tab Synchronization via Storage Events & BroadcastChannel
+try {
+  if (window.BroadcastChannel) {
+    const adminBc = new BroadcastChannel('edushop_sync_channel');
+    adminBc.onmessage = (e) => {
+      if (e.data && (e.data.type === 'ORDER_PLACED' || e.data.type === 'REFRESH_ORDERS')) {
+        const prevCount = Array.isArray(adminOrders) ? adminOrders.length : 0;
+        loadAdminOrders();
+        const newCount = Array.isArray(adminOrders) ? adminOrders.length : 0;
+        if (newCount > prevCount) {
+          playOrderNotificationChime();
+          const latest = Array.isArray(adminOrders) && adminOrders.length > 0 ? adminOrders[0] : null;
+          showLiveOrderAlertBanner(latest);
+          showToast(`🔔 មានការកុម្ម៉ង់ថ្មី! (#${latest?.id || ''} - ${latest?.customerName || ''})`, "emerald");
+        }
+      }
+    };
+  }
+} catch (bcErr) {}
+
+// Sync when admin window gains focus or tab becomes visible
+window.addEventListener('visibilitychange', () => {
+  if (!document.hidden) {
+    loadAdminOrders();
+  }
+});
+window.addEventListener('focus', () => {
+  loadAdminOrders();
+});
+
+// Periodic background sync polling every 2.5s (handles file:/// and cross-window updates)
+setInterval(() => {
+  try {
+    const saved = localStorage.getItem(ORDERS_STORAGE_KEY);
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      if (Array.isArray(parsed) && parsed.length !== adminOrders.length) {
+        const prevCount = Array.isArray(adminOrders) ? adminOrders.length : 0;
+        loadAdminOrders();
+        const newCount = Array.isArray(adminOrders) ? adminOrders.length : 0;
+        if (newCount > prevCount) {
+          playOrderNotificationChime();
+          const latest = Array.isArray(adminOrders) && adminOrders.length > 0 ? adminOrders[0] : null;
+          showLiveOrderAlertBanner(latest);
+          showToast(`🔔 មានការកុម្ម៉ង់ថ្មី! (#${latest?.id || ''} - ${latest?.customerName || ''})`, "emerald");
+        }
+      }
+    }
+  } catch (pollErr) {}
+}, 2500);
+
 window.addEventListener('storage', (e) => {
   if (e.key === ORDERS_STORAGE_KEY) {
     const prevCount = Array.isArray(adminOrders) ? adminOrders.length : 0;

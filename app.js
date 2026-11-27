@@ -3196,54 +3196,61 @@ function handleOrderSubmit(e) {
     }
   }
 
-  // 1. Mandatory Payment Slip Upload Validation
-  if (!uploadedSlipDataUrl) {
-    showToast("⚠️ សូមភ្ជាប់រូបភាពវិក្កយបត្របង់ប្រាក់ (Payment Slip / Screenshot) ជាមុនសិន ទើបអាចបញ្ជូនការកុម្ម៉ង់បាន!", "error");
-    const dropzone = document.getElementById('slip-dropzone');
-    if (dropzone) {
-      dropzone.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      dropzone.classList.add('ring-4', 'ring-rose-500', 'border-rose-500');
-      setTimeout(() => {
-        dropzone.classList.remove('ring-4', 'ring-rose-500', 'border-rose-500');
-      }, 3500);
+  const isCodOrLater = paymentMethod.includes('COD') || paymentMethod.includes('ពេលទទួលទំនិញ') || paymentMethod.includes('Telegram');
+
+  // 1. Payment Slip Validation (if paying via KHQR upfront)
+  if (!isCodOrLater && !uploadedSlipDataUrl) {
+    const proceed = confirm("⚠️ លោកអ្នកមិនទាន់បានភ្ជាប់រូបភាពវិក្កយបត្របង់ប្រាក់ (Payment Slip) នៅឡើយទេ។\n\nតើលោកអ្នកចង់បញ្ជូនការកុម្ម៉ង់ឥឡូវនេះ ហើយផ្ញើ Slip តាម Telegram ឬទូទាត់ពេលទទួលទំនិញ (COD) ដែរឬទេ?");
+    if (!proceed) {
+      const dropzone = document.getElementById('slip-dropzone');
+      if (dropzone) {
+        dropzone.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        dropzone.classList.add('ring-4', 'ring-rose-500', 'border-rose-500');
+        setTimeout(() => {
+          dropzone.classList.remove('ring-4', 'ring-rose-500', 'border-rose-500');
+        }, 3500);
+      }
+      return;
     }
-    return;
   }
 
-  // 2. Validate Payment Account & Amount Matches Shop KHQR and Order Total
-  const slipCheck = (typeof validateSlipAmountLive === 'function') 
-    ? validateSlipAmountLive() 
-    : { isValid: true, isAccountValid: true, isAmountValid: true, enteredVal: 0, currency: 'USD' };
+  // 2. Validate Payment Account & Amount Matches Shop KHQR and Order Total (if slip is attached)
+  let slipCheck = null;
+  if (uploadedSlipDataUrl) {
+    slipCheck = (typeof validateSlipAmountLive === 'function') 
+      ? validateSlipAmountLive() 
+      : { isValid: true, isAccountValid: true, isAmountValid: true, enteredVal: 0, currency: 'USD' };
 
-  if (!slipCheck || !slipCheck.isValid) {
-    if (slipCheck && !slipCheck.isAccountValid) {
-      showToast("❌ ការបង់ប្រាក់មិនត្រឹមត្រូវតាមគណនី KHQR របស់ម្ចាស់ហាងឡើយ! ហាងទទួលតែគណនី KOEUR SOYTY (ABA: 008 350 616) ឬ Vey Kimleang (ACLEDA: 090 343 206)។ សូមផ្ទេរប្រាក់ឱ្យបានត្រឹមត្រូវ!", "error");
-      const acctSelect = document.getElementById('cust-slip-account-select');
-      if (acctSelect) {
-        acctSelect.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        acctSelect.focus();
-        acctSelect.classList.add('ring-4', 'ring-rose-500');
-        setTimeout(() => acctSelect.classList.remove('ring-4', 'ring-rose-500'), 3500);
+    if (!slipCheck || !slipCheck.isValid) {
+      if (slipCheck && !slipCheck.isAccountValid) {
+        showToast("❌ ការបង់ប្រាក់មិនត្រឹមត្រូវតាមគណនី KHQR របស់ម្ចាស់ហាងឡើយ! ហាងទទួលតែគណនី KOEUR SOYTY (ABA: 008 350 616) ឬ Vey Kimleang (ACLEDA: 090 343 206)។ សូមផ្ទេរប្រាក់ឱ្យបានត្រឹមត្រូវ!", "error");
+        const acctSelect = document.getElementById('cust-slip-account-select');
+        if (acctSelect) {
+          acctSelect.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          acctSelect.focus();
+          acctSelect.classList.add('ring-4', 'ring-rose-500');
+          setTimeout(() => acctSelect.classList.remove('ring-4', 'ring-rose-500'), 3500);
+        }
+      } else {
+        const shortageInfo = (slipCheck && slipCheck.shortageUSD > 0) 
+          ? ` (នៅខ្វះ ${formatUSD(slipCheck.shortageUSD)} ឬ ${formatKHR(slipCheck.shortageKHR || slipCheck.shortageUSD * 4000)})` 
+          : '';
+        showToast(`❌ ទឹកប្រាក់លើវិក្កយបត្រមិនទាន់គ្រប់គ្រាន់តាមតម្លៃបញ្ជាទិញទេ${shortageInfo}! សូមបង់ប្រាក់បន្ថែមឱ្យគ្រប់ចំនួន!`, "error");
+        const amtInput = document.getElementById('cust-slip-amount');
+        if (amtInput) {
+          amtInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          amtInput.focus();
+          amtInput.classList.add('ring-4', 'ring-rose-500');
+          setTimeout(() => amtInput.classList.remove('ring-4', 'ring-rose-500'), 3500);
+        }
       }
-    } else {
-      const shortageInfo = (slipCheck && slipCheck.shortageUSD > 0) 
-        ? ` (នៅខ្វះ ${formatUSD(slipCheck.shortageUSD)} ឬ ${formatKHR(slipCheck.shortageKHR || slipCheck.shortageUSD * 4000)})` 
-        : '';
-      showToast(`❌ ទឹកប្រាក់លើវិក្កយបត្រមិនទាន់គ្រប់គ្រាន់តាមតម្លៃបញ្ជាទិញទេ${shortageInfo}! សូមបង់ប្រាក់បន្ថែមឱ្យគ្រប់ចំនួន!`, "error");
-      const amtInput = document.getElementById('cust-slip-amount');
-      if (amtInput) {
-        amtInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        amtInput.focus();
-        amtInput.classList.add('ring-4', 'ring-rose-500');
-        setTimeout(() => amtInput.classList.remove('ring-4', 'ring-rose-500'), 3500);
+      const noticeEl = document.getElementById('slip-payment-correction-notice');
+      if (noticeEl) {
+        noticeEl.classList.remove('hidden');
+        noticeEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
       }
+      return;
     }
-    const noticeEl = document.getElementById('slip-payment-correction-notice');
-    if (noticeEl) {
-      noticeEl.classList.remove('hidden');
-      noticeEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    }
-    return;
   }
 
   // Generate random order ID
@@ -3395,14 +3402,53 @@ function handleOrderSubmit(e) {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(productsData));
   renderProducts();
 
+  // Multi-tier reliable storage for orders (guarantees order is never lost to quota errors)
   try {
     const ordersRaw = localStorage.getItem(ORDERS_STORAGE_KEY);
-    const ordersList = ordersRaw ? JSON.parse(ordersRaw) : [];
+    let ordersList = [];
+    if (ordersRaw) {
+      try {
+        ordersList = JSON.parse(ordersRaw);
+        if (!Array.isArray(ordersList)) ordersList = [];
+      } catch (e) {
+        ordersList = [];
+      }
+    }
     ordersList.unshift(newOrder);
-    localStorage.setItem(ORDERS_STORAGE_KEY, JSON.stringify(ordersList));
+
+    // Tier 1: Try normal save with compressed slip
+    try {
+      localStorage.setItem(ORDERS_STORAGE_KEY, JSON.stringify(ordersList));
+    } catch (quotaErr) {
+      console.warn("Storage quota warning. Retrying with sanitized slips...", quotaErr);
+      // Tier 2: Truncate large slip payloads
+      const sanitizedList = ordersList.map(ord => ({
+        ...ord,
+        paymentSlip: (ord.paymentSlip && ord.paymentSlip.length > 25000) ? null : ord.paymentSlip
+      }));
+      try {
+        localStorage.setItem(ORDERS_STORAGE_KEY, JSON.stringify(sanitizedList));
+      } catch (e2) {
+        // Tier 3: Strip slips completely so critical order record is NEVER dropped
+        const minimalList = ordersList.map(ord => ({ ...ord, paymentSlip: null }));
+        localStorage.setItem(ORDERS_STORAGE_KEY, JSON.stringify(minimalList));
+      }
+    }
     latestCompletedOrder = newOrder;
+
+    // Cross-tab broadcast notification
+    try {
+      if (window.BroadcastChannel) {
+        const bc = new BroadcastChannel('edushop_sync_channel');
+        bc.postMessage({ type: 'ORDER_PLACED', orderId: newOrder.id, order: newOrder });
+        bc.close();
+      }
+    } catch (bErr) {}
+
+    // Dispatch local custom event in case admin & app are in same window
+    window.dispatchEvent(new CustomEvent('edushop_order_created', { detail: newOrder }));
   } catch (err) {
-    console.warn("Could not save order to localStorage:", err);
+    console.error("Critical error saving order to storage:", err);
     latestCompletedOrder = newOrder;
   }
 
@@ -6059,12 +6105,18 @@ function showBankLaunchHelperModal(bank, targetUrl, payInfo) {
 }
 
 function handlePaymentMethodChange() {
+  const method = document.querySelector('input[name="payment_method"]:checked')?.value || 'ABA KHQR';
   const khqrSection = document.getElementById('khqr-card-section');
   const slipSection = document.getElementById('slip-upload-section');
 
-  if (khqrSection) khqrSection.classList.remove('hidden');
-  if (slipSection) slipSection.classList.remove('hidden');
-  updateKHQRDisplay();
+  if (method.includes('COD') || method.includes('ពេលទទួល') || method.includes('Telegram')) {
+    if (khqrSection) khqrSection.classList.add('hidden');
+    if (slipSection) slipSection.classList.add('hidden');
+  } else {
+    if (khqrSection) khqrSection.classList.remove('hidden');
+    if (slipSection) slipSection.classList.remove('hidden');
+    updateKHQRDisplay();
+  }
 }
 
 // --- PAYMENT SLIP UPLOAD & AMOUNT VERIFICATION SYSTEM ---
@@ -6421,6 +6473,43 @@ function autoMatchSlipAmount() {
   validateSlipAmountLive();
 }
 
+// Compress and downscale uploaded slip image to prevent localStorage QuotaExceededError
+function compressImage(dataUrl, maxDimension = 640, quality = 0.65) {
+  return new Promise((resolve) => {
+    try {
+      const img = new Image();
+      img.onload = () => {
+        try {
+          let width = img.width;
+          let height = img.height;
+          if (width > maxDimension || height > maxDimension) {
+            if (width > height) {
+              height = Math.round((height * maxDimension) / width);
+              width = maxDimension;
+            } else {
+              width = Math.round((width * maxDimension) / height);
+              height = maxDimension;
+            }
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, width, height);
+          const compressed = canvas.toDataURL('image/jpeg', quality);
+          resolve(compressed);
+        } catch (e) {
+          resolve(dataUrl);
+        }
+      };
+      img.onerror = () => resolve(dataUrl);
+      img.src = dataUrl;
+    } catch (err) {
+      resolve(dataUrl);
+    }
+  });
+}
+
 function handleSlipSelected(event) {
   const file = event.target.files?.[0];
   if (!file) return;
@@ -6436,8 +6525,13 @@ function handleSlipSelected(event) {
   }
 
   const reader = new FileReader();
-  reader.onload = function(e) {
-    uploadedSlipDataUrl = e.target.result;
+  reader.onload = async function(e) {
+    const rawDataUrl = e.target.result;
+    try {
+      uploadedSlipDataUrl = await compressImage(rawDataUrl, 640, 0.65);
+    } catch (err) {
+      uploadedSlipDataUrl = rawDataUrl;
+    }
     const thumb = document.getElementById('slip-thumb');
     const filenameEl = document.getElementById('slip-filename');
     const emptyPreview = document.getElementById('slip-empty-preview');

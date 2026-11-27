@@ -1848,7 +1848,7 @@
             <label class="block text-xs font-semibold text-slate-700 mb-2">
               វិធីសាស្ត្រទូទាត់ប្រាក់ (Payment Method)
             </label>
-            <div class="grid grid-cols-2 gap-2">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
               
               <label class="relative flex items-center p-2.5 bg-slate-50 border border-slate-200 rounded-xl cursor-pointer hover:bg-sky-50/50 has-[:checked]:border-sky-500 has-[:checked]:bg-sky-50/80 transition">
                 <input type="radio" name="payment_method" value="ABA KHQR" checked onchange="handlePaymentMethodChange()" class="text-sky-600 focus:ring-sky-500 mr-2">
@@ -1863,6 +1863,14 @@
                 <div>
                   <span class="text-xs font-bold text-slate-800 block">🏦 អេស៊ីលីដា KHQR</span>
                   <span class="text-[10px] text-slate-500">ស្កេនទូទាត់រហ័ស</span>
+                </div>
+              </label>
+
+              <label class="relative flex items-center p-2.5 bg-slate-50 border border-slate-200 rounded-xl cursor-pointer hover:bg-sky-50/50 has-[:checked]:border-sky-500 has-[:checked]:bg-sky-50/80 transition">
+                <input type="radio" name="payment_method" value="ទូទាត់ពេលទទួលទំនិញ (COD) / ផ្ញើតាម Telegram" onchange="handlePaymentMethodChange()" class="text-sky-600 focus:ring-sky-500 mr-2">
+                <div>
+                  <span class="text-xs font-bold text-slate-800 block">💵 ទូទាត់ពេលទទួល (COD)</span>
+                  <span class="text-[10px] text-slate-500">ឬផ្ញើ Slip តាម Telegram</span>
                 </div>
               </label>
 
