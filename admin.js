@@ -702,23 +702,9 @@ function evaluateBiometricMatch(candidate, profile) {
     return { isMatch: false, score: 0, percentage: 0, reason: 'missing_profile' };
   }
 
-  // Handle Legacy Profile Version
+  // Strict Security: Completely reject old unsecure legacy profile versions
   if (!profile.grid || profile.version !== 2) {
-    if (Array.isArray(profile.signature)) {
-      const candCompact = [];
-      for (let i = 0; i < candidate.grid.length; i += 32) {
-        candCompact.push(candidate.grid[i]);
-      }
-      const zncc = computeZNCC(candCompact, profile.signature);
-      const isMatch = zncc >= 0.76 && candidate.chroma.skinRatio >= 0.20;
-      return {
-        isMatch: isMatch,
-        score: Math.max(0, zncc),
-        percentage: Math.round(Math.max(0, zncc) * 100),
-        isLegacy: true
-      };
-    }
-    return { isMatch: false, score: 0, percentage: 0, reason: 'incompatible' };
+    return { isMatch: false, score: 0, percentage: 0, reason: 'legacy_unsecure' };
   }
 
   // High-Security Version 2 Biometric Evaluation
@@ -739,21 +725,25 @@ function evaluateBiometricMatch(candidate, profile) {
 
   const percentage = Math.min(100, Math.max(0, Math.round(composite * 100)));
 
-  // Strict Biometric Gates:
+  // Strict Biometric Security Gates:
   // 1. Skin tone ratio must prove human face presence
   const passSkin = candidate.chroma.skinRatio >= 0.15;
-  // 2. Full Face Zero-Mean Correlation >= 0.60
-  const passFull = znccFull >= 0.60;
-  // 3. Eye/Brow Zone Correlation >= 0.45 (blocks imposters with different eye spacing/brows)
-  const passEyes = znccEyes >= 0.45;
-  // 4. LBP Micro-texture Similarity >= 0.58
-  const passLbp = lbpSim >= 0.58;
-  // 5. Chrominance Undertone Similarity >= 0.60
+  // 2. Full Face Zero-Mean Correlation >= 0.65
+  const passFull = znccFull >= 0.65;
+  // 3. Eye/Brow Zone Correlation >= 0.50 (blocks imposters with different eye spacing/brows)
+  const passEyes = znccEyes >= 0.50;
+  // 4. Nose bridge & Cheekbones Correlation >= 0.38
+  const passNose = znccNose >= 0.38;
+  // 5. Mouth & Jawline Correlation >= 0.30
+  const passMouth = znccMouth >= 0.30;
+  // 6. LBP Micro-texture Similarity >= 0.60
+  const passLbp = lbpSim >= 0.60;
+  // 7. Chrominance Undertone Similarity >= 0.60
   const passChroma = chromaSim >= 0.60;
-  // 6. Overall Composite Score >= 0.68
-  const passComposite = composite >= 0.68;
+  // 8. Overall Composite Score >= 0.70
+  const passComposite = composite >= 0.70;
 
-  const isMatch = passSkin && passFull && passEyes && passLbp && passChroma && passComposite;
+  const isMatch = passSkin && passFull && passEyes && passNose && passMouth && passLbp && passChroma && passComposite;
 
   return {
     isMatch: isMatch,
@@ -762,6 +752,8 @@ function evaluateBiometricMatch(candidate, profile) {
     details: {
       znccFull: Math.round(znccFull * 100),
       znccEyes: Math.round(znccEyes * 100),
+      znccNose: Math.round(znccNose * 100),
+      znccMouth: Math.round(znccMouth * 100),
       lbpSim: Math.round(lbpSim * 100),
       chromaSim: Math.round(chromaSim * 100)
     }
@@ -810,7 +802,25 @@ async function openAdminFaceIdModal() {
     return;
   }
 
-  // Registered Face Profile Found
+  // If registered profile is old legacy version (Version 1 without full biometric grid)
+  if (!registeredProfile.grid || registeredProfile.version !== 2) {
+    if (ownerChip) ownerChip.classList.add('hidden');
+    if (unregisteredBox) unregisteredBox.classList.remove('hidden');
+    if (placeholder) placeholder.classList.remove('hidden');
+    const unregTitle = unregisteredBox.querySelector('.font-bold');
+    if (unregTitle) unregTitle.textContent = 'Face ID របស់អ្នកជាជំនាន់ចាស់ដែលគ្មានសុវត្ថិភាព!';
+    const unregDesc = unregisteredBox.querySelector('p, div.text-\\[11px\\]');
+    if (unregDesc) unregDesc.textContent = 'ដើម្បីសុវត្ថិភាពដាច់ខាត សូមចុះឈ្មោះស្កេន Face ID ថ្មី (កម្រិតសុវត្ថិភាពខ្ពស់ 2.0) នៅក្នុង Settings ឬវាយលេខកូដ PIN 6 ខ្ទង់!';
+    if (statusText) {
+      statusText.textContent = '⚠️ Face ID ជំនាន់ចាស់ — សូមចុះឈ្មោះថ្មី!';
+    }
+    if (statusBadge) {
+      statusBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-950/90 border border-rose-800 text-xs font-bold text-rose-300';
+    }
+    return;
+  }
+
+  // Registered Face Profile Found (Version 2)
   if (unregisteredBox) unregisteredBox.classList.add('hidden');
   if (ownerChip) {
     if (ownerChipImg && registeredProfile.thumbnailDataUrl) {
@@ -934,10 +944,10 @@ function startFaceDetectionLoop() {
   const result = evaluateBiometricMatch(candidate, registeredProfile);
 
   if (result.isMatch) {
-    // Owner matched!
+    // Owner verified!
     const step = result.percentage >= 82 ? 2 : 1;
     faceIdConfidenceCounter += step;
-    const progressPct = Math.min(100, Math.round(faceIdConfidenceCounter * 18));
+    const progressPct = Math.min(100, Math.round(faceIdConfidenceCounter * 15));
     if (statusText) {
       statusText.textContent = `✓ ផ្ទៀងផ្ទាត់ផ្ទៃមុខម្ចាស់ហាង... (${result.percentage}%)`;
     }
@@ -945,15 +955,15 @@ function startFaceDetectionLoop() {
       statusBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-950 border border-emerald-600 text-xs font-bold text-emerald-300';
     }
 
-    if (faceIdConfidenceCounter >= 6) {
+    if (faceIdConfidenceCounter >= 7) {
       handleFaceIdSuccess();
       return;
     }
   } else {
     // Non-matching person (imposter or bystander)
-    faceIdConfidenceCounter = Math.max(0, faceIdConfidenceCounter - 2);
+    faceIdConfidenceCounter = Math.max(0, faceIdConfidenceCounter - 3);
     if (statusText) {
-      if (candidate.chroma.skinRatio >= 0.18) {
+      if (candidate.chroma.skinRatio >= 0.16) {
         statusText.textContent = `❌ ផ្ទៃមុខមិនត្រូវគ្នាទេ (${result.percentage}%) — មិនអនុញ្ញាត!`;
       } else {
         statusText.textContent = 'សូមដាក់ផ្ទៃមុខឱ្យចំរង្វង់ស្កេន...';
