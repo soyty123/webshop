@@ -4135,12 +4135,12 @@ function openAdminImagePreview(id) {
               <div class="text-[9.5px] sm:text-[10.5px] text-slate-300 font-medium truncate hidden xs:block">សម្ភារៈតុបតែងថ្នាក់ & សម្ភារៈបង្រៀនខ្មែរ</div>
             </div>
           </div>
-          <a href="https://t.me/+855964361201" target="_blank" rel="noopener noreferrer" class="flex items-center gap-2 bg-slate-900/80 hover:bg-slate-900 px-2.5 py-1 rounded-xl border border-sky-400/50 shadow-md group transition flex-shrink-0" title="Telegram: 096 436 1201">
+          <a href="https://t.me/+855319711333" target="_blank" rel="noopener noreferrer" class="flex items-center gap-2 bg-slate-900/80 hover:bg-slate-900 px-2.5 py-1 rounded-xl border border-sky-400/50 shadow-md group transition flex-shrink-0" title="Telegram: 031 97 11 333">
             <div class="text-right leading-tight">
               <div class="text-[9px] text-sky-300 font-bold flex items-center justify-end gap-1">
                 <span>✈️</span> <span>Telegram QR</span>
               </div>
-              <div class="text-xs sm:text-sm font-mono font-bold text-white tracking-wide">096 436 1201</div>
+              <div class="text-xs sm:text-sm font-mono font-bold text-white tracking-wide">031 97 11 333</div>
             </div>
             <div class="w-10 h-10 bg-white p-0.5 rounded-lg shadow ring-1 ring-sky-400 overflow-hidden flex-shrink-0 group-hover:scale-105 transition">
               <img src="telegram_qr.png" alt="Telegram QR" class="w-full h-full object-contain">
@@ -4157,7 +4157,7 @@ function openAdminImagePreview(id) {
         <span class="text-7xl drop-shadow-md animate-bounce-soft mb-3">${item.iconEmoji || '📦'}</span>
         ${item.material ? `<span class="text-xs font-semibold ${isWhite ? 'bg-slate-100 text-slate-700 border border-slate-200' : 'bg-black/25 text-white'} px-3 py-1 rounded-full mb-6">${item.material}</span>` : ''}
         
-        <!-- Bottom Branding Bar: Logo & Telegram QR Code (0964361201) -->
+        <!-- Bottom Branding Bar: Logo & Telegram QR Code (0319711333) -->
         <div class="absolute bottom-0 inset-x-0 bg-gradient-to-t from-slate-950/95 via-slate-950/80 to-transparent pt-6 pb-2.5 px-3 sm:px-4 flex items-center justify-between text-white z-10 pointer-events-auto">
           <div class="flex items-center gap-2 min-w-0">
             <div class="w-8 h-8 rounded-full bg-white p-0.5 shadow-md ring-2 ring-white/60 overflow-hidden flex-shrink-0 flex items-center justify-center">
@@ -4168,12 +4168,12 @@ function openAdminImagePreview(id) {
               <div class="text-[9.5px] sm:text-[10.5px] text-slate-300 font-medium truncate hidden xs:block">សម្ភារៈតុបតែងថ្នាក់ & សម្ភារៈបង្រៀនខ្មែរ</div>
             </div>
           </div>
-          <a href="https://t.me/+855964361201" target="_blank" rel="noopener noreferrer" class="flex items-center gap-2 bg-slate-900/80 hover:bg-slate-900 px-2.5 py-1 rounded-xl border border-sky-400/50 shadow-md group transition flex-shrink-0" title="Telegram: 096 436 1201">
+          <a href="https://t.me/+855319711333" target="_blank" rel="noopener noreferrer" class="flex items-center gap-2 bg-slate-900/80 hover:bg-slate-900 px-2.5 py-1 rounded-xl border border-sky-400/50 shadow-md group transition flex-shrink-0" title="Telegram: 031 97 11 333">
             <div class="text-right leading-tight">
               <div class="text-[9px] text-sky-300 font-bold flex items-center justify-end gap-1">
                 <span>✈️</span> <span>Telegram QR</span>
               </div>
-              <div class="text-xs sm:text-sm font-mono font-bold text-white tracking-wide">096 436 1201</div>
+              <div class="text-xs sm:text-sm font-mono font-bold text-white tracking-wide">031 97 11 333</div>
             </div>
             <div class="w-10 h-10 bg-white p-0.5 rounded-lg shadow ring-1 ring-sky-400 overflow-hidden flex-shrink-0 group-hover:scale-105 transition">
               <img src="telegram_qr.png" alt="Telegram QR" class="w-full h-full object-contain">
@@ -4605,12 +4605,12 @@ function openAdminItemImagePreview(title, imgUrl, frameColor) {
             <div class="text-[9.5px] sm:text-[10.5px] text-slate-300 font-medium truncate hidden xs:block">សម្ភារៈតុបតែងថ្នាក់ & សម្ភារៈបង្រៀនខ្មែរ</div>
           </div>
         </div>
-        <a href="https://t.me/+855964361201" target="_blank" rel="noopener noreferrer" class="flex items-center gap-2 bg-slate-900/80 hover:bg-slate-900 px-2.5 py-1 rounded-xl border border-sky-400/50 shadow-md group transition flex-shrink-0" title="Telegram: 096 436 1201">
+        <a href="https://t.me/+855319711333" target="_blank" rel="noopener noreferrer" class="flex items-center gap-2 bg-slate-900/80 hover:bg-slate-900 px-2.5 py-1 rounded-xl border border-sky-400/50 shadow-md group transition flex-shrink-0" title="Telegram: 031 97 11 333">
           <div class="text-right leading-tight">
             <div class="text-[9px] text-sky-300 font-bold flex items-center justify-end gap-1">
               <span>✈️</span> <span>Telegram QR</span>
             </div>
-            <div class="text-xs sm:text-sm font-mono font-bold text-white tracking-wide">096 436 1201</div>
+            <div class="text-xs sm:text-sm font-mono font-bold text-white tracking-wide">031 97 11 333</div>
           </div>
           <div class="w-10 h-10 bg-white p-0.5 rounded-lg shadow ring-1 ring-sky-400 overflow-hidden flex-shrink-0 group-hover:scale-105 transition">
             <img src="telegram_qr.png" alt="Telegram QR" class="w-full h-full object-contain">
@@ -5273,8 +5273,8 @@ function formatInvoiceTelegramMessage(order) {
     `💰 ទឹកប្រាក់សរុប៖ $${payableUSD} (${payableKHR} រៀល)\n` +
     `📌 ស្ថានភាពបង់ប្រាក់៖ ${payStatus}\n\n` +
     `🙏 សូមអរគុណសម្រាប់ការគាំទ្រ EduShop Cambodia!\n` +
-    `📞 ទំនាក់ទំនងម្ចាស់ហាង៖ 031 97 11 333 / 096 436 1201 (Telegram)\n` +
-    `🌐 ឆាតតាម Telegram: https://t.me/+855964361201`;
+    `📞 ទំនាក់ទំនងម្ចាស់ហាង៖ 031 97 11 333 (Telegram) / 096 436 1201\n` +
+    `🌐 ឆាតតាម Telegram: https://t.me/+855319711333`;
 }
 
 // Send or Open Invoice via Telegram with Auto-Clipboard & Deep Link Fallback
@@ -5293,7 +5293,7 @@ function sendInvoiceViaTelegram(event) {
     }).catch(() => {});
   }
 
-  let targetPhone = '855964361201';
+  let targetPhone = '855319711333';
   if (order && order.customerPhone) {
     const raw = order.customerPhone.replace(/[^0-9]/g, '');
     if (raw.length >= 8) {
@@ -5340,7 +5340,7 @@ function openOrderInvoice(orderId) {
   const tgLink = document.getElementById('invoice-tg-link');
   if (tgLink) {
     tgLink.classList.remove('hidden');
-    let targetPhone = '855964361201';
+    let targetPhone = '855319711333';
     if (cleanPhone) {
       const digits = cleanPhone.replace(/[^0-9]/g, '');
       if (digits.length >= 8) {
@@ -7493,9 +7493,16 @@ const TELEGRAM_BOT_STORAGE_KEY = 'edushop_telegram_bot_settings';
 function getTelegramSettings() {
   try {
     const raw = localStorage.getItem(TELEGRAM_BOT_STORAGE_KEY);
-    return raw ? JSON.parse(raw) : { botToken: '', chatId: '', ownerContact: '0964361201', enabled: true };
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && (parsed.ownerContact === '0964361201' || parsed.ownerContact === '855964361201' || parsed.ownerContact === '+855964361201')) {
+        parsed.ownerContact = '0319711333';
+      }
+      return parsed;
+    }
+    return { botToken: '', chatId: '', ownerContact: '0319711333', enabled: true };
   } catch (e) {
-    return { botToken: '', chatId: '', ownerContact: '0964361201', enabled: true };
+    return { botToken: '', chatId: '', ownerContact: '0319711333', enabled: true };
   }
 }
 
@@ -7512,7 +7519,7 @@ function openTelegramSettingsModal() {
   if (tokenInput) tokenInput.value = settings.botToken || '';
   if (chatInput) chatInput.value = settings.chatId || '';
   if (enabledInput) enabledInput.checked = settings.enabled !== false;
-  if (ownerInput) ownerInput.value = settings.ownerContact || '0964361201';
+  if (ownerInput) ownerInput.value = settings.ownerContact || '0319711333';
 
   modal.classList.remove('hidden');
 }
@@ -7531,7 +7538,7 @@ function saveTelegramSettings() {
   const settings = {
     botToken: tokenInput ? tokenInput.value.trim() : '',
     chatId: chatInput ? chatInput.value.trim() : '',
-    ownerContact: ownerInput ? ownerInput.value.trim() : '0964361201',
+    ownerContact: ownerInput ? ownerInput.value.trim() : '0319711333',
     enabled: enabledInput ? enabledInput.checked : true
   };
 
@@ -7593,7 +7600,7 @@ function openProductQrModal(productId = null) {
 
   const cardsHtml = targetProducts.map(p => {
     const fInfo = (typeof getFrameInfo === 'function') ? getFrameInfo(p.frameColor) : { label: '' };
-    const qrData = encodeURIComponent(`https://t.me/+855964361201?text=សួរអំពីទំនិញ-${p.id}-${encodeURIComponent(p.name)}`);
+    const qrData = encodeURIComponent(`https://t.me/+855319711333?text=សួរអំពីទំនិញ-${p.id}-${encodeURIComponent(p.name)}`);
     const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=110x110&data=${qrData}`;
 
     return `

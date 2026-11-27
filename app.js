@@ -1008,7 +1008,10 @@ function quickTelegramOrder(productId) {
   }
   showToast(`បានចម្លងព័ត៌មានទំនិញ! កំពុងបើក Telegram... 💬`);
 
-  window.open(`https://t.me/+855964361201`, '_blank');
+  const shopTelegramUrl = (typeof getShopTelegramUrl === 'function') 
+    ? getShopTelegramUrl(text) 
+    : `https://t.me/+855319711333?text=${encodeURIComponent(text)}`;
+  window.open(shopTelegramUrl, '_blank');
 }
 
 // Quick Telegram Order from Image Preview Modal
@@ -1030,7 +1033,10 @@ function orderViaTelegramFromModal() {
   }
   showToast(`បានចម្លងព័ត៌មានទំនិញ! កំពុងបើក Telegram... 💬`);
 
-  window.open(`https://t.me/+855964361201`, '_blank');
+  const shopTelegramUrl = (typeof getShopTelegramUrl === 'function') 
+    ? getShopTelegramUrl(text) 
+    : `https://t.me/+855319711333?text=${encodeURIComponent(text)}`;
+  window.open(shopTelegramUrl, '_blank');
 }
 
 // Open Order Modal directly with chosen size
@@ -1363,7 +1369,7 @@ function shareCartForPrincipalApproval() {
   propText += `----------------------------------------\n`;
   propText += `✨ សេវាឆ្លាក់ឈ្មោះសាលា & ថ្នាក់រៀន: ឥតគិតថ្លៃ 100% (Free Engraving)\n`;
   propText += `📞 ទំនាក់ទំនងម្ចាស់ហាង: 031 97 11 333 (Telegram) / 096 436 1201\n`;
-  propText += `🌐 ឆាតតាម Telegram: https://t.me/+855964361201\n`;
+  propText += `🌐 ឆាតតាម Telegram: https://t.me/+855319711333\n`;
 
   if (navigator.clipboard && navigator.clipboard.writeText) {
     navigator.clipboard.writeText(propText).catch(() => {});
@@ -1371,7 +1377,7 @@ function shareCartForPrincipalApproval() {
 
   showToast("📋 បានចម្លងសំណើជូននាយកសាលារួចរាល់! កំពុងបើក Telegram...", "success");
 
-  const tgShareUrl = `https://t.me/share/url?url=${encodeURIComponent('https://t.me/+855964361201')}&text=${encodeURIComponent(propText)}`;
+  const tgShareUrl = `https://t.me/share/url?url=${encodeURIComponent('https://t.me/+855319711333')}&text=${encodeURIComponent(propText)}`;
   setTimeout(() => {
     window.open(tgShareUrl, '_blank');
   }, 400);
@@ -1418,7 +1424,8 @@ function openDirectImageLightbox(imageSrc, title, subtitle) {
     orderBtn.innerHTML = '<span>💬 សាកសួរ Telegram</span> ➔';
     orderBtn.onclick = function() {
       closeImageLightbox();
-      window.open('https://t.me/+855964361201', '_blank');
+      const shopUrl = (typeof getShopTelegramUrl === 'function') ? getShopTelegramUrl() : 'https://t.me/+855319711333';
+      window.open(shopUrl, '_blank');
     };
   }
 
@@ -2358,7 +2365,7 @@ async function downloadCurrentLightboxImage() {
     if (!qrDrawn && typeof qrcode !== 'undefined') {
       try {
         const qrCodeObj = qrcode(0, 'M');
-        qrCodeObj.addData('https://t.me/+855964361201');
+        qrCodeObj.addData('https://t.me/+855319711333');
         qrCodeObj.make();
         const modCount = qrCodeObj.getModuleCount();
         const modSize = qrSize / modCount;
@@ -3491,7 +3498,7 @@ function handleOrderSubmit(e) {
 
   const shopOwnerTgUrl = (typeof getShopTelegramUrl === 'function') 
     ? getShopTelegramUrl(tgText) 
-    : `https://t.me/+855964361201?text=${tgEncoded}`;
+    : `https://t.me/+855319711333?text=${tgEncoded}`;
 
   const tgBtn = document.getElementById('telegram-share-btn');
   if (tgBtn) {
@@ -6738,7 +6745,7 @@ function searchCustomerOrder() {
               <span>មើលបង្កាន់ដៃ</span>
             </button>
             <a 
-              href="https://t.me/+855964361201" 
+              href="https://t.me/+855319711333" 
               target="_blank" 
               rel="noopener noreferrer" 
               onclick="openShopDirectTelegram(event)" 
@@ -7132,7 +7139,11 @@ function getShopTelegramContact() {
     if (raw) {
       const parsed = JSON.parse(raw);
       if (parsed && parsed.ownerContact && parsed.ownerContact.trim()) {
-        return parsed.ownerContact.trim();
+        const contact = parsed.ownerContact.trim();
+        if (contact === '0964361201' || contact === '855964361201' || contact === '+855964361201') {
+          return '0319711333';
+        }
+        return contact;
       }
     }
   } catch (e) {}
@@ -7206,7 +7217,7 @@ function openTelegramOrderShare(event) {
   }
   const webUrl = (typeof getShopTelegramUrl === 'function')
     ? getShopTelegramUrl(text)
-    : `https://t.me/+855964361201?text=${encodeURIComponent(text)}`;
+    : `https://t.me/+855319711333?text=${encodeURIComponent(text)}`;
 
   const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
   if (isMobile) {
@@ -9514,7 +9525,10 @@ function sendBudgetProposalTelegram() {
     `-----------------------------------------\n` +
     `សូមជួយពិនិត្យ និងផ្ដល់ការប្រឹក្សាលម្អិតបន្ថែមជូនខ្ញុំផង! អរគុណ។`;
 
-  window.open(`https://t.me/+855964361201?text=${encodeURIComponent(text)}`, '_blank');
+  const budgetTgUrl = (typeof getShopTelegramUrl === 'function') 
+    ? getShopTelegramUrl(text) 
+    : `https://t.me/+855319711333?text=${encodeURIComponent(text)}`;
+  window.open(budgetTgUrl, '_blank');
   showToast('📋 បានរៀបចំសារ Telegram រួចរាល់!');
 }
 
@@ -11097,7 +11111,10 @@ function sendProformaInvoiceTelegram() {
     `-----------------------------------------\n` +
     `សូមមេត្តាពិនិត្យ និងចេញវិក្កយបត្រផ្លូវការជូនខ្ញុំបាទ/នាងខ្ញុំផង! អរគុណ។`;
 
-  window.open(`https://t.me/+855964361201?text=${encodeURIComponent(msg)}`, '_blank');
+  const proformaTgUrl = (typeof getShopTelegramUrl === 'function') 
+    ? getShopTelegramUrl(msg) 
+    : `https://t.me/+855319711333?text=${encodeURIComponent(msg)}`;
+  window.open(proformaTgUrl, '_blank');
   showToast('✈️ បានរៀបចំផ្ញើសម្រង់តម្លៃទៅ Telegram!');
 }
 
