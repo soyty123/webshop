@@ -4822,13 +4822,24 @@ function renderAdminOrdersTable() {
             <span>${order.paymentMethod || 'ABA KHQR'}</span>
           </span>
           ${order.paymentSlip ? `
-            <div class="mt-1.5">
+            <div class="mt-1.5 flex items-center gap-1 flex-wrap">
               <button 
                 onclick="openSlipModal('${order.id}')" 
                 class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold bg-purple-50 text-purple-700 border border-purple-200 hover:bg-purple-100 transition cursor-pointer"
                 title="ចុចដើម្បីពិនិត្យវិក្កយបត្របង់ប្រាក់">
                 <span>📷 មើល Slip</span>
               </button>
+              ${order.isSlipVerified ? `<span class="inline-flex items-center px-1.5 py-0.5 rounded text-[9.5px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200" title="បានផ្ទៀងផ្ទាត់គណនី និងទឹកប្រាក់ត្រឹមត្រូវ">✓ Verified</span>` : ''}
+            </div>
+          ` : ''}
+          ${order.securityToken ? `
+            <div class="mt-1 text-[9.5px] font-mono text-emerald-700 bg-emerald-50/80 border border-emerald-200/80 px-1.5 py-0.5 rounded w-fit" title="កូដសុវត្ថិភាពការពារការកុម្ម៉ង់">
+              🛡️ ${escapeHtml(order.securityToken)}
+            </div>
+          ` : ''}
+          ${order.slipTrxRef ? `
+            <div class="mt-0.5 text-[9.5px] font-mono text-slate-600">
+              Ref: ${escapeHtml(order.slipTrxRef)}
             </div>
           ` : ''}
         </td>

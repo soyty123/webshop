@@ -3168,9 +3168,65 @@ function addCurrentProductToCartFromModal() {
   }, 400);
 }
 
-// Handle Form Submission (Place Order)
+let isSubmittingOrder = false;
+let lastOrderSubmitTime = 0;
+
+function isValidCambodianPhone(phone) {
+  const digits = String(phone || '').replace(/\D/g, '');
+  if (!digits || /^(.)\1+$/.test(digits)) return false;
+  return /^0\d{7,9}$/.test(digits) || /^855\d{7,9}$/.test(digits);
+}
+
+function computeSlipFingerprint(str) {
+  if (!str) return '';
+  let h1 = 0x811c9dc5;
+  let h2 = 0x9e3779b9;
+  for (let i = 0; i < str.length; i++) {
+    const ch = str.charCodeAt(i);
+    h1 ^= ch;
+    h1 = Math.imul(h1, 0x01000193);
+    h2 ^= (ch + (i & 255));
+    h2 = Math.imul(h2, 0x85ebca6b);
+  }
+  const part1 = (h1 >>> 0).toString(16).padStart(8, '0').toUpperCase();
+  const part2 = (h2 >>> 0).toString(16).padStart(8, '0').toUpperCase();
+  return `SLIP-${part1}-${part2}-${str.length}`;
+}
+
+function generateOrderSecurityToken({ orderId, customerPhone, payableUSD, paymentMethod, slipFingerprint }) {
+  const raw = `${orderId}|${customerPhone}|${Number(payableUSD || 0).toFixed(2)}|${paymentMethod}|${slipFingerprint || 'COD'}|${Date.now()}`;
+  let h = 2166136261;
+  for (let i = 0; i < raw.length; i++) {
+    h ^= raw.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return `SEC-${(h >>> 0).toString(16).padStart(8, '0').toUpperCase()}`;
+}
+
+function findDuplicateSlipOrder(slipFingerprint, trxRef) {
+  try {
+    const raw = localStorage.getItem(ORDERS_STORAGE_KEY);
+    const list = raw ? JSON.parse(raw) : [];
+    if (!Array.isArray(list)) return null;
+    const cleanTrx = String(trxRef || '').trim().toLowerCase();
+    for (const ord of list) {
+      if (!ord || ord.status === 'cancelled') continue;
+      if (slipFingerprint && ord.slipFingerprint && ord.slipFingerprint === slipFingerprint) {
+        return { reason: 'slip', order: ord };
+      }
+      if (cleanTrx.length >= 4 && ord.slipTrxRef && String(ord.slipTrxRef).trim().toLowerCase() === cleanTrx) {
+        return { reason: 'trx', order: ord };
+      }
+    }
+  } catch (e) {}
+  return null;
+}
+
+// Handle Form Submission (Place Order with High Security Validation)
 function handleOrderSubmit(e) {
   e.preventDefault();
+
+  if (isSubmittingOrder) return;
 
   const customerName = document.getElementById('cust-name').value.trim();
   const customerPhone = document.getElementById('cust-phone').value.trim();
@@ -3178,8 +3234,26 @@ function handleOrderSubmit(e) {
   const paymentMethod = document.querySelector('input[name="payment_method"]:checked')?.value || 'ABA KHQR';
   const customerNote = document.getElementById('cust-note').value.trim();
 
-  if (!customerName || !customerPhone || !customerAddress) {
-    alert("សូមបំពេញ ឈ្មោះ លេខទូរស័ព្ទ និងអាសយដ្ឋានដឹកជញ្ជូនឱ្យបានគ្រប់គ្រាន់!");
+  if (!customerName || customerName.length < 2) {
+    showToast("⚠️ សូមបញ្ចូលឈ្មោះអ្នកទទួលទំនិញឱ្យបានត្រឹមត្រូវ!", "error");
+    document.getElementById('cust-name')?.focus();
+    return;
+  }
+
+  if (!isValidCambodianPhone(customerPhone)) {
+    showToast("❌ លេខទូរស័ព្ទមិនត្រឹមត្រូវទេ! សូមបញ្ចូលលេខទូរស័ព្ទកម្ពុជាពិតប្រាកដ (ឧ. 012 345 678) ដើម្បីសុវត្ថិភាពដឹកជញ្ជូន។", "error");
+    const phoneEl = document.getElementById('cust-phone');
+    if (phoneEl) {
+      phoneEl.focus();
+      phoneEl.classList.add('ring-2', 'ring-rose-500');
+      setTimeout(() => phoneEl.classList.remove('ring-2', 'ring-rose-500'), 3000);
+    }
+    return;
+  }
+
+  if (!customerAddress || customerAddress.length < 4) {
+    showToast("⚠️ សូមបំពេញអាសយដ្ឋានដឹកជញ្ជូនឱ្យបានច្បាស់លាស់!", "error");
+    document.getElementById('cust-address')?.focus();
     return;
   }
 
@@ -3197,25 +3271,25 @@ function handleOrderSubmit(e) {
   }
 
   const isCodOrLater = paymentMethod.includes('COD') || paymentMethod.includes('ពេលទទួលទំនិញ') || paymentMethod.includes('Telegram');
+  const trxRefInput = document.getElementById('cust-slip-trx-id')?.value.trim() || '';
 
-  // 1. Payment Slip Validation (if paying via KHQR upfront)
+  // 1. Strict Payment Slip Verification for KHQR
   if (!isCodOrLater && !uploadedSlipDataUrl) {
-    const proceed = confirm("⚠️ លោកអ្នកមិនទាន់បានភ្ជាប់រូបភាពវិក្កយបត្របង់ប្រាក់ (Payment Slip) នៅឡើយទេ។\n\nតើលោកអ្នកចង់បញ្ជូនការកុម្ម៉ង់ឥឡូវនេះ ហើយផ្ញើ Slip តាម Telegram ឬទូទាត់ពេលទទួលទំនិញ (COD) ដែរឬទេ?");
-    if (!proceed) {
-      const dropzone = document.getElementById('slip-dropzone');
-      if (dropzone) {
-        dropzone.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        dropzone.classList.add('ring-4', 'ring-rose-500', 'border-rose-500');
-        setTimeout(() => {
-          dropzone.classList.remove('ring-4', 'ring-rose-500', 'border-rose-500');
-        }, 3500);
-      }
-      return;
+    showToast("🔒 ដើម្បីសុវត្ថិភាព សូមភ្ជាប់រូបភាពវិក្កយបត្របង់ប្រាក់ (Slip) ជាមុនសិន ឬជ្រើស «បង់ពេលទទួល (COD)»!", "error");
+    const dropzone = document.getElementById('slip-dropzone');
+    if (dropzone) {
+      dropzone.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      dropzone.classList.add('ring-4', 'ring-rose-500', 'border-rose-500');
+      setTimeout(() => {
+        dropzone.classList.remove('ring-4', 'ring-rose-500', 'border-rose-500');
+      }, 3500);
     }
+    return;
   }
 
-  // 2. Validate Payment Account & Amount Matches Shop KHQR and Order Total (if slip is attached)
+  // 2. Validate Payment Account, Amount & Anti-Duplicate Slip/Trx Protection
   let slipCheck = null;
+  let slipFingerprint = null;
   if (uploadedSlipDataUrl) {
     slipCheck = (typeof validateSlipAmountLive === 'function') 
       ? validateSlipAmountLive() 
@@ -3223,25 +3297,25 @@ function handleOrderSubmit(e) {
 
     if (!slipCheck || !slipCheck.isValid) {
       if (slipCheck && !slipCheck.isAccountValid) {
-        showToast("❌ ការបង់ប្រាក់មិនត្រឹមត្រូវតាមគណនី KHQR របស់ម្ចាស់ហាងឡើយ! ហាងទទួលតែគណនី KOEUR SOYTY (ABA: 008 350 616) ឬ Vey Kimleang (ACLEDA: 090 343 206)។ សូមផ្ទេរប្រាក់ឱ្យបានត្រឹមត្រូវ!", "error");
+        showToast("❌ គណនី KHQR មិនត្រឹមត្រូវ! សូមផ្ទេរទៅគណនី KOEUR SOYTY (ABA) ឬ Vey Kimleang (ACLEDA) ប៉ុណ្ណោះ។", "error");
         const acctSelect = document.getElementById('cust-slip-account-select');
         if (acctSelect) {
           acctSelect.scrollIntoView({ behavior: 'smooth', block: 'center' });
           acctSelect.focus();
-          acctSelect.classList.add('ring-4', 'ring-rose-500');
-          setTimeout(() => acctSelect.classList.remove('ring-4', 'ring-rose-500'), 3500);
+          acctSelect.classList.add('ring-2', 'ring-rose-500');
+          setTimeout(() => acctSelect.classList.remove('ring-2', 'ring-rose-500'), 3500);
         }
       } else {
         const shortageInfo = (slipCheck && slipCheck.shortageUSD > 0) 
-          ? ` (នៅខ្វះ ${formatUSD(slipCheck.shortageUSD)} ឬ ${formatKHR(slipCheck.shortageKHR || slipCheck.shortageUSD * 4000)})` 
+          ? ` (នៅខ្វះ ${formatUSD(slipCheck.shortageUSD)})` 
           : '';
-        showToast(`❌ ទឹកប្រាក់លើវិក្កយបត្រមិនទាន់គ្រប់គ្រាន់តាមតម្លៃបញ្ជាទិញទេ${shortageInfo}! សូមបង់ប្រាក់បន្ថែមឱ្យគ្រប់ចំនួន!`, "error");
+        showToast(`❌ ទឹកប្រាក់លើវិក្កយបត្រមិនទាន់គ្រប់គ្រាន់ទេ${shortageInfo}!`, "error");
         const amtInput = document.getElementById('cust-slip-amount');
         if (amtInput) {
           amtInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
           amtInput.focus();
-          amtInput.classList.add('ring-4', 'ring-rose-500');
-          setTimeout(() => amtInput.classList.remove('ring-4', 'ring-rose-500'), 3500);
+          amtInput.classList.add('ring-2', 'ring-rose-500');
+          setTimeout(() => amtInput.classList.remove('ring-2', 'ring-rose-500'), 3500);
         }
       }
       const noticeEl = document.getElementById('slip-payment-correction-notice');
@@ -3251,7 +3325,27 @@ function handleOrderSubmit(e) {
       }
       return;
     }
+
+    slipFingerprint = computeSlipFingerprint(uploadedSlipDataUrl);
+    const dup = findDuplicateSlipOrder(slipFingerprint, trxRefInput);
+    if (dup) {
+      if (dup.reason === 'slip') {
+        showToast(`🛡️ សុវត្ថិភាព៖ រូបភាពវិក្កយបត្រនេះត្រូវបានប្រើរួចហើយ (#${dup.order.id})! សូមភ្ជាប់រូបភាពវិក្កយបត្រថ្មី។`, "error");
+      } else {
+        showToast(`🛡️ សុវត្ថិភាព៖ លេខកូដប្រតិបត្តិការ Trx ID «${trxRefInput}» នេះត្រូវបានប្រើរួចហើយ!`, "error");
+      }
+      return;
+    }
   }
+
+  // 3. Anti-double-submit cooldown (3 seconds)
+  const nowMs = Date.now();
+  if (nowMs - lastOrderSubmitTime < 3000) {
+    showToast("⏳ កំពុងដំណើរការការបញ្ជាទិញរបស់លោកអ្នក សូមរង់ចាំបន្តិច...", "amber");
+    return;
+  }
+  isSubmittingOrder = true;
+  lastOrderSubmitTime = nowMs;
 
   // Generate random order ID
   const orderId = 'ORD-' + Math.floor(100000 + Math.random() * 900000);
@@ -3345,6 +3439,14 @@ function handleOrderSubmit(e) {
   const payableUSD = itemsPayableUSD + shipping.effectiveUSD;
   const payableKHR = itemsPayableKHR + shipping.effectiveKHR;
 
+  const securityToken = generateOrderSecurityToken({
+    orderId,
+    customerPhone,
+    payableUSD,
+    paymentMethod,
+    slipFingerprint
+  });
+
   // Save Order to LocalStorage for Admin Dashboard Orders History
   const newOrder = {
     id: orderId,
@@ -3375,13 +3477,17 @@ function handleOrderSubmit(e) {
     discountUSD: totalDiscountUSD,
     discountKHR: totalDiscountKHR,
     paymentSlip: uploadedSlipDataUrl || null,
-    paymentAccountVerified: (slipCheck && slipCheck.accountName) ? slipCheck.accountName : 'KOEUR SOYTY',
-    paymentBankVerified: (slipCheck && slipCheck.bankName) ? slipCheck.bankName : 'ABA Bank',
-    paidAmountUSD: slipCheck ? (slipCheck.currency === 'USD' ? slipCheck.enteredVal : (slipCheck.enteredVal / 4000)) : payableUSD,
-    paidAmountKHR: slipCheck ? (slipCheck.currency === 'KHR' ? slipCheck.enteredVal : Math.round(slipCheck.enteredVal * 4000)) : payableKHR,
+    slipFingerprint: slipFingerprint || null,
+    paymentAccountVerified: isCodOrLater ? 'COD / ផ្ញើតាម Telegram' : ((slipCheck && slipCheck.accountName) ? slipCheck.accountName : 'KOEUR SOYTY'),
+    paymentBankVerified: isCodOrLater ? 'COD' : ((slipCheck && slipCheck.bankName) ? slipCheck.bankName : 'ABA Bank'),
+    paidAmountUSD: isCodOrLater ? 0 : (slipCheck ? (slipCheck.currency === 'USD' ? slipCheck.enteredVal : (slipCheck.enteredVal / 4000)) : payableUSD),
+    paidAmountKHR: isCodOrLater ? 0 : (slipCheck ? (slipCheck.currency === 'KHR' ? slipCheck.enteredVal : Math.round(slipCheck.enteredVal * 4000)) : payableKHR),
     paidCurrency: slipCheck ? slipCheck.currency : 'USD',
-    slipTrxRef: document.getElementById('cust-slip-trx-id')?.value.trim() || '',
-    isSlipVerified: true,
+    slipTrxRef: trxRefInput,
+    isSlipVerified: Boolean(uploadedSlipDataUrl && slipCheck && slipCheck.isValid),
+    securityToken: securityToken,
+    securityVerified: true,
+    securityMode: isCodOrLater ? 'COD_PHONE_VERIFIED' : 'KHQR_SLIP_VERIFIED',
     items: orderItems,
     subtotalUSD: subtotalUSD,
     subtotalKHR: subtotalKHR,
@@ -3477,10 +3583,17 @@ function handleOrderSubmit(e) {
       const verifiedAmountStr = slipCheck ? (slipCheck.currency === 'USD' ? formatUSD(slipCheck.enteredVal) : formatKHR(slipCheck.enteredVal)) : formatUSD(payableUSD);
       const verifiedAccountStr = (slipCheck && slipCheck.accountName) ? `${slipCheck.bankName} - ${slipCheck.accountName}` : paymentMethod;
       const refStr = newOrder.slipTrxRef ? ` | Ref: ${newOrder.slipTrxRef}` : '';
-      slipStatusEl.textContent = `✓ បានភ្ជាប់រួចរាល់ (ផ្ទៀងផ្ទាត់ KHQR: ${verifiedAccountStr} | ទឹកប្រាក់៖ ${verifiedAmountStr} ត្រឹមត្រូវ${refStr})`;
+      slipStatusEl.textContent = `✓ បានភ្ជាប់ (${verifiedAccountStr} | ${verifiedAmountStr}${refStr})`;
     }
   } else {
     if (slipRow) slipRow.classList.add('hidden');
+  }
+
+  const securityRow = document.getElementById('success-security-row');
+  const securityTokenEl = document.getElementById('success-security-token');
+  if (securityRow && securityTokenEl) {
+    securityTokenEl.textContent = `🛡️ ${securityToken}`;
+    securityRow.classList.remove('hidden');
   }
 
   const discountRow = document.getElementById('success-discount-row');
@@ -3543,6 +3656,7 @@ function handleOrderSubmit(e) {
     tgText += `🚚 ការដឹកជញ្ជូន: ${deliveryTypeTxt} - ${shipping.locationName} (+${formatUSD(shipping.effectiveUSD)})\n`;
   }
   tgText += `\n💰 សរុបចុងក្រោយ: ${formatUSD(payableUSD)} (${formatKHR(payableKHR)})`;
+  tgText += `\n🛡️ កូដសុវត្ថិភាព: ${securityToken}`;
 
   const tgEncoded = encodeURIComponent(tgText);
   latestOrderTelegramText = tgText;
@@ -3616,15 +3730,18 @@ function handleOrderSubmit(e) {
   orderSuccessModal.classList.remove('hidden');
   updateBodyScrollLock();
 
-  // Reset form
+  // Reset form & release submit lock
   orderForm.reset();
   resetCoupon();
   removeSlip();
   const schoolFields = document.getElementById('school-order-fields');
   if (schoolFields) schoolFields.classList.add('hidden');
+  isSubmittingOrder = false;
 
-  // Automatically pop up Bank App Selector Modal for instant payment
-  openBankSelectorModal(newOrder);
+  // Keep post-checkout clean: only open Bank App selector if KHQR wasn't verified yet
+  if (!isCodOrLater && !newOrder.isSlipVerified) {
+    openBankSelectorModal(newOrder);
+  }
 }
 
 function closeSuccessModal() {
@@ -4818,11 +4935,11 @@ function setAbaQrMode(mode) {
 
   if (dynBtn && statBtn) {
     if (mode === 'dynamic') {
-      dynBtn.className = "flex-1 sm:flex-none px-2.5 py-1 rounded-lg bg-white text-rose-700 font-bold shadow-xs cursor-pointer transition";
-      statBtn.className = "flex-1 sm:flex-none px-2.5 py-1 rounded-lg text-white/80 hover:text-white hover:bg-white/10 font-medium cursor-pointer transition";
+      dynBtn.className = "px-2 py-0.5 rounded-md bg-white text-rose-700 font-bold shadow-xs cursor-pointer transition";
+      statBtn.className = "px-2 py-0.5 rounded-md text-white/80 hover:text-white hover:bg-white/10 font-medium cursor-pointer transition";
     } else {
-      statBtn.className = "flex-1 sm:flex-none px-2.5 py-1 rounded-lg bg-white text-rose-700 font-bold shadow-xs cursor-pointer transition";
-      dynBtn.className = "flex-1 sm:flex-none px-2.5 py-1 rounded-lg text-white/80 hover:text-white hover:bg-white/10 font-medium cursor-pointer transition";
+      statBtn.className = "px-2 py-0.5 rounded-md bg-white text-rose-700 font-bold shadow-xs cursor-pointer transition";
+      dynBtn.className = "px-2 py-0.5 rounded-md text-white/80 hover:text-white hover:bg-white/10 font-medium cursor-pointer transition";
     }
   }
 
@@ -4967,9 +5084,9 @@ function updateKHQRDisplay() {
   const launchBtnTextEl = document.getElementById('khqr-launch-btn-text');
   if (launchBtnTextEl) {
     if (method.includes('អេស៊ីលីដា') || method.includes('ACLEDA')) {
-      launchBtnTextEl.textContent = 'បើក App ACLEDA mobile ដើម្បីបង់ប្រាក់ (Pay with ACLEDA)';
+      launchBtnTextEl.textContent = 'បើក ACLEDA App';
     } else {
-      launchBtnTextEl.textContent = 'បើក App ABA Mobile ដើម្បីបង់ប្រាក់ (Pay with ABA)';
+      launchBtnTextEl.textContent = 'បើក ABA App';
     }
   }
 
@@ -6108,13 +6225,21 @@ function handlePaymentMethodChange() {
   const method = document.querySelector('input[name="payment_method"]:checked')?.value || 'ABA KHQR';
   const khqrSection = document.getElementById('khqr-card-section');
   const slipSection = document.getElementById('slip-upload-section');
+  const codNote = document.getElementById('cod-security-note');
+  const acctSelect = document.getElementById('cust-slip-account-select');
 
-  if (method.includes('COD') || method.includes('ពេលទទួល') || method.includes('Telegram')) {
+  const isCod = method.includes('COD') || method.includes('ពេលទទួល') || method.includes('Telegram');
+  if (isCod) {
     if (khqrSection) khqrSection.classList.add('hidden');
     if (slipSection) slipSection.classList.add('hidden');
+    if (codNote) codNote.classList.remove('hidden');
   } else {
     if (khqrSection) khqrSection.classList.remove('hidden');
     if (slipSection) slipSection.classList.remove('hidden');
+    if (codNote) codNote.classList.add('hidden');
+    if (acctSelect && acctSelect.value !== 'OTHER') {
+      acctSelect.value = (method.includes('អេស៊ីលីដា') || method.includes('ACLEDA')) ? 'ACLEDA' : 'ABA';
+    }
     updateKHQRDisplay();
   }
 }
@@ -6371,30 +6496,17 @@ function validateSlipAmountLive() {
     }
   }
 
-  // 5. Instruction Notice Banner (បើមិនត្រឹមត្រូវទេ បញ្ជាក់ឱ្យបង់ប្រាក់ឱ្យបានត្រឹមត្រូវ)
+  // 5. Instruction Notice Banner (Only show when invalid so valid UI stays super clean!)
   if (correctionNotice) {
-    correctionNotice.classList.remove('hidden');
     if (!isAccountValid) {
+      correctionNotice.classList.remove('hidden');
       correctionNotice.innerHTML = `
-        <div class="bg-rose-50 border border-rose-300 rounded-xl p-3 text-rose-800 space-y-1.5 animate-pulse">
-          <div class="font-extrabold flex items-center gap-1.5 text-xs text-rose-700">
-            <span>🛑</span> <span>ការបង់ប្រាក់មិនត្រឹមត្រូវតាមគណនី KHQR របស់ម្ចាស់ហាងឡើយ!</span>
+        <div class="bg-rose-50 border border-rose-300 rounded-xl p-2.5 text-rose-800 space-y-1">
+          <div class="font-bold flex items-center gap-1.5 text-xs text-rose-700">
+            <span>🛑</span> <span>គណនី KHQR មិនត្រឹមត្រូវ!</span>
           </div>
           <p class="text-[11px] leading-relaxed">
-            ហាងទទួលការទូទាត់តែលើគណនីផ្លូវការរបស់ម្ចាស់ហាងខាងក្រោមនេះប៉ុណ្ណោះ៖
-          </p>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px] pt-1">
-            <div class="p-2 bg-white rounded-lg border border-rose-200">
-              <strong class="text-sky-700 block">📲 ABA Bank: KOEUR SOYTY</strong>
-              <span>លេខគណនី៖ <strong>008 350 616</strong></span>
-            </div>
-            <div class="p-2 bg-white rounded-lg border border-rose-200">
-              <strong class="text-blue-800 block">🏦 ACLEDA Bank: Vey Kimleang</strong>
-              <span>លេខគណនី៖ <strong>090 343 206</strong></span>
-            </div>
-          </div>
-          <p class="text-[10.5px] text-rose-700 font-bold pt-1">
-            👉 សូមស្កេន KHQR ផ្លូវការរបស់ហាងខាងលើ ហើយផ្ទេរប្រាក់ឱ្យបានត្រឹមត្រូវ រួច upload រូបភាពវិក្កយបត្រថ្មីឡើងវិញ!
+            សូមផ្ទេរប្រាក់ទៅគណនីផ្លូវការ <strong>ABA: KOEUR SOYTY (008 350 616)</strong> ឬ <strong>ACLEDA: Vey Kimleang (090 343 206)</strong> ប៉ុណ្ណោះ។
           </p>
         </div>
       `;
@@ -6404,31 +6516,20 @@ function validateSlipAmountLive() {
         ? `${formatUSD(shortageUSD)} (ឬ ${formatKHR(shortageKHR)})` 
         : `${formatKHR(shortageKHR)} (ឬ ${formatUSD(shortageUSD)})`;
 
+      correctionNotice.classList.remove('hidden');
       correctionNotice.innerHTML = `
-        <div class="bg-rose-50 border border-rose-300 rounded-xl p-3 text-rose-800 space-y-1.5 animate-pulse">
-          <div class="font-extrabold flex items-center gap-1.5 text-xs text-rose-700">
-            <span>🛑</span> <span>ទឹកប្រាក់លើវិក្កយបត្រមិនទាន់គ្រប់គ្រាន់តាមតម្លៃបញ្ជាទិញទេ!</span>
+        <div class="bg-rose-50 border border-rose-300 rounded-xl p-2.5 text-rose-800 space-y-1">
+          <div class="font-bold flex items-center gap-1.5 text-xs text-rose-700">
+            <span>🛑</span> <span>ទឹកប្រាក់លើវិក្កយបត្រមិនទាន់គ្រប់ចំនួនទេ!</span>
           </div>
           <p class="text-[11px] leading-relaxed">
-            តម្លៃបញ្ជាទិញសរុបគឺ <strong>${formatUSD(payableUSD)} (${formatKHR(payableKHR)})</strong> ប៉ុន្តែទឹកប្រាក់ដែលបានបង់គឺ <strong>${enteredStr}</strong> (នៅខ្វះ <strong>${shortageStr}</strong>)។
-          </p>
-          <p class="text-[10.5px] text-rose-700 font-bold pt-1">
-            👉 សូមផ្ទេរប្រាក់បន្ថែមឱ្យគ្រប់ចំនួនតាមតម្លៃទំនិញសរុបខាងលើ ទើបប្រព័ន្ធអាចបញ្ជូនការកុម្ម៉ង់ទៅកាន់ម្ចាស់ហាងបាន!
+            ត្រូវបង់សរុប <strong>${formatUSD(payableUSD)}</strong> តែបានបញ្ចូល <strong>${enteredStr}</strong> (នៅខ្វះ <strong>${shortageStr}</strong>)។
           </p>
         </div>
       `;
     } else {
-      const enteredStr = currency === 'USD' ? formatUSD(enteredVal) : formatKHR(enteredVal);
-      correctionNotice.innerHTML = `
-        <div class="bg-emerald-50 border border-emerald-300 rounded-xl p-2.5 text-emerald-800 space-y-1">
-          <div class="font-extrabold flex items-center gap-1.5 text-xs text-emerald-700">
-            <span>✓</span> <span>ការបង់ប្រាក់បានផ្ទៀងផ្ទាត់ត្រឹមត្រូវ ១០០%!</span>
-          </div>
-          <p class="text-[11px] leading-relaxed">
-            គណនីទទួល៖ <strong>${bankName} (${accountName})</strong> | ទឹកប្រាក់៖ <strong>${enteredStr}</strong> (គ្រប់គ្រាន់ និងត្រឹមត្រូវ)។ លោកអ្នកអាចចុចបញ្ជាក់ការបញ្ជាទិញបានហើយ!
-          </p>
-        </div>
-      `;
+      correctionNotice.innerHTML = '';
+      correctionNotice.classList.add('hidden');
     }
   }
 
@@ -6531,6 +6632,15 @@ function handleSlipSelected(event) {
       uploadedSlipDataUrl = await compressImage(rawDataUrl, 640, 0.65);
     } catch (err) {
       uploadedSlipDataUrl = rawDataUrl;
+    }
+
+    // Security check: detect duplicate/reused payment slip immediately
+    const fp = computeSlipFingerprint(uploadedSlipDataUrl);
+    const dup = findDuplicateSlipOrder(fp, '');
+    if (dup && dup.reason === 'slip') {
+      removeSlip();
+      showToast(`🛡️ សុវត្ថិភាព៖ រូបភាពវិក្កយបត្រនេះត្រូវបានប្រើប្រាស់រួចហើយសម្រាប់ការកុម្ម៉ង់ (#${dup.order.id})! សូមភ្ជាប់រូបភាពវិក្កយបត្រផ្ទេរប្រាក់ថ្មី។`, "error");
+      return;
     }
     const thumb = document.getElementById('slip-thumb');
     const filenameEl = document.getElementById('slip-filename');

@@ -1843,143 +1843,137 @@
             <div id="coupon-feedback" class="text-[11px] font-semibold hidden"></div>
           </div>
 
-          <!-- Payment Options -->
+          <!-- Payment Options (Clean & Simple) -->
           <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-2">
-              វិធីសាស្ត្រទូទាត់ប្រាក់ (Payment Method)
+            <label class="block text-xs font-bold text-slate-800 mb-2">
+              💳 ជ្រើសរើសវិធីទូទាត់ប្រាក់
             </label>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <div class="grid grid-cols-3 gap-2">
               
-              <label class="relative flex items-center p-2.5 bg-slate-50 border border-slate-200 rounded-xl cursor-pointer hover:bg-sky-50/50 has-[:checked]:border-sky-500 has-[:checked]:bg-sky-50/80 transition">
-                <input type="radio" name="payment_method" value="ABA KHQR" checked onchange="handlePaymentMethodChange()" class="text-sky-600 focus:ring-sky-500 mr-2">
-                <div>
-                  <span class="text-xs font-bold text-slate-800 block">📲 ABA KHQR</span>
-                  <span class="text-[10px] text-emerald-600 font-bold">⚡ ពេញនិយម • Auto Amount</span>
+              <label class="relative flex flex-col sm:flex-row items-center justify-center sm:justify-start text-center sm:text-left p-2.5 bg-slate-50 border border-slate-200 rounded-xl cursor-pointer hover:bg-sky-50/60 has-[:checked]:border-sky-500 has-[:checked]:bg-sky-50 has-[:checked]:ring-2 has-[:checked]:ring-sky-500/20 transition">
+                <input type="radio" name="payment_method" value="ABA KHQR" checked onchange="handlePaymentMethodChange()" class="sr-only">
+                <span class="text-base sm:mr-2">📲</span>
+                <div class="min-w-0">
+                  <span class="text-xs font-bold text-slate-800 block leading-tight">ABA KHQR</span>
+                  <span class="text-[10px] text-emerald-600 font-semibold block truncate">ស្កេនគ្រប់ធនាគារ</span>
                 </div>
               </label>
 
-              <label class="relative flex items-center p-2.5 bg-slate-50 border border-slate-200 rounded-xl cursor-pointer hover:bg-sky-50/50 has-[:checked]:border-sky-500 has-[:checked]:bg-sky-50/80 transition">
-                <input type="radio" name="payment_method" value="អេស៊ីលីដា KHQR" onchange="handlePaymentMethodChange()" class="text-sky-600 focus:ring-sky-500 mr-2">
-                <div>
-                  <span class="text-xs font-bold text-slate-800 block">🏦 អេស៊ីលីដា KHQR</span>
-                  <span class="text-[10px] text-slate-500">ស្កេនទូទាត់រហ័ស</span>
+              <label class="relative flex flex-col sm:flex-row items-center justify-center sm:justify-start text-center sm:text-left p-2.5 bg-slate-50 border border-slate-200 rounded-xl cursor-pointer hover:bg-sky-50/60 has-[:checked]:border-sky-500 has-[:checked]:bg-sky-50 has-[:checked]:ring-2 has-[:checked]:ring-sky-500/20 transition">
+                <input type="radio" name="payment_method" value="អេស៊ីលីដា KHQR" onchange="handlePaymentMethodChange()" class="sr-only">
+                <span class="text-base sm:mr-2">🏦</span>
+                <div class="min-w-0">
+                  <span class="text-xs font-bold text-slate-800 block leading-tight">អេស៊ីលីដា</span>
+                  <span class="text-[10px] text-slate-500 font-medium block truncate">ACLEDA KHQR</span>
                 </div>
               </label>
 
-              <label class="relative flex items-center p-2.5 bg-slate-50 border border-slate-200 rounded-xl cursor-pointer hover:bg-sky-50/50 has-[:checked]:border-sky-500 has-[:checked]:bg-sky-50/80 transition">
-                <input type="radio" name="payment_method" value="ទូទាត់ពេលទទួលទំនិញ (COD) / ផ្ញើតាម Telegram" onchange="handlePaymentMethodChange()" class="text-sky-600 focus:ring-sky-500 mr-2">
-                <div>
-                  <span class="text-xs font-bold text-slate-800 block">💵 ទូទាត់ពេលទទួល (COD)</span>
-                  <span class="text-[10px] text-slate-500">ឬផ្ញើ Slip តាម Telegram</span>
+              <label class="relative flex flex-col sm:flex-row items-center justify-center sm:justify-start text-center sm:text-left p-2.5 bg-slate-50 border border-slate-200 rounded-xl cursor-pointer hover:bg-amber-50/60 has-[:checked]:border-amber-500 has-[:checked]:bg-amber-50 has-[:checked]:ring-2 has-[:checked]:ring-amber-500/20 transition">
+                <input type="radio" name="payment_method" value="ទូទាត់ពេលទទួលទំនិញ (COD) / ផ្ញើតាម Telegram" onchange="handlePaymentMethodChange()" class="sr-only">
+                <span class="text-base sm:mr-2">💵</span>
+                <div class="min-w-0">
+                  <span class="text-xs font-bold text-slate-800 block leading-tight">បង់ពេលទទួល</span>
+                  <span class="text-[10px] text-slate-500 font-medium block truncate">COD / ផ្ញើក្រោយ</span>
                 </div>
               </label>
 
             </div>
           </div>
 
-          <!-- Dynamic Bakong KHQR Card Container -->
-          <div id="khqr-card-section" class="khqr-container text-white space-y-3">
-            <div class="flex items-center justify-between border-b border-white/20 pb-2">
-              <div class="flex items-center gap-1.5">
-                <span class="bg-white text-rose-700 font-extrabold text-[10px] px-1.5 py-0.5 rounded tracking-wider">KHQR</span>
-                <span class="font-bold text-xs tracking-wide">BAKONG SCAN TO PAY</span>
+          <!-- Clean KHQR Card Container -->
+          <div id="khqr-card-section" class="khqr-container text-white space-y-2.5">
+            <div class="flex items-center justify-between gap-2 border-b border-white/20 pb-2">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <span class="bg-white text-rose-700 font-extrabold text-[10px] px-1.5 py-0.5 rounded tracking-wider shrink-0">KHQR</span>
+                <span id="khqr-bank-badge" class="text-[11px] font-bold truncate">KHQR ⚡ គ្រប់ធនាគារ</span>
               </div>
-              <span id="khqr-bank-badge" class="text-[10px] bg-white/20 px-2 py-0.5 rounded-full font-bold">KHQR ⚡ គ្រប់ធនាគារ (Dynamic)</span>
-            </div>
-
-            <!-- Mode switcher for ABA (Dynamic QR vs Original Stand) -->
-            <div id="aba-qr-mode-switch" class="flex items-center justify-between gap-1 p-1 bg-black/25 rounded-xl text-[10px]">
-              <span class="text-white/80 pl-1 font-medium hidden sm:inline">ទម្រង់ QR Code៖</span>
-              <div class="flex items-center gap-1 w-full sm:w-auto">
-                <button type="button" id="aba-mode-dynamic-btn" onclick="setAbaQrMode('dynamic')" class="flex-1 sm:flex-none px-2.5 py-1 rounded-lg bg-white text-rose-700 font-bold shadow-xs cursor-pointer transition">
-                  ⚡ KHQR គ្រប់ធនាគារ (Dynamic)
+              <!-- Compact QR Mode Switcher -->
+              <div id="aba-qr-mode-switch" class="flex items-center gap-1 p-0.5 bg-black/25 rounded-lg text-[10px] shrink-0">
+                <button type="button" id="aba-mode-dynamic-btn" onclick="setAbaQrMode('dynamic')" class="px-2 py-0.5 rounded-md bg-white text-rose-700 font-bold shadow-xs cursor-pointer transition">
+                  ⚡ Auto
                 </button>
-                <button type="button" id="aba-mode-static-btn" onclick="setAbaQrMode('static')" class="flex-1 sm:flex-none px-2.5 py-1 rounded-lg text-white/80 hover:text-white hover:bg-white/10 font-medium cursor-pointer transition">
-                  🖼️ ផ្ទាំង QR ដើម
+                <button type="button" id="aba-mode-static-btn" onclick="setAbaQrMode('static')" class="px-2 py-0.5 rounded-md text-white/80 hover:text-white hover:bg-white/10 font-medium cursor-pointer transition">
+                  🖼️ ដើម
                 </button>
               </div>
             </div>
 
             <div class="flex flex-col sm:flex-row items-center justify-between gap-3 bg-white/10 p-3 rounded-xl backdrop-blur-xs">
-              <div class="text-center sm:text-left flex-1">
-                <div class="text-[11px] text-white/80">ឈ្មោះគណនី (Merchant):</div>
-                <div id="khqr-merchant-name" class="font-bold text-sm text-yellow-300">KOEUR SOYTY</div>
-                <div id="khqr-merchant-detail" class="text-[10.5px] text-white/80 font-mono mt-0.5">ABA: 008 350 616 / 069 49 01 08</div>
+              <div class="text-center sm:text-left flex-1 min-w-0 space-y-1.5">
+                <div>
+                  <div id="khqr-merchant-name" class="font-bold text-sm text-yellow-300 leading-tight">KOEUR SOYTY</div>
+                  <div id="khqr-merchant-detail" class="text-[10.5px] text-white/80 font-mono">ABA: 008 350 616 / 069 49 01 08</div>
+                </div>
                 
-                <div class="mt-2 text-xs text-white/90">
-                  <span>ទឹកប្រាក់ត្រូវបង់៖ </span>
+                <div class="text-xs text-white/95">
+                  <span>ត្រូវបង់៖ </span>
                   <span id="khqr-amount-display" class="font-extrabold text-base text-yellow-300">...</span>
                 </div>
 
-                <!-- Live Auto-amount Hint -->
-                <div id="khqr-dynamic-hint" class="text-[10.5px] bg-yellow-400/20 text-yellow-200 border border-yellow-300/30 px-2 py-1 rounded-lg mt-1.5 font-medium leading-snug">
-                  ✨ ស្កេនបានគ្រប់ App ធនាគារ (ABA, ACLEDA, Wing, Canadia, Sathapana, Bakong...) បំពេញចំនួនទឹកប្រាក់ <strong id="khqr-hint-amount" class="text-white font-bold">10,000 ៛</strong> ស្វ័យប្រវត្តិ!
+                <!-- Concise Auto-amount Hint -->
+                <div id="khqr-dynamic-hint" class="text-[10px] text-yellow-100/95 bg-black/20 px-2 py-1 rounded-lg leading-snug">
+                  ✨ ស្កេនភ្លាម បំពេញ <strong id="khqr-hint-amount" class="text-white font-bold">10,000 ៛</strong> ស្វ័យប្រវត្តិគ្រប់ធនាគារ
                 </div>
 
-                <!-- Action buttons for QR (Zoom, Download, Copy) -->
-                <div class="mt-3 flex items-center gap-1.5 justify-center sm:justify-start flex-wrap">
-                  <button type="button" onclick="previewCurrentKHQR()" class="px-2.5 py-1 rounded-lg bg-white/20 hover:bg-white/30 text-white text-[11px] font-medium transition flex items-center gap-1 cursor-pointer active:scale-95">
-                    <span>🔍</span>
-                    <span>ពង្រីកធំ</span>
-                  </button>
-                  <button type="button" id="khqr-download-btn" onclick="downloadKhqrImage()" class="px-2.5 py-1 rounded-lg bg-white text-slate-800 hover:bg-slate-100 text-[11px] font-bold transition flex items-center gap-1 shadow-xs cursor-pointer active:scale-95" title="រក្សាទុករូបភាព QR ក្នុងទូរស័ព្ទដោយស្វ័យប្រវត្តិ">
-                    <span>📥</span>
-                    <span>Save QR</span>
-                  </button>
-                  <button type="button" onclick="copyKhqrPayload()" class="px-2 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-white/90 text-[10.5px] font-medium transition flex items-center gap-1 cursor-pointer active:scale-95" title="ចម្លងកូដ KHQR ដើម">
-                    <span>📋</span>
-                    <span>ចម្លងកូដ</span>
-                  </button>
+                <!-- 2 Primary Actions + Compact Utility Row -->
+                <div class="pt-1 space-y-1.5">
+                  <div class="flex items-center gap-1.5">
+                    <button type="button" onclick="payWithBankApp()" class="flex-1 py-2 px-3 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-500 hover:to-orange-600 text-slate-950 font-extrabold text-xs shadow-sm flex items-center justify-center gap-1 transition active:scale-95 cursor-pointer">
+                      <span>🚀</span>
+                      <span id="khqr-launch-btn-text" class="truncate">បើក App ធនាគារ</span>
+                    </button>
+                    <button type="button" id="khqr-download-btn" onclick="downloadKhqrImage()" class="py-2 px-3 rounded-xl bg-white text-slate-800 hover:bg-slate-100 text-xs font-bold transition flex items-center gap-1 shadow-xs cursor-pointer active:scale-95 shrink-0" title="រក្សាទុករូបភាព QR">
+                      <span>📥</span>
+                      <span>Save QR</span>
+                    </button>
+                  </div>
+                  <div class="flex items-center justify-center sm:justify-start gap-3 text-[10.5px] text-white/85 pt-0.5">
+                    <button type="button" onclick="previewCurrentKHQR()" class="hover:text-white underline-offset-2 hover:underline cursor-pointer">🔍 ពង្រីក QR</button>
+                    <span>•</span>
+                    <button type="button" onclick="copyKhqrPayload()" class="hover:text-white underline-offset-2 hover:underline cursor-pointer">📋 ចម្លងកូដ</button>
+                    <span>•</span>
+                    <button type="button" onclick="openBankSelectorModal()" class="hover:text-white underline-offset-2 hover:underline cursor-pointer">🏦 ធនាគារផ្សេង</button>
+                  </div>
                 </div>
-
-                <!-- Launch Banking App Button -->
-                <button type="button" onclick="payWithBankApp()" class="w-full mt-2.5 py-2.5 px-3 rounded-xl bg-gradient-to-r from-amber-400 via-rose-500 to-rose-600 hover:from-amber-500 hover:to-rose-700 text-white font-extrabold text-xs sm:text-sm shadow-md shadow-rose-950/20 flex items-center justify-center gap-1.5 transition active:scale-95 cursor-pointer">
-                  <span>🚀</span>
-                  <span id="khqr-launch-btn-text">បើក App ធនាគារដើម្បីបង់ប្រាក់ (Pay with Bank App)</span>
-                  <span>➔</span>
-                </button>
-                <button type="button" onclick="openBankSelectorModal()" class="w-full mt-1.5 py-1 px-2 rounded-lg border border-white/30 text-white/90 hover:bg-white/10 text-[10.5px] font-medium flex items-center justify-center gap-1 transition active:scale-95 cursor-pointer">
-                  <span>🏦</span>
-                  <span>ជ្រើសរើសធនាគារផ្សេងទៀត (Bakong, Wing, Canadia...)</span>
-                </button>
               </div>
 
               <!-- High-Res KHQR Code Display -->
-              <div class="bg-white p-2 rounded-xl shadow-lg flex flex-col items-center flex-shrink-0 cursor-pointer group" onclick="previewCurrentKHQR()" title="ចុចដើម្បីមើលរូបភាពពេញលេញ">
+              <div class="bg-white p-2 rounded-xl shadow-md flex flex-col items-center flex-shrink-0 cursor-pointer group" onclick="previewCurrentKHQR()" title="ចុចដើម្បីពង្រីកធំ">
                 <div class="relative overflow-hidden rounded-lg bg-slate-50 flex items-center justify-center">
-                  <img id="khqr-code-img" src="aba_khqr.jpg" alt="ABA KHQR" class="w-32 h-36 sm:w-36 sm:h-44 object-contain group-hover:scale-105 transition duration-200">
-                  <div class="absolute inset-0 bg-slate-900/10 opacity-0 group-hover:opacity-100 transition flex items-center justify-center text-xs text-slate-800 font-bold bg-white/70">
-                    🔍 ចុចពង្រីក
-                  </div>
+                  <img id="khqr-code-img" src="aba_khqr.jpg" alt="ABA KHQR" class="w-32 h-36 sm:w-32 sm:h-36 object-contain group-hover:scale-105 transition duration-200">
                 </div>
-                <span class="text-[9px] text-slate-600 font-bold mt-1.5 flex items-center gap-1">
-                  <span>⚡</span>
-                  <span>ស្កេនបានគ្រប់ធនាគារ (All Banks)</span>
-                </span>
+                <span class="text-[9px] text-slate-600 font-bold mt-1">ស្កេនបានគ្រប់ធនាគារ</span>
               </div>
-            </div>
-
-            <div class="text-[10px] text-white/80 text-center">
-              💡 គាំទ្រការស្កេនពី ABA Mobile, ACLEDA mobile, Wing, Canadia, Sathapana, Bakong App និងគ្រប់ធនាគារទាំងអស់!
             </div>
           </div>
 
-          <!-- Payment Slip Upload Area (Mandatory with Amount Verification) -->
-          <div id="slip-upload-section" class="space-y-1.5">
-            <div class="flex items-center justify-between">
-              <label class="block text-xs font-bold text-slate-800 flex items-center gap-1.5 flex-wrap">
-                <span>📷 ភ្ជាប់រូបភាពវិក្កយបត្របង់ប្រាក់ (Payment Slip / Screenshot)</span>
-                <span class="px-2 py-0.5 rounded text-[10px] font-black bg-rose-50 text-rose-600 border border-rose-200 animate-pulse">* ចាំបាច់ (Required)</span>
-              </label>
+          <!-- COD Security Note (Shown only when COD selected) -->
+          <div id="cod-security-note" class="hidden p-3 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-900 space-y-1">
+            <div class="font-bold flex items-center gap-1.5">
+              <span>🛡️</span>
+              <span>បញ្ជាទិញដោយសុវត្ថិភាព (បង់ប្រាក់ពេលទទួលទំនិញ)</span>
             </div>
-            <p class="text-[11px] text-slate-500">
-              តម្រូវឱ្យភ្ជាប់រូបភាពផ្ទេរប្រាក់ជាមុនសិន និងផ្ទៀងផ្ទាត់ទឹកប្រាក់ឱ្យត្រឹមត្រូវ ទើបអាចបញ្ជូនការកុម្ម៉ង់ទៅកាន់ម្ចាស់ហាង។
+            <p class="text-[11px] text-amber-800/90 leading-relaxed">
+              សូមបំពេញលេខទូរស័ព្ទពិតប្រាកដរបស់លោកអ្នកខាងលើ ដើម្បីឱ្យម្ចាស់ហាងទាក់ទងបញ្ជាក់ការដឹកជញ្ជូន និងផ្តល់លេខកូដតាមដាន។
             </p>
+          </div>
+
+          <!-- Clean Payment Slip Upload Area (High Security & Simple) -->
+          <div id="slip-upload-section" class="space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <label class="text-xs font-bold text-slate-800 flex items-center gap-1.5">
+                <span>📷 ភ្ជាប់វិក្កយបត្របង់ប្រាក់ (Slip)</span>
+                <span class="text-rose-500">*</span>
+              </label>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center gap-1">
+                <span>🛡️</span> <span>ការពារសុវត្ថិភាព</span>
+              </span>
+            </div>
 
             <div 
               id="slip-dropzone" 
               onclick="document.getElementById('cust-slip-input').click()" 
-              class="slip-upload-zone p-3 text-center border-2 border-dashed border-slate-300 rounded-xl flex flex-col items-center justify-center transition cursor-pointer hover:border-sky-400 hover:bg-sky-50/30">
+              class="slip-upload-zone p-3 text-center border-2 border-dashed border-slate-300 rounded-xl flex flex-col items-center justify-center transition cursor-pointer hover:border-sky-400 hover:bg-sky-50/30 bg-slate-50/50">
               <input 
                 type="file" 
                 id="cust-slip-input" 
@@ -1987,88 +1981,81 @@
                 class="hidden" 
                 onchange="handleSlipSelected(event)"
               >
-              <div id="slip-empty-preview" class="space-y-1 py-1">
-                <span class="text-2xl">📸</span>
-                <div class="text-xs font-bold text-slate-700">ចុចទីនេះដើម្បីភ្ជាប់រូបភាពវិក្កយបត្រ (Upload Slip) <span class="text-rose-500">*</span></div>
-                <div class="text-[10px] text-slate-400">PNG, JPG, ឬរូប Screenshot ផ្ទេរប្រាក់ (ABA / ACLEDA / Bakong)</div>
+              <div id="slip-empty-preview" class="flex items-center gap-2.5 py-0.5">
+                <span class="text-xl">📸</span>
+                <div class="text-left">
+                  <div class="text-xs font-bold text-slate-700">ចុចភ្ជាប់រូបភាពវិក្កយបត្រ (Upload Slip) <span class="text-rose-500">*</span></div>
+                  <div class="text-[10px] text-slate-500">បន្ទាប់ពីស្កេន KHQR សូមថត Screenshot មកភ្ជាប់ទីនេះ</div>
+                </div>
               </div>
-              <div id="slip-active-preview" class="hidden flex items-center justify-between w-full p-2 bg-white rounded-lg border border-slate-200">
-                <div class="flex items-center gap-2 overflow-hidden">
-                  <img id="slip-thumb" src="" alt="Slip" class="w-12 h-12 object-cover rounded-md border border-slate-200">
+              <div id="slip-active-preview" class="hidden flex items-center justify-between w-full p-1.5 bg-white rounded-lg border border-emerald-200">
+                <div class="flex items-center gap-2.5 overflow-hidden">
+                  <img id="slip-thumb" src="" alt="Slip" class="w-11 h-11 object-cover rounded-md border border-slate-200">
                   <div class="text-left overflow-hidden">
                     <div id="slip-filename" class="text-xs font-bold text-slate-800 truncate">slip.png</div>
-                    <div class="text-[10px] text-emerald-600 font-semibold">✓ បានភ្ជាប់រូបភាពរួចរាល់</div>
+                    <div class="text-[10px] text-emerald-600 font-semibold flex items-center gap-1">
+                      <span>✓ បានភ្ជាប់ &amp; ការពាររូបភាពស្ទួន</span>
+                    </div>
                   </div>
                 </div>
                 <button 
                   type="button" 
                   onclick="removeSlip(event)" 
-                  class="text-xs bg-rose-50 hover:bg-rose-100 text-rose-600 px-2.5 py-1.5 rounded-lg font-bold transition cursor-pointer">
+                  class="text-xs bg-rose-50 hover:bg-rose-100 text-rose-600 px-2.5 py-1 rounded-lg font-bold transition cursor-pointer shrink-0">
                   ✕ ដកចេញ
                 </button>
               </div>
             </div>
 
-            <!-- Payment Amount & KHQR Account Verification Container (ផ្ទៀងផ្ទាត់ទឹកប្រាក់ និងគណនី KHQR ម្ចាស់ហាង) -->
-            <div id="slip-verification-box" class="hidden p-3.5 bg-gradient-to-r from-sky-50 via-slate-50 to-amber-50 rounded-xl border border-sky-200 text-xs space-y-2.5 text-left shadow-xs">
-              <!-- Verification Header & Overall Status -->
-              <div class="flex items-center justify-between pb-2 border-b border-sky-100">
-                <span class="font-bold text-slate-800 flex items-center gap-1.5">
-                  <span class="text-base">🔍</span>
-                  <span>ផ្ទៀងផ្ទាត់ការបង់ប្រាក់ KHQR (Payment Verification)</span>
+            <!-- Compact Payment Verification Box (Clean Single Card) -->
+            <div id="slip-verification-box" class="hidden p-3 bg-slate-50 rounded-xl border border-slate-200 text-xs space-y-2 text-left">
+              <div class="flex items-center justify-between gap-2 pb-1.5 border-b border-slate-200/80">
+                <span class="font-bold text-slate-800 flex items-center gap-1.5 text-[11px]">
+                  <span>🔒</span>
+                  <span>ផ្ទៀងផ្ទាត់សុវត្ថិភាពទូទាត់</span>
                 </span>
-                <span id="slip-overall-badge" class="px-2 py-0.5 rounded-full text-[10px] font-black bg-amber-100 text-amber-800 border border-amber-300">
-                  រង់ចាំផ្ទៀងផ្ទាត់...
-                </span>
-              </div>
-
-              <!-- Step 1: Destination KHQR Account Verification (ត្រួតពិនិត្យគណនីទទួលប្រាក់ KHQR របស់ម្ចាស់ហាង) -->
-              <div class="p-2.5 bg-white rounded-lg border border-slate-200 shadow-2xs space-y-1.5">
-                <div class="flex items-center justify-between">
-                  <label class="text-[10.5px] text-slate-700 font-extrabold flex items-center gap-1">
-                    <span>🏦</span> <span>គណនីទទួលប្រាក់ KHQR លើ Slip: *</span>
-                  </label>
-                  <span id="slip-account-badge" class="px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-100 text-emerald-800 border border-emerald-300">
-                    ✓ គណនី KHQR ម្ចាស់ហាងត្រឹមត្រូវ
+                <div class="flex items-center gap-1.5">
+                  <span id="slip-match-badge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-200 text-slate-700">
+                    មិនទាន់ភ្ជាប់ Slip
+                  </span>
+                  <span id="slip-overall-badge" class="hidden px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800">
+                    រង់ចាំ...
                   </span>
                 </div>
-
-                <!-- Account Selection & Synchronization -->
-                <div class="flex flex-col sm:flex-row gap-1.5">
-                  <select id="cust-slip-account-select" onchange="validateSlipAmountLive()" class="flex-1 px-2.5 py-1.5 bg-slate-50 hover:bg-slate-100 border border-slate-300 rounded-lg text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-500 cursor-pointer">
-                    <option value="ABA">📲 ABA Bank: KOEUR SOYTY (008 350 616) — ត្រឹមត្រូវ</option>
-                    <option value="ACLEDA">🏦 ACLEDA Bank: Vey Kimleang (090 343 206) — ត្រឹមត្រូវ</option>
-                    <option value="OTHER">⚠️ គណនីផ្សេងទៀត / មិនត្រឹមត្រូវ (Wrong Account)</option>
-                  </select>
-                  <button type="button" onclick="autoMatchSlipAmount()" class="px-2.5 py-1 text-[10.5px] bg-sky-50 hover:bg-sky-100 text-sky-700 font-bold rounded-lg border border-sky-200 transition flex items-center justify-center gap-1 cursor-pointer">
-                    <span>⚡</span> <span>Auto-Sync</span>
-                  </button>
-                </div>
-                <div id="slip-account-feedback" class="text-[10px] text-slate-500 font-medium">
-                  គណនីផ្លូវការរបស់ហាងទទួលស្គាល់៖ KOEUR SOYTY (ABA: 008 350 616) ឬ Vey Kimleang (ACLEDA: 090 343 206)។
-                </div>
               </div>
 
-              <!-- Step 2: Payment Amount Verification Grid -->
+              <!-- Clean 2-Column Verification Fields -->
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                <!-- Expected Amount -->
-                <div class="p-2.5 bg-white rounded-lg border border-slate-200 shadow-2xs">
-                  <span class="text-[10px] text-slate-500 block font-medium">ទឹកប្រាក់ដែលត្រូវបង់សរុប (Payable Total):</span>
-                  <div id="slip-expected-display" class="font-extrabold text-sky-700 text-sm mt-0.5">$0.00 (0 ៛)</div>
+                <!-- Destination Account -->
+                <div class="space-y-1">
+                  <div class="flex items-center justify-between">
+                    <label class="text-[10px] text-slate-600 font-bold">គណនីទទួល KHQR:</label>
+                    <span id="slip-account-badge" class="px-1.5 py-0.5 rounded-full text-[9.5px] font-bold bg-emerald-100 text-emerald-800">
+                      ✓ ត្រឹមត្រូវ
+                    </span>
+                  </div>
+                  <select id="cust-slip-account-select" onchange="validateSlipAmountLive()" class="w-full px-2.5 py-1.5 bg-white border border-slate-300 rounded-lg text-[11px] font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-500 cursor-pointer">
+                    <option value="ABA">📲 ABA: KOEUR SOYTY (008 350 616)</option>
+                    <option value="ACLEDA">🏦 ACLEDA: Vey Kimleang (090 343 206)</option>
+                    <option value="OTHER">⚠️ គណនីផ្សេងទៀត (មិនត្រឹមត្រូវ)</option>
+                  </select>
+                  <div id="slip-account-feedback" class="hidden text-[10px] text-slate-500"></div>
                 </div>
 
-                <!-- Actual Transferred Amount Input -->
-                <div class="p-2.5 bg-white rounded-lg border border-slate-200 shadow-2xs">
-                  <div class="flex items-center justify-between mb-1">
-                    <label class="text-[10px] text-slate-600 font-bold">ទឹកប្រាក់បានផ្ទេរលើ Slip: *</label>
+                <!-- Amount Verified -->
+                <div class="space-y-1">
+                  <div class="flex items-center justify-between">
+                    <label class="text-[10px] text-slate-600 font-bold">
+                      ទឹកប្រាក់លើ Slip (<span id="slip-expected-display" class="text-sky-700 font-extrabold">$0.00</span>):
+                    </label>
                     <button type="button" onclick="autoMatchSlipAmount()" class="text-[10px] text-sky-600 hover:text-sky-800 font-bold hover:underline cursor-pointer">
-                      ⚡ ដាក់ស្មើ $ សរុប
+                      ⚡ ស្មើតម្លៃសរុប
                     </button>
                   </div>
-                  <div class="flex items-center gap-1.5">
-                    <select id="cust-slip-currency" onchange="validateSlipAmountLive()" class="px-1.5 py-1 bg-slate-100 hover:bg-slate-200 border border-slate-300 rounded text-xs font-bold text-slate-800 focus:outline-none cursor-pointer">
-                      <option value="USD">USD ($)</option>
-                      <option value="KHR">KHR (៛)</option>
+                  <div class="flex items-center gap-1">
+                    <select id="cust-slip-currency" onchange="validateSlipAmountLive()" class="px-1.5 py-1.5 bg-white border border-slate-300 rounded-lg text-[11px] font-bold text-slate-800 focus:outline-none cursor-pointer">
+                      <option value="USD">USD</option>
+                      <option value="KHR">KHR</option>
                     </select>
                     <input 
                       type="number" 
@@ -2077,40 +2064,29 @@
                       min="0"
                       placeholder="0.00" 
                       oninput="validateSlipAmountLive()" 
-                      class="w-full px-2.5 py-1 bg-white border border-slate-300 rounded-md font-bold text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-500"
+                      class="w-full px-2.5 py-1.5 bg-white border border-slate-300 rounded-lg font-bold text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-500"
                     >
                   </div>
                 </div>
               </div>
 
-              <!-- Step 3: Transaction ID / Reference (Optional) & Amount Status Badge -->
-              <div class="p-2.5 bg-white rounded-lg border border-slate-200 shadow-2xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
-                <div class="flex items-center gap-2 w-full sm:w-auto">
-                  <label class="text-[10px] text-slate-600 font-bold whitespace-nowrap">លេខកូដប្រតិបត្តិការ (Trx ID / Ref):</label>
-                  <input 
-                    type="text" 
-                    id="cust-slip-trx-id" 
-                    placeholder="ឧ. 12345678 (មិនទាមទារ)" 
-                    class="w-full sm:w-36 px-2 py-0.5 bg-slate-50 border border-slate-300 rounded text-[11px] font-mono text-slate-800 focus:outline-none focus:ring-1 focus:ring-sky-500"
-                  >
-                </div>
-                <div class="flex items-center gap-1.5 self-end sm:self-auto">
-                  <span class="text-[10px] text-slate-500 font-medium">ស្ថានភាពទឹកប្រាក់៖</span>
-                  <span id="slip-match-badge" class="px-2 py-0.5 rounded-full text-[10px] font-black bg-amber-100 text-amber-800 border border-amber-300">
-                    រង់ចាំផ្ទៀងផ្ទាត់...
-                  </span>
-                </div>
+              <!-- Optional Transaction Reference -->
+              <div class="flex items-center gap-2 pt-0.5">
+                <label class="text-[10px] text-slate-500 font-semibold whitespace-nowrap">លេខកូដប្រតិបត្តិការ (Trx ID):</label>
+                <input 
+                  type="text" 
+                  id="cust-slip-trx-id" 
+                  placeholder="បញ្ចូលបើមាន (ការពារកូដស្ទួន)" 
+                  class="flex-1 px-2.5 py-1 bg-white border border-slate-300 rounded-lg text-[11px] font-mono text-slate-800 focus:outline-none focus:ring-1 focus:ring-sky-500"
+                >
               </div>
 
-              <!-- Step 4: Dynamic Feedback Text -->
-              <div id="slip-match-feedback" class="text-[11px] p-2 rounded-lg font-medium leading-relaxed bg-white/80 border border-slate-200 text-slate-700">
-                ℹ️ សូមពិនិត្យមើលរូបភាពវិក្កយបត្រដែលបាន upload និងផ្ទៀងផ្ទាត់ទឹកប្រាក់ឱ្យត្រឹមត្រូវតាមតម្លៃបញ្ជាទិញ។
+              <div id="slip-match-feedback" class="text-[10.5px] px-2.5 py-1.5 rounded-lg font-medium bg-white border border-slate-200 text-slate-600">
+                ℹ️ ផ្ទៀងផ្ទាត់រូបភាពវិក្កយបត្រឱ្យត្រូវនឹងតម្លៃបញ្ជាទិញ។
               </div>
 
-              <!-- Step 5: Prominent Payment Guidance & Correction Notice (បើមិនត្រឹមត្រូវទេ បញ្ជាក់ឱ្យបង់ប្រាក់ឱ្យបានត្រឹមត្រូវ) -->
-              <div id="slip-payment-correction-notice" class="hidden p-3 rounded-xl border leading-relaxed text-xs space-y-1.5 transition">
-                <!-- Populated dynamically: if wrong account or short amount, shows detailed instructions -->
-              </div>
+              <!-- Correction Notice (Only visible on actual error) -->
+              <div id="slip-payment-correction-notice" class="hidden p-2.5 rounded-xl border leading-relaxed text-xs space-y-1 transition"></div>
             </div>
           </div>
 
@@ -2145,8 +2121,12 @@
             </label>
           </div>
 
-          <!-- Submit Buttons -->
+          <!-- Submit Buttons & High Security Seal -->
           <div class="pt-2 space-y-2">
+            <div class="flex items-center justify-center gap-1.5 text-[10.5px] text-emerald-700 bg-emerald-50/80 border border-emerald-200/80 rounded-xl px-2.5 py-1.5 font-medium">
+              <span>🛡️</span>
+              <span>សុវត្ថិភាពខ្ពស់៖ ផ្ទៀងផ្ទាត់គណនីផ្លូវការ តម្លៃពិត និងការពារវិក្កយបត្រស្ទួន ១០០%</span>
+            </div>
             <div id="modal-single-cart-action-row" class="pt-1">
               <button 
                 type="button" 
@@ -2165,7 +2145,9 @@
               </button>
               <button 
                 type="submit" 
+                id="order-submit-btn"
                 class="flex-[2] py-3.5 px-4 rounded-xl btn-primary-glow active:scale-95 text-white text-xs sm:text-sm font-bold shadow-lg transition flex items-center justify-center gap-2 cursor-pointer">
+                <span>🔒</span>
                 <span>បញ្ជាក់ការបញ្ជាទិញ</span>
                 <span>✓</span>
               </button>
@@ -2215,7 +2197,11 @@
         </div>
         <div id="success-slip-row" class="hidden flex justify-between">
           <span class="text-slate-500">វិក្កយបត្របង់ប្រាក់៖</span>
-          <span id="success-slip-status" class="font-bold text-emerald-600">✓ បានភ្ជាប់រួចរាល់ (ផ្ទៀងផ្ទាត់ត្រឹមត្រូវ)</span>
+          <span id="success-slip-status" class="font-bold text-emerald-600 text-right">✓ បានភ្ជាប់រួចរាល់ (ផ្ទៀងផ្ទាត់ត្រឹមត្រូវ)</span>
+        </div>
+        <div id="success-security-row" class="hidden flex justify-between">
+          <span class="text-slate-500">កូដសុវត្ថិភាព៖</span>
+          <span id="success-security-token" class="font-mono font-bold text-emerald-700"></span>
         </div>
         <div id="success-discount-row" class="hidden flex justify-between text-emerald-600 font-semibold">
           <span>បញ្ចុះតម្លៃប្រូម៉ូសិន៖</span>
