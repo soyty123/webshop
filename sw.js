@@ -1,5 +1,5 @@
 // EduShop Cambodia - Service Worker (Offline Support & PWA Cache)
-const CACHE_NAME = 'edushop-pwa-v2';
+const CACHE_NAME = 'edushop-pwa-v3';
 
 const STATIC_ASSETS = [
   './',

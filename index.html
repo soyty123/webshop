@@ -28,15 +28,15 @@
 <body class="theme-khmer text-slate-800 antialiased min-h-screen flex flex-col justify-between pb-16 sm:pb-0">
 
   <!-- ================= TOP PROMO ANNOUNCEMENT BAR ================= -->
-  <div id="top-promo-bar" class="bg-gradient-to-r from-slate-950 via-slate-900 to-indigo-950 text-white text-xs py-2 px-3 sm:px-4 shadow-sm border-b border-amber-400/30 transition-colors duration-300 relative z-30">
-    <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-2">
+  <div id="top-promo-bar" class="bg-gradient-to-r from-slate-950 via-slate-900 to-indigo-950 text-white text-xs py-1.5 sm:py-2 px-2.5 sm:px-4 shadow-sm border-b border-amber-400/30 transition-colors duration-300 relative z-30 overflow-hidden">
+    <div class="max-w-7xl mx-auto flex items-center justify-between gap-2 min-w-0">
       <!-- Left Tag & Marquee Continuous Ticker -->
-      <div class="flex items-center gap-2 overflow-hidden w-full md:w-auto flex-1">
-        <span id="top-promo-tag" class="inline-flex items-center justify-center bg-gradient-to-r from-amber-400 to-amber-500 text-slate-950 text-[10px] font-black px-2.5 py-0.5 rounded-full uppercase tracking-wider shadow-[0_0_12px_rgba(245,158,11,0.7)] flex-shrink-0 golden-badge-glow">🪷 មោទនភាពខ្មែរ</span>
-        <div class="marquee-container flex-1">
+      <div class="flex items-center gap-1.5 sm:gap-2 overflow-hidden flex-1 min-w-0">
+        <span id="top-promo-tag" class="inline-flex items-center justify-center bg-gradient-to-r from-amber-400 to-amber-500 text-slate-950 text-[9.5px] sm:text-[10px] font-black px-2 sm:px-2.5 py-0.5 rounded-full uppercase tracking-wider shadow-[0_0_12px_rgba(245,158,11,0.5)] flex-shrink-0">🪷 មោទនភាពខ្មែរ</span>
+        <div class="marquee-container flex-1 min-w-0">
           <div class="animate-marquee-smooth items-center gap-8 text-[11px] font-medium text-slate-200">
             <span id="top-promo-text" class="flex items-center gap-1.5">
-              <span>🪷</span> <strong>EduShop Official</strong> | 📚 ផ្ទាំងអប់រំបែបខ្មែរ & សម្ភារៈបង្រៀនគុណភាពខ្ពស់ | 🚚 ផ្ញើជូន <strong>២៥ ខេត្ត-ក្រុង</strong> | 🎁 កុម្ម៉ង់ចាប់ពី <strong>១០ ផ្ទាំង</strong> ឡើងទៅ មានតម្លៃពិសេស!
+              <span>🪷</span> <strong>EduShop Official</strong> | 📚 ផ្ទាំងអប់រំបែបខ្មែរ &amp; សម្ភារៈបង្រៀនគុណភាពខ្ពស់ | 🚚 ផ្ញើជូន <strong>២៥ ខេត្ត-ក្រុង</strong> | 🎁 កុម្ម៉ង់ចាប់ពី <strong>១០ ផ្ទាំង</strong> ឡើងទៅ មានតម្លៃពិសេស!
             </span>
             <span class="flex items-center gap-1.5">
               <span>🎟️</span> ប្រើកូដ <strong class="bg-amber-400/20 text-amber-300 px-1.5 py-0.5 rounded border border-amber-300/40 font-mono font-bold">EDUSHOP10</strong> បញ្ចុះតម្លៃ <strong>10%</strong> លើគ្រប់ការទិញ!
@@ -58,26 +58,27 @@
         </div>
       </div>
 
-      <!-- Right Contact Info -->
-      <div class="flex items-center gap-2 sm:gap-3 text-[11px] font-semibold flex-shrink-0">
+      <!-- Right Contact Info (Compact App pill on mobile; full bar on desktop) -->
+      <div class="flex items-center gap-1.5 sm:gap-2.5 text-[11px] font-semibold flex-shrink-0">
         <button 
           id="btn-night-mode-top" 
           type="button" 
           onclick="toggleNightMode()" 
-          class="hover:text-amber-300 transition flex items-center gap-1 bg-white/10 hover:bg-white/20 text-slate-200 hover:text-white px-2.5 py-0.5 rounded-full cursor-pointer shadow-2xs text-[11px]" 
+          class="hidden md:flex hover:text-amber-300 transition items-center gap-1 bg-white/10 hover:bg-white/20 text-slate-200 hover:text-white px-2.5 py-0.5 rounded-full cursor-pointer shadow-2xs text-[11px]" 
           title="ប្តូររបៀបរាត្រី / ពន្លឺ (Night Mode)">
           <span id="night-mode-icon-top">🌙</span>
           <span id="night-mode-text-top">រាត្រី</span>
         </button>
-        <button type="button" onclick="openWebsiteQrModal()" class="hover:text-emerald-300 transition flex items-center gap-1 bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-400/30 px-2.5 py-0.5 rounded-full cursor-pointer shadow-2xs" title="ស្កេន QR Code ចូលទស្សនាហាងតាមទូរស័ព្ទ">
+        <button type="button" onclick="openWebsiteQrModal()" class="hidden md:flex hover:text-emerald-300 transition items-center gap-1 bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-400/30 px-2.5 py-0.5 rounded-full cursor-pointer shadow-2xs" title="ស្កេន QR Code ចូលទស្សនាហាងតាមទូរស័ព្ទ">
           <span>📲</span>
           <span>QR ចូលហាង</span>
         </button>
-        <button id="btn-pwa-install-top" type="button" onclick="promptPwaInstall()" class="hover:text-sky-200 transition flex items-center gap-1 bg-sky-500/20 hover:bg-sky-500/30 text-sky-200 border border-sky-400/30 px-2.5 py-0.5 rounded-full cursor-pointer shadow-2xs text-[11px]" title="ដំឡើង App លើទូរស័ព្ទដៃ (Install EduShop App)">
+        <button id="btn-pwa-install-top" type="button" onclick="promptPwaInstall()" class="hover:text-sky-200 transition flex items-center gap-1 bg-sky-500/25 hover:bg-sky-500/35 text-sky-200 border border-sky-400/40 px-2 sm:px-2.5 py-0.5 rounded-full cursor-pointer shadow-2xs text-[10px] sm:text-[11px] whitespace-nowrap" title="ដំឡើង App លើទូរស័ព្ទដៃ (Install EduShop App)">
           <span>📥</span>
-          <span>ដំឡើង App</span>
+          <span class="sm:hidden">App</span>
+          <span class="hidden sm:inline">ដំឡើង App</span>
         </button>
-        <div class="flex items-center gap-1.5 bg-slate-900/90 text-white border-1.5 border-amber-400/80 px-2.5 sm:px-3 py-0.5 rounded-full whitespace-nowrap flex-shrink-0 font-bold text-[11px] shadow-sm" style="white-space: nowrap;">
+        <div class="hidden lg:flex items-center gap-1.5 bg-slate-900/90 text-white border border-amber-400/80 px-2.5 sm:px-3 py-0.5 rounded-full whitespace-nowrap flex-shrink-0 font-bold text-[11px] shadow-sm">
           <span class="text-amber-400 flex-shrink-0 text-xs">👑</span>
           <span class="whitespace-nowrap text-amber-300 font-bold">ម្ចាស់ហាង៖</span>
           <a href="https://t.me/+855319711333" target="_blank" rel="noopener noreferrer" class="font-mono font-black text-slate-950 bg-amber-400 hover:bg-amber-300 px-2 py-0.5 rounded-md transition shadow-2xs inline-flex items-center gap-1" title="Telegram / ខល 031 97 11 333">
@@ -88,8 +89,8 @@
             <span>📞</span> <span>096 436 1201</span>
           </a>
         </div>
-        <span class="hidden md:inline text-white/30">|</span>
-        <span class="hidden md:inline text-slate-300 text-[11px]">📍 ស្រុកក្រគរ ខេត្តពោធិ៍សាត់</span>
+        <span class="hidden xl:inline text-white/30">|</span>
+        <span class="hidden xl:inline text-slate-300 text-[11px]">📍 ស្រុកក្រគរ ខេត្តពោធិ៍សាត់</span>
       </div>
     </div>
   </div>
@@ -161,11 +162,11 @@
           </div>
         </div>
 
-        <!-- Quick Multi-item Order Button -->
+        <!-- Quick Multi-item Order Button (Desktop/Tablet - Mobile has bottom nav) -->
         <button 
           onclick="openQuickOrderModal()" 
           title="កុម្ម៉ង់ទំនិញរហ័សច្រើនមុខក្នុងពេលតែមួយ"
-          class="relative btn-amber-glow p-1.5 sm:px-3 sm:py-1.5 rounded-xl flex items-center gap-1 transition active:scale-95 group cursor-pointer font-bold text-xs shadow-md golden-badge-glow flex-shrink-0">
+          class="hidden sm:flex relative btn-amber-glow p-1.5 sm:px-3 sm:py-1.5 rounded-xl items-center gap-1 transition active:scale-95 group cursor-pointer font-bold text-xs shadow-md golden-badge-glow flex-shrink-0">
           <span class="text-sm group-hover:scale-110 transition">⚡</span>
           <span class="hidden lg:inline">កុម្ម៉ង់រហ័ស</span>
         </button>
@@ -212,12 +213,12 @@
           <span id="night-mode-label" class="hidden 2xl:inline text-xs">របៀបរាត្រី</span>
         </button>
 
-        <!-- Website QR Code Button -->
+        <!-- Website QR Code Button (Desktop/Tablet) -->
         <button 
           id="btn-website-qr-header"
           onclick="openWebsiteQrModal()" 
           title="ស្កេន QR Code ចូលទស្សនាវេបសាយតាមទូរស័ព្ទដៃ"
-          class="relative bg-white hover:bg-emerald-50 text-slate-700 hover:text-emerald-700 p-1.5 sm:px-2.5 sm:py-1.5 rounded-xl border border-slate-200 hover:border-emerald-300 shadow-2xs flex items-center gap-1 transition active:scale-95 group cursor-pointer font-bold text-xs flex-shrink-0">
+          class="hidden sm:flex relative bg-white hover:bg-emerald-50 text-slate-700 hover:text-emerald-700 p-1.5 sm:px-2.5 sm:py-1.5 rounded-xl border border-slate-200 hover:border-emerald-300 shadow-2xs items-center gap-1 transition active:scale-95 group cursor-pointer font-bold text-xs flex-shrink-0">
           <span class="text-emerald-600 text-sm group-hover:scale-110 transition">📲</span>
           <span class="hidden 2xl:inline">QR វេបសាយ</span>
         </button>
@@ -255,13 +256,13 @@
   </header>
 
   <!-- ================= HERO SECTION & BANNER ================= -->
-  <section id="hero-section" class="relative overflow-hidden py-8 sm:py-20 transition-all duration-500 border-b border-amber-950/40 text-white shadow-inner" style="background: linear-gradient(to bottom, rgba(15, 23, 42, 0.52) 0%, rgba(6, 78, 59, 0.32) 50%, rgba(15, 23, 42, 0.76) 100%), url('teaching_day.jpg') center/cover no-repeat;">
+  <section id="hero-section" class="relative overflow-hidden py-5 sm:py-16 transition-all duration-500 border-b border-amber-950/40 text-white shadow-inner" style="background: linear-gradient(to bottom, rgba(15, 23, 42, 0.56) 0%, rgba(6, 78, 59, 0.34) 50%, rgba(15, 23, 42, 0.80) 100%), url('teaching_day.jpg') center/cover no-repeat;">
     <!-- Golden Ambient Light Rays & Aura (ពន្លឺពណ៌មាស) -->
     <div class="golden-ambient-ray pointer-events-none select-none"></div>
     <div class="golden-center-glow pointer-events-none select-none"></div>
 
-    <!-- Floating Seasonal Background Doodles -->
-    <div id="hero-decor-bg" class="pointer-events-none select-none relative z-10">
+    <!-- Floating Seasonal Background Doodles (Desktop only so mobile stays sleek) -->
+    <div id="hero-decor-bg" class="hidden sm:block pointer-events-none select-none relative z-10">
       <span class="day-doodle absolute top-4 left-6 text-4xl opacity-35 animate-float pointer-events-none select-none">👩‍🏫</span>
       <span class="night-doodle absolute top-4 left-6 text-4xl opacity-35 animate-float pointer-events-none select-none">🌙</span>
       <span class="day-doodle absolute top-8 right-10 text-4xl opacity-35 animate-float pointer-events-none select-none" style="animation-delay: 1s;">🏫</span>
@@ -277,120 +278,111 @@
       <span class="absolute top-1/4 left-1/2 text-3xl opacity-30 animate-float pointer-events-none select-none" style="animation-delay: 3s;">✨</span>
     </div>
 
-    <div class="relative max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 z-10">
-      <div class="max-w-3xl mx-auto text-center p-5 sm:p-10 rounded-3xl bg-slate-950/45 backdrop-blur-xl border border-amber-400/35 shadow-[0_0_50px_rgba(245,158,11,0.25),0_20px_40px_rgba(0,0,0,0.5)] ring-1 ring-amber-400/25 relative z-10">
+    <div class="relative max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 z-10">
+      <div class="max-w-3xl mx-auto text-center p-4 sm:p-9 rounded-2xl sm:rounded-3xl bg-slate-950/55 backdrop-blur-xl border border-amber-400/40 shadow-[0_0_40px_rgba(245,158,11,0.22),0_18px_36px_rgba(0,0,0,0.45)] ring-1 ring-amber-400/20 relative z-10">
         
         <!-- Floating Branded Logo Showcase -->
-        <div class="flex justify-center mb-3.5">
-          <div class="relative w-16 h-16 sm:w-20 sm:h-20 rounded-3xl bg-white/95 p-1.5 shadow-[0_0_35px_rgba(245,158,11,0.6)] ring-4 ring-amber-400/60 backdrop-blur-md animate-float">
-            <img src="logo.png" alt="EduShop Official Logo" class="w-full h-full object-contain rounded-2xl select-none" />
-            <span class="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-amber-400 border-2 border-white flex items-center justify-center text-[10px] font-bold text-slate-900 shadow-md">✨</span>
+        <div class="flex justify-center mb-2.5 sm:mb-3.5">
+          <div class="relative w-12 h-12 sm:w-20 sm:h-20 rounded-2xl sm:rounded-3xl bg-white/95 p-1 sm:p-1.5 shadow-[0_0_25px_rgba(245,158,11,0.55)] ring-2 sm:ring-4 ring-amber-400/60 backdrop-blur-md">
+            <img src="logo.png" alt="EduShop Official Logo" class="w-full h-full object-contain rounded-xl sm:rounded-2xl select-none" />
+            <span class="absolute -top-1 -right-1 w-4 h-4 sm:w-5 sm:h-5 rounded-full bg-amber-400 border-2 border-white flex items-center justify-center text-[8px] sm:text-[10px] font-bold text-slate-900 shadow-md">✨</span>
           </div>
         </div>
 
-        <div class="flex items-center justify-center gap-1.5 sm:gap-2 mb-3 sm:mb-4 flex-wrap">
-          <span id="hero-badge" class="inline-flex items-center gap-1 sm:gap-1.5 px-3.5 sm:px-4 py-1 sm:py-1.5 rounded-full text-[11px] sm:text-xs font-bold bg-amber-400/25 text-amber-300 border border-amber-400/50 shadow-[0_0_16px_rgba(245,158,11,0.5)] backdrop-blur-md golden-badge-glow">
-            🪷 អរិយធម៌អង្គរ & ការអប់រំខ្មែរជំនាន់ថ្មី | ធម្មជាតិ និងប្រាជ្ញា
+        <div class="flex items-center justify-center gap-1.5 mb-2 sm:mb-3.5 flex-wrap">
+          <span id="hero-badge" class="inline-flex items-center gap-1 px-3 sm:px-4 py-0.5 sm:py-1 rounded-full text-[10px] sm:text-xs font-bold bg-amber-400/20 text-amber-300 border border-amber-400/50 backdrop-blur-md">
+            🪷 អរិយធម៌អង្គរ &amp; ការអប់រំខ្មែរជំនាន់ថ្មី
           </span>
         </div>
 
-        <h1 id="hero-heading" class="text-2xl sm:text-4xl md:text-5xl font-black text-white leading-tight">
-          <span class="shimmer-text drop-shadow-[0_2px_10px_rgba(0,0,0,0.9)]">EduShop</span><br/>
-          <span class="text-white drop-shadow-[0_3px_12px_rgba(0,0,0,0.95)]">សម្ភារៈតុបតែងថ្នាក់ & សម្ភារៈបង្រៀនបែបខ្មែរ</span>
+        <h1 id="hero-heading" class="text-xl sm:text-4xl md:text-5xl font-black text-white leading-snug sm:leading-tight">
+          <span class="shimmer-text drop-shadow-[0_2px_10px_rgba(0,0,0,0.9)]">EduShop</span>
+          <span class="block text-white text-lg sm:text-3xl md:text-4xl mt-0.5 drop-shadow-[0_3px_12px_rgba(0,0,0,0.95)]">សម្ភារៈតុបតែងថ្នាក់ &amp; សម្ភារៈបង្រៀនបែបខ្មែរ</span>
         </h1>
 
-        <p id="hero-subtitle" class="mt-2.5 sm:mt-4 text-slate-100 text-xs sm:text-base max-w-2xl mx-auto leading-relaxed drop-shadow-[0_2px_8px_rgba(0,0,0,0.95)] font-medium">
-          លើកកម្ពស់សោភ័ណភាពថ្នាក់រៀន និងបណ្តុះស្មារតីសិស្សានុសិស្ស តាមរយៈផ្ទាំងរូបភាពអប់រំ ប្រាសាទបុរាណ ធម្មជាតិស្រស់បំព្រង ផ្កាឈូក និងល្បែងសិក្សាសម្បូរបែប។
+        <p id="hero-subtitle" class="mt-2 sm:mt-3 text-slate-200 text-[11.5px] sm:text-base max-w-2xl mx-auto leading-relaxed font-medium line-clamp-2 sm:line-clamp-none">
+          លើកកម្ពស់សោភ័ណភាពថ្នាក់រៀន និងបណ្តុះស្មារតីសិស្សានុសិស្ស តាមរយៈផ្ទាំងរូបភាពអប់រំ គុណភាព HD អ៊ុតស្វិតការពារទឹក ១០០%។
         </p>
 
-        <!-- Mode-Specific Animated Illustration Showcase (រូប ការបង្រៀនមានចលនា នៅ Day Mode & ស្វ័យសិក្សាមានចលនា នៅ Night Mode) -->
-        <div id="mode-interactive-visual" class="my-4 sm:my-5 relative max-w-xl mx-auto">
+        <!-- Primary Conversion CTAs (Instant Shop & Telegram on First Screen) -->
+        <div class="mt-3.5 sm:mt-5 flex items-center justify-center gap-2 sm:gap-3">
+          <button 
+            type="button" 
+            onclick="document.getElementById('products-grid')?.scrollIntoView({behavior:'smooth', block:'start'});" 
+            class="flex-1 sm:flex-none px-4 sm:px-6 py-2.5 sm:py-3 rounded-xl sm:rounded-2xl bg-gradient-to-r from-amber-400 via-amber-500 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 font-black text-xs sm:text-sm shadow-lg shadow-amber-500/30 flex items-center justify-center gap-1.5 transition active:scale-95 cursor-pointer">
+            <span>🛍️</span>
+            <span>មើលទំនិញឥឡូវ</span>
+          </button>
+          <a 
+            href="https://t.me/+855319711333" 
+            target="_blank" 
+            rel="noopener noreferrer" 
+            class="flex-1 sm:flex-none px-4 sm:px-6 py-2.5 sm:py-3 rounded-xl sm:rounded-2xl bg-white/15 hover:bg-white/25 text-white border border-white/30 backdrop-blur-md font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition active:scale-95">
+            <span>✈️</span>
+            <span>031 97 11 333</span>
+          </a>
+        </div>
+
+        <!-- Mode-Specific Animated Illustration Showcase (Compact & Sleek on Mobile) -->
+        <div id="mode-interactive-visual" class="mt-3.5 sm:my-5 relative max-w-xl mx-auto">
           
-          <!-- DAY MODE: ការបង្រៀនមានចលនា (Active Classroom Teaching) -->
+          <!-- DAY MODE: ការបង្រៀនមានចលនា -->
           <div class="day-mode-visual group block cursor-pointer transition-all duration-500 transform hover:scale-[1.015]"
                onclick="openDirectImageLightbox('teaching_day.jpg', 'សកម្មភាពការបង្រៀនក្នុងថ្នាក់រៀន (Day Mode)', 'បរិយាកាសបង្រៀន និងរៀនយ៉ាងសកម្ម រីករាយ និងសម្បូរបែប')"
                title="ចុចដើម្បីពង្រីកមើលរូបភាពពេញលេញ">
-            <div class="relative overflow-hidden rounded-2xl sm:rounded-3xl border-2 border-amber-400/60 shadow-[0_12px_35px_rgba(245,158,11,0.35)] golden-glow-box bg-slate-950/70">
+            <div class="relative overflow-hidden rounded-xl sm:rounded-3xl border border-amber-400/50 shadow-[0_8px_25px_rgba(245,158,11,0.28)] bg-slate-950/70">
               <img src="teaching_day.jpg" 
                    alt="ការបង្រៀនមានចលនា (Day Mode Classroom Teaching)" 
-                   class="w-full h-44 sm:h-64 object-cover object-center animate-teaching-motion transition-transform duration-700 group-hover:scale-105 select-none" />
+                   class="w-full h-32 sm:h-60 object-cover object-center animate-teaching-motion transition-transform duration-700 group-hover:scale-105 select-none" />
               
-              <!-- Animated Sunlight Beam Overlay -->
               <div class="animated-day-sunbeam pointer-events-none"></div>
-              <div class="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-950/20 to-transparent pointer-events-none"></div>
+              <div class="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/15 to-transparent pointer-events-none"></div>
 
-              <!-- Top Floating Badges (Day Mode) -->
-              <div class="absolute top-2.5 left-2.5 flex items-center gap-1.5 flex-wrap z-10">
-                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] sm:text-[11px] font-black bg-gradient-to-r from-amber-400 to-amber-500 text-slate-950 shadow-md golden-badge-glow">
-                  ☀️ របៀបពន្លឺថ្ងៃ • ការបង្រៀន
-                </span>
-                <span class="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-white/95 text-sky-900 shadow-xs backdrop-blur-xs">
-                  👩‍🏫 គ្រូ និងសិស្សសកម្ម
+              <div class="absolute top-2 left-2 flex items-center gap-1.5 z-10">
+                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9.5px] sm:text-[11px] font-black bg-gradient-to-r from-amber-400 to-amber-500 text-slate-950 shadow-sm">
+                  ☀️ ការបង្រៀន
                 </span>
               </div>
-              <div class="absolute top-2.5 right-2.5 z-10 flex items-center gap-1.5">
-                <button type="button" onclick="event.stopPropagation(); toggleNightMode();" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-900/80 hover:bg-slate-800 text-amber-300 border border-amber-400/40 shadow-xs backdrop-blur-xs transition cursor-pointer" title="ប្តូរទៅរបៀបរាត្រី (Night Mode: ស្វ័យសិក្សា)">
-                  <span>🌙</span> <span class="hidden xs:inline">ប្តូរទៅរាត្រី</span>
+              <div class="absolute top-2 right-2 z-10 flex items-center gap-1.5">
+                <button type="button" onclick="event.stopPropagation(); toggleNightMode();" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9.5px] sm:text-[10px] font-bold bg-slate-900/80 hover:bg-slate-800 text-amber-300 border border-amber-400/40 backdrop-blur-xs transition cursor-pointer" title="ប្តូរទៅរបៀបរាត្រី">
+                  <span>🌙</span> <span class="hidden sm:inline">ប្តូរទៅរាត្រី</span>
                 </button>
-                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/90 text-white shadow-xs animate-pulse">
-                  ✨ មានចលនា
-                </span>
               </div>
 
-              <!-- Bottom Caption Bar (Day Mode) -->
-              <div class="absolute bottom-2.5 left-3 right-3 flex items-center justify-between text-white text-[11px] sm:text-xs font-bold drop-shadow-md z-10">
-                <span class="flex items-center gap-1 text-amber-200">
-                  <span>🎨</span>
-                  <span class="font-bold">ការបង្រៀនក្នុងថ្នាក់រៀនខ្មែរ (ចុចពង្រីក 🔍)</span>
-                </span>
-                <span class="bg-amber-400/95 text-slate-950 text-[10px] px-2.5 py-0.5 rounded-md font-black shadow-xs">
-                  Day Mode Active
-                </span>
+              <div class="absolute bottom-2 left-2.5 right-2.5 flex items-center justify-between text-white text-[10px] sm:text-xs font-bold drop-shadow-md z-10">
+                <span class="truncate text-amber-200">🎨 បរិយាកាសថ្នាក់រៀនខ្មែរ (ចុចពង្រីក 🔍)</span>
+                <span class="hidden sm:inline bg-amber-400/95 text-slate-950 text-[10px] px-2 py-0.5 rounded-md font-black">Day Mode</span>
               </div>
             </div>
           </div>
 
-          <!-- NIGHT MODE: ស្វ័យសិក្សាមានចលនា (Peaceful Night Self-Study) -->
+          <!-- NIGHT MODE: ស្វ័យសិក្សាមានចលនា -->
           <div class="night-mode-visual group hidden cursor-pointer transition-all duration-500 transform hover:scale-[1.015]"
                onclick="openDirectImageLightbox('self_study_night.jpg', 'ស្វ័យសិក្សាពេលយប់ (Night Mode)', 'បរិយាកាសស្វ័យសិក្សាស្រាវជ្រាវ ស្ងប់ស្ងាត់ មានពន្លឺចង្កៀងកក់ក្តៅ និងមានប្រសិទ្ធភាព')"
                title="ចុចដើម្បីពង្រីកមើលរូបភាពពេញលេញ">
-            <div class="relative overflow-hidden rounded-2xl sm:rounded-3xl border-2 border-amber-400/60 shadow-[0_12px_40px_rgba(245,158,11,0.45)] golden-glow-box bg-slate-950/80">
+            <div class="relative overflow-hidden rounded-xl sm:rounded-3xl border border-amber-400/50 shadow-[0_8px_25px_rgba(245,158,11,0.35)] bg-slate-950/80">
               <img src="self_study_night.jpg" 
                    alt="ស្វ័យសិក្សាមានចលនា (Night Mode Peaceful Self-Study)" 
-                   class="w-full h-44 sm:h-64 object-cover object-center animate-night-study-motion transition-transform duration-700 group-hover:scale-105 select-none" />
+                   class="w-full h-32 sm:h-60 object-cover object-center animate-night-study-motion transition-transform duration-700 group-hover:scale-105 select-none" />
               
-              <!-- Animated Lamp Glow & Starlight Overlays -->
               <div class="animated-study-lamp-glow pointer-events-none"></div>
               <div class="animated-study-stars pointer-events-none"></div>
-              <div class="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-indigo-950/25 to-transparent pointer-events-none"></div>
+              <div class="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-indigo-950/20 to-transparent pointer-events-none"></div>
 
-              <!-- Top Floating Badges (Night Mode) -->
-              <div class="absolute top-2.5 left-2.5 flex items-center gap-1.5 flex-wrap z-10">
-                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] sm:text-[11px] font-black bg-gradient-to-r from-indigo-500 to-purple-600 text-white shadow-md border border-indigo-400/50 golden-badge-glow">
-                  🌙 របៀបរាត្រី • ស្វ័យសិក្សា
-                </span>
-                <span class="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-black bg-amber-400 text-slate-950 shadow-xs backdrop-blur-xs">
-                  💡 ពន្លឺចង្កៀងស្រាវជ្រាវ
+              <div class="absolute top-2 left-2 flex items-center gap-1.5 z-10">
+                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9.5px] sm:text-[11px] font-black bg-gradient-to-r from-indigo-500 to-purple-600 text-white shadow-sm">
+                  🌙 ស្វ័យសិក្សា
                 </span>
               </div>
-              <div class="absolute top-2.5 right-2.5 z-10 flex items-center gap-1.5">
-                <button type="button" onclick="event.stopPropagation(); toggleNightMode();" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-900/80 hover:bg-slate-800 text-amber-300 border border-amber-400/40 shadow-xs backdrop-blur-xs transition cursor-pointer" title="ប្តូរទៅរបៀបពន្លឺថ្ងៃ (Day Mode: ការបង្រៀន)">
-                  <span>☀️</span> <span class="hidden xs:inline">ប្តូរទៅថ្ងៃ</span>
+              <div class="absolute top-2 right-2 z-10 flex items-center gap-1.5">
+                <button type="button" onclick="event.stopPropagation(); toggleNightMode();" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9.5px] sm:text-[10px] font-bold bg-slate-900/80 hover:bg-slate-800 text-amber-300 border border-amber-400/40 backdrop-blur-xs transition cursor-pointer" title="ប្តូរទៅរបៀបពន្លឺថ្ងៃ">
+                  <span>☀️</span> <span class="hidden sm:inline">ប្តូរទៅថ្ងៃ</span>
                 </button>
-                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-400 text-slate-950 shadow-xs animate-pulse font-black">
-                  ✨ មានចលនា
-                </span>
               </div>
 
-              <!-- Bottom Caption Bar (Night Mode) -->
-              <div class="absolute bottom-2.5 left-3 right-3 flex items-center justify-between text-white text-[11px] sm:text-xs font-bold drop-shadow-md z-10">
-                <span class="flex items-center gap-1 text-amber-300">
-                  <span>📖</span>
-                  <span class="font-bold">ស្វ័យសិក្សាស្ងប់ស្ងាត់ពេលយប់ (ចុចពង្រីក 🔍)</span>
-                </span>
-                <span class="bg-indigo-600/90 text-white text-[10px] px-2.5 py-0.5 rounded-md font-bold border border-indigo-400/50 shadow-xs">
-                  Night Mode Active
-                </span>
+              <div class="absolute bottom-2 left-2.5 right-2.5 flex items-center justify-between text-white text-[10px] sm:text-xs font-bold drop-shadow-md z-10">
+                <span class="truncate text-amber-300">📖 ស្វ័យសិក្សាពេលយប់ (ចុចពង្រីក 🔍)</span>
+                <span class="hidden sm:inline bg-indigo-600/90 text-white text-[10px] px-2 py-0.5 rounded-md font-bold">Night Mode</span>
               </div>
             </div>
           </div>
@@ -398,15 +390,15 @@
         </div>
 
         <!-- Trust Highlights Row -->
-        <div class="mt-4 sm:mt-5 flex items-center justify-center gap-1.5 sm:gap-2 flex-wrap text-[10.5px] sm:text-xs">
-          <span class="inline-flex items-center gap-1 px-2.5 sm:px-3 py-1 rounded-full bg-white/15 backdrop-blur-md border border-white/20 text-white font-semibold shadow-xs">
-            <span>🚚</span> <span>ផ្ញើ ២៥ ខេត្ត-ក្រុង</span>
+        <div class="mt-3 sm:mt-4 flex items-center justify-center gap-1.5 sm:gap-2 flex-wrap text-[10px] sm:text-xs">
+          <span class="inline-flex items-center gap-1 px-2.5 py-0.5 sm:py-1 rounded-full bg-white/12 backdrop-blur-md border border-white/20 text-white font-semibold">
+            <span>🚚</span> <span>២៥ ខេត្ត-ក្រុង</span>
           </span>
-          <span class="inline-flex items-center gap-1 px-2.5 sm:px-3 py-1 rounded-full bg-white/15 backdrop-blur-md border border-white/20 text-white font-semibold shadow-xs">
-            <span>💧</span> <span>អ៊ុតស្វិតការពារទឹក ១០០%</span>
+          <span class="inline-flex items-center gap-1 px-2.5 py-0.5 sm:py-1 rounded-full bg-white/12 backdrop-blur-md border border-white/20 text-white font-semibold">
+            <span>💧</span> <span>ការពារទឹក ១០០%</span>
           </span>
-          <span class="inline-flex items-center gap-1 px-2.5 sm:px-3 py-1 rounded-full bg-white/15 backdrop-blur-md border border-white/20 text-white font-semibold shadow-xs">
-            <span>✍️</span> <span>ឆ្លាក់ឈ្មោះសាលា Free</span>
+          <span class="inline-flex items-center gap-1 px-2.5 py-0.5 sm:py-1 rounded-full bg-white/12 backdrop-blur-md border border-white/20 text-white font-semibold">
+            <span>✍️</span> <span>ឆ្លាក់ឈ្មោះ Free</span>
           </span>
           <span id="hero-coupon-chip" class="inline-flex items-center gap-1 px-2.5 sm:px-3 py-1 rounded-full bg-amber-400/25 backdrop-blur-md border border-amber-300/40 text-amber-200 font-bold shadow-xs">
             <span>🎟️</span> <span id="hero-coupon-text">កូដ EDUSHOP10</span>
@@ -3081,8 +3073,8 @@
 
   </div>
 
-  <!-- ================= FLOATING LUCKY SPIN QUICK TRIGGER (ប៊ូតុងបង្វិលកង់សំណាងអណ្តែតលើអេក្រង់ ខាងក្រៅដាច់ដោយឡែក) ================= -->
-  <div id="floating-lucky-spin" class="fixed bottom-20 sm:bottom-6 left-3 sm:left-6 z-40 flex items-center group">
+  <!-- ================= FLOATING LUCKY SPIN QUICK TRIGGER (Desktop/Tablet - Mobile uses header icon) ================= -->
+  <div id="floating-lucky-spin" class="hidden sm:flex fixed bottom-6 left-6 z-40 items-center group">
     <button 
       type="button" 
       onclick="openLuckySpinModal()" 
