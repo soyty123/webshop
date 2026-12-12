@@ -7621,6 +7621,43 @@ function saveTelegramSettings() {
   closeTelegramSettingsModal();
 }
 
+function autoDetectTelegramChatId() {
+  const tokenInput = document.getElementById('admin-tg-token');
+  const chatInput = document.getElementById('admin-tg-chat-id');
+  const token = tokenInput ? tokenInput.value.trim() : '';
+
+  if (!token) {
+    showToast("⚠️ សូមបញ្ចូល Telegram Bot Token ជាមុនសិន!", "amber");
+    if (tokenInput) tokenInput.focus();
+    return;
+  }
+
+  showToast("🔍 កំពុងស្វែងរក Chat ID ពី Telegram Bot...", "sky");
+
+  fetch(`https://api.telegram.org/bot${token}/getUpdates`)
+    .then(res => res.json())
+    .then(data => {
+      if (!data.ok || !Array.isArray(data.result) || data.result.length === 0) {
+        showToast("⚠️ មិនទាន់ឃើញសារទេ! សូមប្រើ Telegram 0319711333 ផ្ញើសារ /start ទៅ Bot របស់អ្នកសិន រួចចុចម្ដងទៀត។", "amber");
+        return;
+      }
+      for (let i = data.result.length - 1; i >= 0; i--) {
+        const upd = data.result[i];
+        const chat = upd.message?.chat || upd.channel_post?.chat || upd.my_chat_member?.chat;
+        if (chat && chat.id) {
+          if (chatInput) chatInput.value = String(chat.id);
+          const name = chat.first_name || chat.title || chat.username || chat.id;
+          showToast(`✓ រកឃើញ Chat ID: ${chat.id} (${name})! សូមចុច «រក្សាទុក»។`, "emerald");
+          return;
+        }
+      }
+      showToast("⚠️ រកមិនឃើញ Chat ID ទេ សូមផ្ញើសារ /start ទៅ Bot ម្តងទៀត!", "amber");
+    })
+    .catch(err => {
+      showToast(`❌ មិនអាចតភ្ជាប់បាន៖ ${err.message}`, "rose");
+    });
+}
+
 function testTelegramBot() {
   const tokenInput = document.getElementById('admin-tg-token');
   const chatInput = document.getElementById('admin-tg-chat-id');

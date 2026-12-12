@@ -15,6 +15,12 @@ const ORDERS_STORAGE_KEY = 'edushop_orders_data';
 const THEME_STORAGE_KEY = 'edushop_active_theme';
 const WISHLIST_STORAGE_KEY = 'edushop_wishlist_data';
 const TELEGRAM_BOT_STORAGE_KEY = 'edushop_telegram_bot_settings';
+const DEFAULT_TELEGRAM_ALERT_CONFIG = {
+  ownerContact: '0319711333',
+  botToken: '', // ដាក់ Bot Token ពី @BotFather ដើម្បី Alert ស្វ័យប្រវត្តិគ្រប់ឧបករណ៍
+  chatId: '',   // ដាក់ Chat ID របស់គណនី Telegram 0319711333
+  enabled: true
+};
 const EXCHANGE_RATE = 4000; // 1 USD = 4,000 KHR
 
 // HTML Sanitizer for XSS Prevention
@@ -3648,15 +3654,15 @@ function handleOrderSubmit(e) {
     else quotationBtn.classList.add('hidden');
   }
 
-  // Automatic Background Telegram Bot Alert (if configured)
-  sendTelegramBotOrderAlert(newOrder, tgText);
+  // Automatic Background Telegram Bot Alert to 0319711333 (Text + Slip Photo if Bot configured)
+  const botAlertDispatched = sendTelegramBotOrderAlert(newOrder, tgText);
 
-  // Auto-connect to Shop Owner Telegram if checkbox is checked
+  // Auto-connect to Shop Owner Telegram (0319711333) if Bot API isn't configured yet
   const autoTelegram = document.getElementById('cust-auto-telegram')?.checked ?? true;
-  if (autoTelegram) {
+  if (autoTelegram && !botAlertDispatched) {
     try {
       window.open(shopOwnerTgUrl, '_blank');
-      showToast("✈️ កំពុងភ្ជាប់ទៅកាន់ Telegram ម្ចាស់ហាង (031 97 11 333)...", "sky");
+      showToast("✈️ កំពុងបញ្ជូនដំណឹងទៅកាន់ Telegram ម្ចាស់ហាង (031 97 11 333)...", "sky");
     } catch (err) {
       console.warn("Could not auto open telegram:", err);
     }
@@ -7506,12 +7512,42 @@ function formatTelegramBotHtmlMessage(order) {
   return html;
 }
 
-function sendTelegramBotOrderAlert(order, textMsg) {
+function getActiveTelegramBotConfig() {
+  let stored = {};
   try {
     const raw = localStorage.getItem(TELEGRAM_BOT_STORAGE_KEY);
-    if (!raw) return;
-    const settings = JSON.parse(raw);
-    if (!settings || !settings.botToken || !settings.chatId || settings.enabled === false) return;
+    if (raw) stored = JSON.parse(raw) || {};
+  } catch (e) {}
+
+  return {
+    ownerContact: (stored.ownerContact && stored.ownerContact.trim()) ? stored.ownerContact.trim() : DEFAULT_TELEGRAM_ALERT_CONFIG.ownerContact,
+    botToken: (stored.botToken && stored.botToken.trim()) ? stored.botToken.trim() : DEFAULT_TELEGRAM_ALERT_CONFIG.botToken,
+    chatId: (stored.chatId && stored.chatId.trim()) ? stored.chatId.trim() : DEFAULT_TELEGRAM_ALERT_CONFIG.chatId,
+    enabled: stored.enabled !== undefined ? stored.enabled : DEFAULT_TELEGRAM_ALERT_CONFIG.enabled
+  };
+}
+
+function dataUrlToBlob(dataUrl) {
+  try {
+    const parts = dataUrl.split(',');
+    const mimeMatch = parts[0].match(/:(.*?);/);
+    const mime = mimeMatch ? mimeMatch[1] : 'image/jpeg';
+    const bstr = atob(parts[1]);
+    let n = bstr.length;
+    const u8arr = new Uint8Array(n);
+    while (n--) u8arr[n] = bstr.charCodeAt(n);
+    return new Blob([u8arr], { type: mime });
+  } catch (e) {
+    return null;
+  }
+}
+
+function sendTelegramBotOrderAlert(order, textMsg) {
+  try {
+    const settings = getActiveTelegramBotConfig();
+    if (!settings || !settings.botToken || !settings.chatId || settings.enabled === false) {
+      return false;
+    }
 
     const token = settings.botToken.trim();
     const chatId = settings.chatId.trim();
@@ -7557,28 +7593,45 @@ function sendTelegramBotOrderAlert(order, textMsg) {
       body: JSON.stringify(payload)
     }).then(res => {
       if (res.ok) {
-        showToast("✓ បានបញ្ជូនដំណឹងទៅ Telegram របស់អ្នកលក់ដោយស្វ័យប្រវត្តិ!", "emerald");
-      } else {
-        // Fallback to plain text if HTML parsing failed
-        if (parseMode) {
-          fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ chat_id: chatId, text: textMsg })
-          }).catch(() => {});
-        }
+        showToast("✓ បានផ្ញើដំណឹង Alert ទៅ Telegram (031 97 11 333) ដោយស្វ័យប្រវត្តិ!", "emerald");
+      } else if (parseMode) {
+        fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ chat_id: chatId, text: textMsg })
+        }).catch(() => {});
       }
     }).catch(err => {
       console.warn("Telegram bot error:", err);
-      // Fallback
       fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ chat_id: chatId, text: textMsg })
       }).catch(() => {});
     });
+
+    // Also automatically dispatch Payment Slip Photo if customer attached one
+    if (order && order.paymentSlip && String(order.paymentSlip).startsWith('data:image/')) {
+      const slipBlob = dataUrlToBlob(order.paymentSlip);
+      if (slipBlob) {
+        const formData = new FormData();
+        formData.append('chat_id', chatId);
+        formData.append('photo', slipBlob, `slip_${order.id || 'order'}.jpg`);
+        formData.append(
+          'caption',
+          `📷 វិក្កយបត្របង់ប្រាក់ #${order.id || ''} | ${order.customerName || ''} (${order.customerPhone || ''}) | សរុប: ${formatUSD(order.totalUSD || 0)}`
+        );
+        fetch(`https://api.telegram.org/bot${token}/sendPhoto`, {
+          method: 'POST',
+          body: formData
+        }).catch(() => {});
+      }
+    }
+
+    return true;
   } catch (e) {
     console.warn("Could not dispatch Telegram bot message:", e);
+    return false;
   }
 }
 
