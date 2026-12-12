@@ -4399,6 +4399,14 @@ function switchAdminSection(section) {
     updateStats();
     renderAdminTable();
   }
+
+  // Auto-collapse sidebar on mobile after picking a section
+  if (window.innerWidth < 768) {
+    const sidebar = document.getElementById('admin-sidebar');
+    if (sidebar && !sidebar.classList.contains('hidden')) {
+      sidebar.classList.add('hidden');
+    }
+  }
 }
 
 function handleSidebarExportCSV() {
@@ -4412,7 +4420,12 @@ function handleSidebarExportCSV() {
 function toggleAdminSidebar() {
   const sidebar = document.getElementById('admin-sidebar');
   if (sidebar) {
-    sidebar.classList.toggle('hidden');
+    const isNowHidden = sidebar.classList.toggle('hidden');
+    if (!isNowHidden) {
+      sidebar.classList.add('flex');
+    } else {
+      sidebar.classList.remove('flex');
+    }
   }
 }
 
