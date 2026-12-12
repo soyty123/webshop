@@ -9183,12 +9183,37 @@ function dismissLiveOrderAlert() {
 // ==============================================================================
 let deferredAdminPwaPrompt = null;
 
+async function forceRefreshAdminApp() {
+  try {
+    showToast("🔄 កំពុងធ្វើបច្ចុប្បន្នភាពទំព័រ Admin...", "sky");
+    if ('caches' in window) {
+      const keys = await caches.keys();
+      await Promise.all(keys.map(k => caches.delete(k)));
+    }
+    if ('serviceWorker' in navigator) {
+      const regs = await navigator.serviceWorker.getRegistrations();
+      await Promise.all(regs.map(r => r.update().catch(() => {})));
+    }
+  } catch (e) {}
+  const baseUrl = window.location.origin + window.location.pathname;
+  window.location.replace(`${baseUrl}?v=${Date.now()}`);
+}
+
 function initAdminPwa() {
   if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')) {
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js').catch((err) => {
+      navigator.serviceWorker.register('./sw.js').then((reg) => {
+        if (reg && typeof reg.update === 'function') reg.update();
+      }).catch((err) => {
         console.warn('Admin SW registration notice:', err);
       });
+    });
+
+    let swReloading = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (swReloading) return;
+      swReloading = true;
+      window.location.reload();
     });
   }
 

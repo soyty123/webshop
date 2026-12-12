@@ -56,8 +56,18 @@
         </div>
       </div>
 
-      <!-- Action Buttons (3 clean buttons on mobile; full toolbar on desktop) -->
+      <!-- Action Buttons (Clean mobile icons; full toolbar on desktop) -->
       <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <!-- Force Refresh / Update App Button -->
+        <button 
+          id="btn-refresh-admin"
+          type="button"
+          onclick="forceRefreshAdminApp()" 
+          title="ធ្វើបច្ចុប្បន្នភាព (Refresh Latest Version & Data)"
+          class="flex items-center justify-center w-9 h-9 sm:w-auto sm:h-auto sm:px-2.5 sm:py-2 rounded-xl bg-slate-800 hover:bg-sky-900/70 text-sky-300 border border-slate-700 text-xs font-semibold transition active:scale-95 shadow-sm cursor-pointer">
+          <span>🔄</span>
+        </button>
+
         <!-- Lock Admin Dashboard Button -->
         <button 
           id="btn-lock-admin"
@@ -433,49 +443,49 @@
     <section id="admin-products-section" class="space-y-6">
 
     <!-- STATS OVERVIEW CARDS -->
-    <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-4">
       
       <!-- Total Products -->
-      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs flex items-center gap-4">
-        <div class="w-12 h-12 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center text-2xl flex-shrink-0">
+      <div class="bg-white p-3 sm:p-5 rounded-2xl border border-slate-200 shadow-xs flex items-center gap-2.5 sm:gap-4">
+        <div class="w-9 h-9 sm:w-12 sm:h-12 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center text-lg sm:text-2xl flex-shrink-0">
           📦
         </div>
-        <div>
-          <span class="text-xs font-medium text-slate-500">ទំនិញសរុប</span>
-          <h3 id="stat-total" class="text-2xl font-extrabold text-slate-900 mt-0.5">0</h3>
+        <div class="min-w-0">
+          <span class="text-[11px] sm:text-xs font-medium text-slate-500 block truncate">ទំនិញសរុប</span>
+          <h3 id="stat-total" class="text-xl sm:text-2xl font-extrabold text-slate-900 leading-tight">0</h3>
         </div>
       </div>
 
       <!-- Decor -->
-      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs flex items-center gap-4">
-        <div class="w-12 h-12 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-2xl flex-shrink-0">
+      <div class="bg-white p-3 sm:p-5 rounded-2xl border border-slate-200 shadow-xs flex items-center gap-2.5 sm:gap-4">
+        <div class="w-9 h-9 sm:w-12 sm:h-12 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-lg sm:text-2xl flex-shrink-0">
           🎨
         </div>
-        <div>
-          <span class="text-xs font-medium text-slate-500">សម្ភារៈតុបតែង</span>
-          <h3 id="stat-decor" class="text-2xl font-extrabold text-slate-900 mt-0.5">0</h3>
+        <div class="min-w-0">
+          <span class="text-[11px] sm:text-xs font-medium text-slate-500 block truncate">សម្ភារៈតុបតែង</span>
+          <h3 id="stat-decor" class="text-xl sm:text-2xl font-extrabold text-slate-900 leading-tight">0</h3>
         </div>
       </div>
 
       <!-- Teaching -->
-      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs flex items-center gap-4">
-        <div class="w-12 h-12 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center text-2xl flex-shrink-0">
+      <div class="bg-white p-3 sm:p-5 rounded-2xl border border-slate-200 shadow-xs flex items-center gap-2.5 sm:gap-4">
+        <div class="w-9 h-9 sm:w-12 sm:h-12 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center text-lg sm:text-2xl flex-shrink-0">
           📐
         </div>
-        <div>
-          <span class="text-xs font-medium text-slate-500">សម្ភារៈបង្រៀន</span>
-          <h3 id="stat-teaching" class="text-2xl font-extrabold text-slate-900 mt-0.5">0</h3>
+        <div class="min-w-0">
+          <span class="text-[11px] sm:text-xs font-medium text-slate-500 block truncate">សម្ភារៈបង្រៀន</span>
+          <h3 id="stat-teaching" class="text-xl sm:text-2xl font-extrabold text-slate-900 leading-tight">0</h3>
         </div>
       </div>
 
       <!-- Games -->
-      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs flex items-center gap-4">
-        <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-2xl flex-shrink-0">
+      <div class="bg-white p-3 sm:p-5 rounded-2xl border border-slate-200 shadow-xs flex items-center gap-2.5 sm:gap-4">
+        <div class="w-9 h-9 sm:w-12 sm:h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-lg sm:text-2xl flex-shrink-0">
           🧩
         </div>
-        <div>
-          <span class="text-xs font-medium text-slate-500">ល្បែងសិក្សា</span>
-          <h3 id="stat-games" class="text-2xl font-extrabold text-slate-900 mt-0.5">0</h3>
+        <div class="min-w-0">
+          <span class="text-[11px] sm:text-xs font-medium text-slate-500 block truncate">ល្បែងសិក្សា</span>
+          <h3 id="stat-games" class="text-xl sm:text-2xl font-extrabold text-slate-900 leading-tight">0</h3>
         </div>
       </div>
 
