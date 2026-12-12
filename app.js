@@ -7466,8 +7466,12 @@ function formatTelegramBotHtmlMessage(order) {
   }
 
   html += `💳 <b>ទូទាត់តាម:</b> ${escapeHtml(order.paymentMethod || 'សាច់ប្រាក់/QR')}\n`;
-  if (order.note) {
-    html += `📝 <b>ចំណាំ:</b> <i>${escapeHtml(order.note)}</i>\n`;
+  const noteVal = order.customerNote || order.note || '';
+  if (noteVal) {
+    html += `📝 <b>ចំណាំ:</b> <i>${escapeHtml(noteVal)}</i>\n`;
+  }
+  if (order.securityToken) {
+    html += `🛡️ <b>កូដសុវត្ថិភាព:</b> <code>${escapeHtml(order.securityToken)}</code>\n`;
   }
 
   html += `━━━━━━━━━━━━━━━━━━━━\n`;
@@ -7487,17 +7491,24 @@ function formatTelegramBotHtmlMessage(order) {
   if (order.bulkDiscountPercent > 0) {
     html += `🎁 <b>ចុះថ្លៃទិញដុំ (${order.bulkDiscountPercent}%):</b> -$${Number(order.bulkDiscountUSD || 0).toFixed(2)}\n`;
   }
-  if (order.couponCode && order.couponDiscountUSD > 0) {
-    html += `🎟️ <b>កូដប្រូម៉ូសិន (${escapeHtml(order.couponCode)}):</b> -$${Number(order.couponDiscountUSD).toFixed(2)}\n`;
+  if (order.couponCode && (order.couponDiscountUSD > 0 || order.discountUSD > 0)) {
+    const cDisc = order.couponDiscountUSD || order.discountUSD || 0;
+    html += `🎟️ <b>កូដប្រូម៉ូសិន (${escapeHtml(order.couponCode)}):</b> -$${Number(cDisc).toFixed(2)}\n`;
   }
 
-  const shipping = order.shipping || {};
+  const shipping = order.shipping || {
+    deliveryTypeLabel: order.deliveryTypeLabel,
+    isHomeDelivery: order.isHomeDelivery,
+    locationName: order.shippingLocation,
+    isFree: order.isFreeShipping,
+    effectiveUSD: order.shippingFeeUSD
+  };
   const shipLabel = escapeHtml(shipping.deliveryTypeLabel || (shipping.isHomeDelivery ? 'ដឹកដល់ផ្ទះ' : 'ផ្ញើសាខា'));
   const shipLoc = escapeHtml(shipping.locationName || '');
   if (shipping.isFree) {
-    html += `🚚 <b>សេវាដឹក:</b> ${shipLabel} - ${shipLoc} (<b>Free 🎉</b>)\n`;
+    html += `🚚 <b>សេវាដឹក:</b> ${shipLabel}${shipLoc ? ' - ' + shipLoc : ''} (<b>Free 🎉</b>)\n`;
   } else if (shipping.effectiveUSD !== undefined) {
-    html += `🚚 <b>សេវាដឹក:</b> ${shipLabel} - ${shipLoc} (+$${Number(shipping.effectiveUSD).toFixed(2)})\n`;
+    html += `🚚 <b>សេវាដឹក:</b> ${shipLabel}${shipLoc ? ' - ' + shipLoc : ''} (+$${Number(shipping.effectiveUSD).toFixed(2)})\n`;
   }
 
   const totalUSD = Number(order.totalUSD || 0).toFixed(2);
@@ -7580,34 +7591,40 @@ function sendTelegramBotOrderAlert(order, textMsg) {
       }
     }
 
-    const payload = {
-      chat_id: chatId,
-      text: finalMsg
+    // Use URLSearchParams (CORS simple request - avoids browser OPTIONS preflight issues!)
+    const params = new URLSearchParams();
+    params.append('chat_id', chatId);
+    params.append('text', finalMsg);
+    if (parseMode) params.append('parse_mode', parseMode);
+    if (replyMarkup.inline_keyboard.length > 0) {
+      params.append('reply_markup', JSON.stringify(replyMarkup));
+    }
+
+    const sendPlainFallback = () => {
+      const fb = new URLSearchParams();
+      fb.append('chat_id', chatId);
+      fb.append('text', textMsg || finalMsg.replace(/<[^>]+>/g, ''));
+      fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+        method: 'POST',
+        body: fb
+      }).catch(() => {
+        // Last-resort no-cors beacon fallback
+        fetch(`https://api.telegram.org/bot${token}/sendMessage?${fb.toString()}`, { mode: 'no-cors' }).catch(() => {});
+      });
     };
-    if (parseMode) payload.parse_mode = parseMode;
-    if (replyMarkup.inline_keyboard.length > 0) payload.reply_markup = replyMarkup;
 
     fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload)
+      body: params
     }).then(res => {
       if (res.ok) {
         showToast("✓ បានផ្ញើដំណឹង Alert ទៅ Telegram (031 97 11 333) ដោយស្វ័យប្រវត្តិ!", "emerald");
-      } else if (parseMode) {
-        fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ chat_id: chatId, text: textMsg })
-        }).catch(() => {});
+      } else {
+        sendPlainFallback();
       }
     }).catch(err => {
       console.warn("Telegram bot error:", err);
-      fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ chat_id: chatId, text: textMsg })
-      }).catch(() => {});
+      sendPlainFallback();
     });
 
     // Also automatically dispatch Payment Slip Photo if customer attached one

@@ -1,5 +1,5 @@
 // EduShop Cambodia - Service Worker (Offline Support & PWA Cache)
-const CACHE_NAME = 'edushop-pwa-v1';
+const CACHE_NAME = 'edushop-pwa-v2';
 
 const STATIC_ASSETS = [
   './',
@@ -54,8 +54,9 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Network-First for HTML navigation
-  if (req.mode === 'navigate' || req.headers.get('accept')?.includes('text/html')) {
+  // Network-First for HTML, JS, and CSS so updates apply immediately on refresh
+  const isCodeAsset = url.pathname.endsWith('.js') || url.pathname.endsWith('.css');
+  if (req.mode === 'navigate' || req.headers.get('accept')?.includes('text/html') || isCodeAsset) {
     event.respondWith(
       fetch(req)
         .then((networkRes) => {
