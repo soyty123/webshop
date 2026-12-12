@@ -7565,6 +7565,12 @@ const TELEGRAM_BOT_STORAGE_KEY = 'edushop_telegram_bot_settings';
 
 // --- 1. TELEGRAM BOT SETTINGS ---
 function getTelegramSettings() {
+  const defaultSettings = {
+    botToken: '9110145090:AAHXsOnytqu4KekWe7MPXUd-VMfdiMNvko0',
+    chatId: '8826649064',
+    ownerContact: '0319711333',
+    enabled: true
+  };
   try {
     const raw = localStorage.getItem(TELEGRAM_BOT_STORAGE_KEY);
     if (raw) {
@@ -7572,11 +7578,16 @@ function getTelegramSettings() {
       if (parsed && (parsed.ownerContact === '0964361201' || parsed.ownerContact === '855964361201' || parsed.ownerContact === '+855964361201')) {
         parsed.ownerContact = '0319711333';
       }
-      return parsed;
+      return {
+        botToken: (parsed && parsed.botToken && parsed.botToken.trim()) ? parsed.botToken.trim() : defaultSettings.botToken,
+        chatId: (parsed && parsed.chatId && parsed.chatId.trim()) ? parsed.chatId.trim() : defaultSettings.chatId,
+        ownerContact: (parsed && parsed.ownerContact && parsed.ownerContact.trim()) ? parsed.ownerContact.trim() : defaultSettings.ownerContact,
+        enabled: (parsed && parsed.enabled !== undefined) ? parsed.enabled : true
+      };
     }
-    return { botToken: '', chatId: '', ownerContact: '0319711333', enabled: true };
+    return defaultSettings;
   } catch (e) {
-    return { botToken: '', chatId: '', ownerContact: '0319711333', enabled: true };
+    return defaultSettings;
   }
 }
 

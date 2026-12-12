@@ -17,8 +17,8 @@ const WISHLIST_STORAGE_KEY = 'edushop_wishlist_data';
 const TELEGRAM_BOT_STORAGE_KEY = 'edushop_telegram_bot_settings';
 const DEFAULT_TELEGRAM_ALERT_CONFIG = {
   ownerContact: '0319711333',
-  botToken: '', // ដាក់ Bot Token ពី @BotFather ដើម្បី Alert ស្វ័យប្រវត្តិគ្រប់ឧបករណ៍
-  chatId: '',   // ដាក់ Chat ID របស់គណនី Telegram 0319711333
+  botToken: '9110145090:AAHXsOnytqu4KekWe7MPXUd-VMfdiMNvko0',
+  chatId: '8826649064',
   enabled: true
 };
 const EXCHANGE_RATE = 4000; // 1 USD = 4,000 KHR
