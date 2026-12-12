@@ -2169,104 +2169,13 @@
         </div>
       </div>
 
-      <!-- Earned Lucky Spins Reward Card (Order $5 = +1 Spin) -->
-      <div id="success-lucky-spin-reward" class="hidden p-3 rounded-2xl bg-gradient-to-r from-amber-500/15 via-orange-500/15 to-rose-500/15 border border-amber-300 text-slate-800 text-xs flex items-center justify-between gap-2 shadow-xs my-3">
-        <div class="flex items-center gap-2">
-          <span class="text-2xl animate-bounce-soft">🎡</span>
-          <div class="text-left">
-            <div class="font-black text-amber-900 flex items-center gap-1.5">
-              <span>កាដូរង្វាន់បង្វិលកង់សំណាង!</span>
-              <span id="success-earned-spins-badge" class="px-2 py-0.5 rounded-full bg-amber-500 text-slate-950 font-black text-[10px]">+1 ដង</span>
-            </div>
-            <div class="text-[11px] text-amber-800 leading-tight" id="success-earned-spins-desc">
-              អ្នកទទួលបានការបង្វិលកង់សំណាងបន្ថែម (រាល់ $5.00 បាន +1 ដង)
-            </div>
-          </div>
-        </div>
-        <button type="button" onclick="closeSuccessModal(); openLuckySpinModal();" class="px-3 py-1.5 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-500 hover:to-orange-600 text-slate-950 font-black text-xs shrink-0 shadow transition cursor-pointer active:scale-95">
-          បង្វិលឥឡូវ ➔
-        </button>
-      </div>
-
-      <!-- Action Buttons -->
-      <div class="space-y-2">
-        <!-- Launch Bank App Button in Success Modal -->
-        <button 
-          type="button"
-          onclick="openBankSelectorModal()" 
-          class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-rose-600 via-rose-700 to-rose-800 hover:from-rose-700 hover:to-rose-900 text-white text-xs font-bold flex items-center justify-center gap-2 shadow-md shadow-rose-200 transition active:scale-95 cursor-pointer">
-          <span>📲</span>
-          <span>បើក App ធនាគារដើម្បីបង់ប្រាក់ (Pay with Banking App)</span>
-        </button>
-
-        <div class="flex items-center gap-2">
-          <a 
-            id="telegram-share-btn" 
-            href="https://t.me/+855319711333" 
-            target="_blank" 
-            rel="noopener noreferrer" 
-            onclick="openTelegramOrderShare(event)" 
-            class="flex-1 py-3 px-3 rounded-xl bg-gradient-to-r from-sky-500 via-sky-600 to-blue-600 hover:from-sky-600 hover:to-blue-700 text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-2 shadow-md shadow-sky-200 transition active:scale-95 cursor-pointer">
-            <span>✈️</span>
-            <span>ផ្ញើសារតាម Telegram (031 97 11 333)</span>
-          </a>
-          <button 
-            type="button" 
-            onclick="copyLatestOrderToClipboard()" 
-            title="ចម្លងព័ត៌មានការកុម្ម៉ង់" 
-            class="px-3.5 py-3 rounded-xl border border-slate-300 hover:bg-slate-100 text-slate-700 text-xs font-bold transition flex items-center justify-center gap-1 cursor-pointer">
-            <span>📋</span>
-            <span class="hidden sm:inline">ចម្លង</span>
-          </button>
-        </div>
-
-        <!-- Store Owner Direct Contact Banner -->
-        <div class="p-3 bg-gradient-to-r from-amber-50 to-sky-50 rounded-2xl border-2 border-amber-300 text-xs text-slate-900 flex items-center justify-between flex-wrap gap-2 shadow-xs">
-          <span class="font-extrabold flex items-center gap-1.5 text-xs sm:text-[13px]">
-            <span class="text-amber-500 text-base">👑</span> <span>ទូរស័ព្ទ & Telegram ម្ចាស់ហាង៖</span>
-          </span>
-          <div class="flex items-center gap-1.5 font-mono font-black text-xs sm:text-[13px]">
-            <a href="https://t.me/+855319711333" target="_blank" rel="noopener noreferrer" 
-               class="bg-amber-500 hover:bg-amber-600 text-slate-950 px-2.5 py-1 rounded-lg transition shadow-2xs inline-flex items-center gap-1 hover:scale-105 active:scale-95 border border-amber-600/30 font-black" 
-               title="Telegram / ខល 031 97 11 333">
-              <span>✈️</span> <span>031 97 11 333</span>
-            </a>
-            <span class="text-slate-400 font-black">/</span>
-            <a href="tel:0964361201" 
-               class="bg-slate-700 hover:bg-slate-800 text-white px-2.5 py-1 rounded-lg transition shadow-2xs inline-flex items-center gap-1 hover:scale-105 active:scale-95 border border-slate-700/30 font-black" 
-               title="ខល 096 436 1201">
-              <span>📞</span> <span>096 436 1201</span>
-            </a>
-          </div>
-        </div>
-
-        <!-- Official School Quotation Button (Shows if school order) -->
-        <button 
-          type="button"
-          id="success-quotation-btn"
-          onclick="openSchoolQuotationModal()" 
-          class="hidden w-full py-2.5 px-3 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-md shadow-amber-600/20 transition cursor-pointer active:scale-95">
-          <span>📑</span>
-          <span>ទាញយកលិខិតសម្រង់តម្លៃសាលារៀន (Official Quotation)</span>
-        </button>
-
-        <div class="flex items-center gap-2">
-          <button 
-            type="button"
-            onclick="openCustomerReceiptModal()" 
-            class="flex-1 py-2.5 px-3 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-md shadow-purple-600/20 transition cursor-pointer active:scale-95">
-            <span>📄</span>
-            <span>មើលបង្កាន់ដៃ / បោះពុម្ព</span>
-          </button>
-
-          <button 
-            type="button"
-            onclick="closeSuccessModal()" 
-            class="py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition cursor-pointer">
-            រួចរាល់
-          </button>
-        </div>
-      </div>
+      <!-- Simple Close Button -->
+      <button 
+        type="button"
+        onclick="closeSuccessModal()" 
+        class="w-full py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-bold transition cursor-pointer">
+        រួចរាល់
+      </button>
 
     </div>
   </div>
