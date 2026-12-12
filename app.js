@@ -2809,51 +2809,45 @@ function updateModalProductSummary() {
          </div>`;
 
     modalProductSummary.innerHTML = `
-      <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 mb-4 space-y-3">
+      <div class="bg-white border border-slate-200/90 rounded-2xl p-3.5 shadow-2xs space-y-3">
         <div class="flex items-center gap-3">
           ${modalThumb}
           <div class="flex-1 min-w-0">
-            <h4 class="font-bold text-slate-800 text-sm truncate">${p.name}</h4>
-            <div class="flex items-center gap-1.5 flex-wrap mt-0.5">
-              <div class="flex items-center gap-1 text-xs text-sky-700 font-medium">
-                <span>ទំហំ៖</span>
-                <span id="modal-selected-size-label" class="bg-white px-2 py-0.5 rounded border border-slate-200 text-slate-900 font-bold">${p.size}</span>
-              </div>
-              <div class="flex items-center gap-1 text-xs font-medium">
-                <span class="text-slate-500">ស៊ុម៖</span>
-                <span id="modal-selected-frame-label" class="bg-white px-2 py-0.5 rounded border ${fInfo.badgeBg || 'border-slate-200 text-slate-600'} font-bold">${fInfo.emoji} ${fInfo.label}</span>
-              </div>
+            <h4 class="font-bold text-slate-900 text-xs sm:text-sm truncate">${p.name}</h4>
+            <div class="flex items-center gap-1.5 flex-wrap mt-0.5 text-[11px] text-slate-500">
+              <span id="modal-selected-size-label" class="bg-slate-100 px-1.5 py-0.5 rounded text-slate-800 font-semibold">${p.size}</span>
+              <span id="modal-selected-frame-label" class="px-1.5 py-0.5 rounded border ${fInfo.badgeBg || 'bg-slate-50 border-slate-200 text-slate-600'} font-semibold">${fInfo.emoji} ${fInfo.label}</span>
             </div>
-            <div class="text-xs font-bold text-sky-600 mt-1 flex items-baseline gap-1 flex-wrap">
+            <div class="text-sm font-extrabold text-sky-600 mt-1 flex items-baseline gap-1 flex-wrap">
               <span id="modal-item-price-usd">${bulk.percent > 0 ? formatUSD(bulk.payableUSD) : formatUSD(itemTotalUSD)}</span> 
-              <span id="modal-item-price-khr" class="text-[11px] font-normal text-slate-500">(${bulk.percent > 0 ? formatKHR(bulk.payableKHR) : formatKHR(itemTotalKHR)})</span>
-              ${bulk.percent > 0 ? `<span class="text-[10px] bg-amber-100 text-amber-800 font-bold px-1.5 py-0.5 rounded border border-amber-300">🎁 ចុះដុំ ${bulk.percent}%</span>` : ''}
+              <span id="modal-item-price-khr" class="text-[11px] font-medium text-slate-500">(${bulk.percent > 0 ? formatKHR(bulk.payableKHR) : formatKHR(itemTotalKHR)})</span>
+              ${bulk.percent > 0 ? `<span class="text-[10px] bg-amber-100 text-amber-800 font-bold px-1.5 py-0.5 rounded">ចុះ ${bulk.percent}%</span>` : ''}
             </div>
           </div>
           
           <!-- Quantity control -->
-          <div class="flex items-center gap-1 bg-white border border-slate-300 rounded-lg p-1 shadow-sm">
-            <button type="button" onclick="changeModalQty(-1)" class="w-6 h-6 rounded flex items-center justify-center text-slate-700 hover:bg-slate-100 font-bold text-sm">-</button>
-            <span class="text-xs font-bold px-1.5">${qty}</span>
-            <button type="button" onclick="changeModalQty(1)" class="w-6 h-6 rounded flex items-center justify-center text-slate-700 hover:bg-slate-100 font-bold text-sm">+</button>
+          <div class="flex items-center gap-1 bg-slate-50 border border-slate-200 rounded-xl p-1 shrink-0">
+            <button type="button" onclick="changeModalQty(-1)" class="w-7 h-7 rounded-lg bg-white hover:bg-slate-100 text-slate-700 font-bold text-sm shadow-2xs cursor-pointer">-</button>
+            <span class="text-xs font-bold px-2">${qty}</span>
+            <button type="button" onclick="changeModalQty(1)" class="w-7 h-7 rounded-lg bg-white hover:bg-slate-100 text-slate-700 font-bold text-sm shadow-2xs cursor-pointer">+</button>
           </div>
         </div>
 
         <!-- Size Variants Selector -->
-        <div class="pt-2.5 border-t border-slate-200">
-          <div class="flex items-center justify-between mb-1.5">
-            <span class="text-[11px] font-bold text-slate-700">⚡ ជម្រើសទំហំ និងតម្លៃស្ដង់ដាររហ័ស (ចុចដើម្បីជ្រើសរើស) ៖</span>
+        <div class="pt-2.5 border-t border-slate-100 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold text-slate-700">📐 ជ្រើសរើសទំហំ៖</span>
             <span class="text-[10px] text-sky-600 font-semibold" id="modal-size-indicator">${p.size}</span>
           </div>
-          <div class="grid grid-cols-2 sm:grid-cols-3 gap-1.5">
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
             ${getProductAvailableSizes(p).map(s => {
               const isSelected = !isCustomSizeActive && p.size === s.size;
               return `
                 <button 
                   type="button" 
                   onclick="selectOrderSize('${s.size}', ${s.priceUSD}, ${s.priceKHR}, false)"
-                  class="p-2 rounded-xl border text-center transition cursor-pointer ${isSelected ? 'border-sky-500 bg-sky-50 text-sky-700 shadow-xs ring-1 ring-sky-400 font-bold' : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'}">
-                  <span class="block text-xs font-semibold">${s.name || s.size}</span>
+                  class="py-1.5 px-2 rounded-xl border text-center transition cursor-pointer ${isSelected ? 'border-sky-500 bg-sky-50 text-sky-700 ring-1 ring-sky-400 font-bold' : 'border-slate-200 bg-slate-50/70 text-slate-700 hover:bg-white'}">
+                  <span class="block text-[11px] font-semibold truncate">${s.name || s.size}</span>
                   <span class="block text-[10px] text-emerald-600 font-bold">${formatKHR(s.priceKHR)}</span>
                 </button>
               `;
@@ -2862,124 +2856,89 @@ function updateModalProductSummary() {
             <button 
               type="button" 
               onclick="toggleUserCustomSizeMode()"
-              class="p-2 rounded-xl border text-center transition cursor-pointer ${isCustomSizeActive ? 'border-sky-500 bg-sky-600 text-white shadow-xs ring-1 ring-sky-400 font-bold' : 'border-sky-200 bg-sky-50 text-sky-700 hover:bg-sky-100'}">
-              <span class="block text-xs font-bold flex items-center justify-center gap-0.5">✏️ កំណត់ផ្ទាល់</span>
-              <span class="block text-[10px] ${isCustomSizeActive ? 'text-sky-100' : 'text-sky-600'}">20,000៛/m²</span>
+              class="py-1.5 px-2 rounded-xl border text-center transition cursor-pointer ${isCustomSizeActive ? 'border-sky-600 bg-sky-600 text-white font-bold' : 'border-sky-200 bg-sky-50/60 text-sky-700 hover:bg-sky-100'}">
+              <span class="block text-[11px] font-bold">✏️ កំណត់ផ្ទាល់</span>
+              <span class="block text-[9.5px] ${isCustomSizeActive ? 'text-sky-100' : 'text-sky-600'}">20,000៛/m²</span>
             </button>
           </div>
 
           <!-- Customer Custom Dimensions Drawer -->
-          <div id="user-custom-size-box" class="${isCustomSizeActive ? '' : 'hidden'} p-3 bg-white rounded-xl border border-sky-300 mt-2.5 space-y-2.5 animate-fade-in shadow-xs">
-            <div class="flex items-center justify-between border-b border-slate-100 pb-1.5">
-              <span class="text-xs font-bold text-slate-800 flex items-center gap-1">
-                <span>📐</span> <span>កំណត់ទំហំជាក់ស្តែង (1m² = 20,000៛ | ទទឹងអតិបរមា 160 cm) ៖</span>
-              </span>
-              <button type="button" onclick="selectOrderSize('${(getProductAvailableSizes(p)[0] || {}).size || '40 cm x 60 cm'}', ${(getProductAvailableSizes(p)[0] || {}).priceUSD || 1.25}, ${(getProductAvailableSizes(p)[0] || {}).priceKHR || 5000}, false)" class="text-xs text-slate-400 hover:text-slate-600 font-bold">✕ បិទ</button>
+          <div id="user-custom-size-box" class="${isCustomSizeActive ? '' : 'hidden'} p-2.5 bg-slate-50 rounded-xl border border-sky-200 space-y-2 animate-fade-in">
+            <div class="flex items-center justify-between text-[11px]">
+              <span class="font-bold text-slate-800">📐 ទំហំផ្ទាល់ខ្លួន (ទទឹងអតិបរមា 160 cm)</span>
+              <button type="button" onclick="selectOrderSize('${(getProductAvailableSizes(p)[0] || {}).size || '40 cm x 60 cm'}', ${(getProductAvailableSizes(p)[0] || {}).priceUSD || 1.25}, ${(getProductAvailableSizes(p)[0] || {}).priceKHR || 5000}, false)" class="text-slate-400 hover:text-slate-600 font-bold cursor-pointer">✕</button>
             </div>
-
             <div class="grid grid-cols-2 gap-2">
-              <div>
-                <label class="block text-[11px] text-slate-600 font-semibold mb-0.5">
-                  ទទឹង (Width) - អតិបរមា 160 cm <span class="text-rose-500">*</span>
-                </label>
-                <div class="relative">
-                  <input 
-                    type="number" 
-                    id="cust-custom-w" 
-                    min="10" 
-                    max="160" 
-                    value="${userCustomW}"
-                    oninput="onUserCustomDimensionInput()" 
-                    class="w-full pr-8 pl-3 py-1.5 text-xs bg-slate-50 border ${userCustomW > 160 ? 'border-rose-500 ring-1 ring-rose-500' : 'border-slate-300'} rounded-lg font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-500 focus:bg-white"
-                  >
-                  <span class="absolute right-2.5 top-1.5 text-xs text-slate-400 font-semibold">cm</span>
-                </div>
-                <p id="cust-custom-w-warn" class="${userCustomW > 160 ? '' : 'hidden'} text-[10px] text-rose-500 font-bold mt-1">⚠️ ទទឹងអតិបរមាត្រឹម 160 cm ប៉ុណ្ណោះ!</p>
+              <div class="relative">
+                <input type="number" id="cust-custom-w" min="10" max="160" value="${userCustomW}" oninput="onUserCustomDimensionInput()" placeholder="ទទឹង" class="w-full pr-8 pl-2.5 py-1.5 text-xs bg-white border ${userCustomW > 160 ? 'border-rose-500' : 'border-slate-300'} rounded-lg font-bold text-slate-800">
+                <span class="absolute right-2 top-1.5 text-[11px] text-slate-400">cm</span>
+                <p id="cust-custom-w-warn" class="${userCustomW > 160 ? '' : 'hidden'} text-[10px] text-rose-500 font-bold mt-0.5">⚠️ អតិបរមា 160 cm</p>
               </div>
-
-              <div>
-                <label class="block text-[11px] text-slate-600 font-semibold mb-0.5">
-                  បណ្ដោយ (Length) - មិនកំណត់ <span class="text-rose-500">*</span>
-                </label>
-                <div class="relative">
-                  <input 
-                    type="number" 
-                    id="cust-custom-l" 
-                    min="10" 
-                    value="${userCustomL}"
-                    oninput="onUserCustomDimensionInput()" 
-                    class="w-full pr-8 pl-3 py-1.5 text-xs bg-slate-50 border border-slate-300 rounded-lg font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-500 focus:bg-white"
-                  >
-                  <span class="absolute right-2.5 top-1.5 text-xs text-slate-400 font-semibold">cm</span>
-                </div>
+              <div class="relative">
+                <input type="number" id="cust-custom-l" min="10" value="${userCustomL}" oninput="onUserCustomDimensionInput()" placeholder="បណ្ដោយ" class="w-full pr-8 pl-2.5 py-1.5 text-xs bg-white border border-slate-300 rounded-lg font-bold text-slate-800">
+                <span class="absolute right-2 top-1.5 text-[11px] text-slate-400">cm</span>
               </div>
             </div>
-
-            <!-- Live Calculation Info -->
-            <div id="cust-custom-calc-info" class="p-2 bg-sky-50 border border-sky-100 rounded-lg text-center text-xs font-semibold text-sky-800">
+            <div id="cust-custom-calc-info" class="text-[11px] text-center font-semibold text-sky-800 bg-sky-50 py-1 px-2 rounded-lg">
               ${(() => {
                 const calc = calculateCustomDimensions(userCustomW, userCustomL);
-                return `ទំហំ: ${calc.width} cm × ${calc.length} cm (${calc.areaM2} m²) | តម្លៃ: ${formatKHR(calc.priceKHR)} (${formatUSD(calc.priceUSD)})`;
+                return `${calc.width} × ${calc.length} cm (${calc.areaM2} m²) = ${formatKHR(calc.priceKHR)} (${formatUSD(calc.priceUSD)})`;
               })()}
             </div>
           </div>
 
-          <!-- Frame Selection Section (ត្រង់ ស៊ុមពណ៌បៃតង បង្កើតការជ្រើសរើស) -->
-          <div class="pt-2.5 border-t border-slate-200">
-            <div class="flex items-center justify-between mb-1.5">
-              <span class="text-[11px] font-bold text-slate-700">🖼️ ជម្រើសប្រភេទស៊ុម (ចុចដើម្បីជ្រើសរើស) ៖</span>
-              <span class="text-[10px] font-bold px-2 py-0.5 rounded-md border ${fInfo.badgeBg || 'bg-slate-100 text-slate-600 border-slate-200'}" id="modal-frame-indicator">${fInfo.emoji} ${fInfo.label}</span>
-            </div>
-            <div class="grid grid-cols-2 sm:grid-cols-5 gap-1.5" id="modal-frame-options-grid">
+          <!-- Collapsible Frame Selection (Clean & Uncluttered) -->
+          <details class="group pt-1">
+            <summary class="flex items-center justify-between py-1.5 px-2.5 rounded-xl bg-slate-50 hover:bg-slate-100/80 border border-slate-200/80 cursor-pointer select-none list-none text-[11px] transition">
+              <span class="font-bold text-slate-700 flex items-center gap-1.5">
+                <span>🖼️ ជ្រើសរើសពណ៌ស៊ុម៖</span>
+                <span class="font-bold text-sky-700" id="modal-frame-indicator">${fInfo.emoji} ${fInfo.label}</span>
+              </span>
+              <span class="text-slate-400 group-open:rotate-180 transition-transform">▾</span>
+            </summary>
+            <div class="grid grid-cols-2 sm:grid-cols-5 gap-1.5 pt-2" id="modal-frame-options-grid">
               ${[
                 { key: 'none', label: 'គ្មានស៊ុម', emoji: '🚫', bg: 'hover:bg-slate-100' },
-                { key: 'green', label: 'ស៊ុមពណ៌បៃតង', emoji: '🟢', bg: 'hover:bg-emerald-50 text-emerald-800' },
-                { key: 'gold', label: 'ស៊ុមពណ៌មាស', emoji: '🟡', bg: 'hover:bg-amber-50 text-amber-800' },
-                { key: 'wood', label: 'ស៊ុមឈើ', emoji: '🟤', bg: 'hover:bg-amber-50 text-amber-900' },
-                { key: 'black', label: 'ស៊ុមពណ៌ខ្មៅ', emoji: '⚫', bg: 'hover:bg-slate-100 text-slate-900' },
-                { key: 'white', label: 'ស៊ុមពណ៌ស', emoji: '⚪', bg: 'hover:bg-slate-100 text-slate-700' },
-                { key: 'silver', label: 'ស៊ុមពណ៌ប្រាក់', emoji: '🔘', bg: 'hover:bg-slate-100 text-slate-700' },
-                { key: 'blue', label: 'ស៊ុមពណ៌ខៀវ', emoji: '🔵', bg: 'hover:bg-sky-50 text-sky-800' },
-                { key: 'red', label: 'ស៊ុមពណ៌ក្រហម', emoji: '🔴', bg: 'hover:bg-rose-50 text-rose-800' },
-                { key: 'purple', label: 'ស៊ុមពណ៌ស្វាយ', emoji: '🟣', bg: 'hover:bg-purple-50 text-purple-800' }
+                { key: 'green', label: 'បៃតង', emoji: '🟢', bg: 'hover:bg-emerald-50 text-emerald-800' },
+                { key: 'gold', label: 'មាស', emoji: '🟡', bg: 'hover:bg-amber-50 text-amber-800' },
+                { key: 'wood', label: 'ឈើ', emoji: '🟤', bg: 'hover:bg-amber-50 text-amber-900' },
+                { key: 'black', label: 'ខ្មៅ', emoji: '⚫', bg: 'hover:bg-slate-100 text-slate-900' },
+                { key: 'white', label: 'ស', emoji: '⚪', bg: 'hover:bg-slate-100 text-slate-700' },
+                { key: 'silver', label: 'ប្រាក់', emoji: '🔘', bg: 'hover:bg-slate-100 text-slate-700' },
+                { key: 'blue', label: 'ខៀវ', emoji: '🔵', bg: 'hover:bg-sky-50 text-sky-800' },
+                { key: 'red', label: 'ក្រហម', emoji: '🔴', bg: 'hover:bg-rose-50 text-rose-800' },
+                { key: 'purple', label: 'ស្វាយ', emoji: '🟣', bg: 'hover:bg-purple-50 text-purple-800' }
               ].map(f => {
                 const isSelected = (p.frameColor || 'none') === f.key;
-                const isGreen = f.key === 'green';
-                let activeClass = 'border-slate-200 bg-white text-slate-700 ' + f.bg;
-                if (isSelected) {
-                  activeClass = isGreen
-                    ? 'border-emerald-600 bg-emerald-50 text-emerald-900 font-extrabold ring-2 ring-emerald-400 shadow-xs'
-                    : 'border-sky-600 bg-sky-50 text-sky-900 font-extrabold ring-2 ring-sky-400 shadow-xs';
-                }
+                const activeClass = isSelected
+                  ? 'border-sky-600 bg-sky-50 text-sky-900 font-bold ring-1 ring-sky-400'
+                  : 'border-slate-200 bg-white text-slate-700 ' + f.bg;
                 return `
                   <button 
                     type="button" 
                     onclick="selectOrderFrame('${f.key}')" 
                     title="${f.label}"
-                    class="p-1.5 rounded-xl border text-center transition cursor-pointer flex items-center justify-center gap-1 text-[11px] ${activeClass}">
+                    class="py-1.5 px-2 rounded-lg border text-center transition cursor-pointer flex items-center justify-center gap-1 text-[11px] ${activeClass}">
                     <span>${f.emoji}</span>
                     <span class="truncate">${f.label}</span>
                   </button>
                 `;
               }).join('')}
             </div>
-          </div>
+          </details>
 
-          <!-- Quick Add-to-Cart Button right below Size Selection -->
-          <div class="pt-2.5 border-t border-slate-200">
-            <button 
-              type="button" 
-              id="modal-add-to-cart-btn"
-              onclick="addCurrentProductToCartFromModal()"
-              class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-amber-500 via-amber-600 to-orange-500 hover:from-amber-600 hover:to-orange-600 active:scale-98 text-white font-bold text-xs sm:text-sm shadow-md shadow-amber-200 flex items-center justify-center gap-2 transition cursor-pointer group">
-              <span class="text-base group-hover:scale-110 transition-transform">🛒</span>
-              <span>ដាក់ចូលកន្ត្រកតាមទំហំនេះ (Add to Cart)</span>
-              <span id="modal-cart-btn-size-tag" class="bg-black/20 text-white text-[10.5px] px-2 py-0.5 rounded-full font-semibold ml-1">ទំហំ៖ ${p.size}${(p.frameColor && p.frameColor !== 'none') ? ` • ${fInfo.label}` : ''}</span>
-            </button>
-          </div>
+          <!-- Clean Subtle Add-to-Cart Button -->
+          <button 
+            type="button" 
+            id="modal-add-to-cart-btn"
+            onclick="addCurrentProductToCartFromModal()"
+            class="w-full py-2 px-3 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 font-bold text-xs flex items-center justify-center gap-1.5 transition cursor-pointer">
+            <span>🛒</span>
+            <span>ដាក់ចូលកន្ត្រកសិន</span>
+            <span id="modal-cart-btn-size-tag" class="text-[10px] text-amber-700/80 font-medium">(${p.size})</span>
+          </button>
 
         </div>
-
       </div>
     `;
   }
