@@ -298,6 +298,40 @@ const initialProductsData = [
     imageUrl: "product_montessori.svg",
     inStock: true,
     description: "ហ្វឹកហាត់សាច់ដុំដៃ ភ្នែក និងការយល់ដឹងអំពីពណ៌ លំនាំ និងការរាប់ចំនួនសម្រាប់កុមារតូច។"
+  },
+  {
+    id: 13,
+    name: "កញ្ចប់តុបតែងថ្នាក់រៀនបឋមពេញលេញ (Classroom Starter Combo)",
+    category: "combo",
+    categoryLabel: "កញ្ចប់ប្រូម៉ូសិន",
+    size: "ឈុតធំ 4 ផ្ទាំង + បន្ទះលេខ",
+    material: "អ៊ុតស្វិតការពារទឹក 300g (កញ្ចប់ពិសេស)",
+    priceUSD: 12.00,
+    priceKHR: 48000,
+    badge: "COMBO SET 🎁",
+    iconBg: "from-sky-500 via-indigo-500 to-purple-600",
+    iconEmoji: "🎁",
+    imageUrl: "product_starter_combo.svg",
+    inStock: true,
+    stockQty: 15,
+    description: "កញ្ចប់ពិសេសរួមបញ្ចូលទាំងផ្ទាំងបដាស្វាគមន៍ តារាងព្យញ្ជនៈ ដើមឈើអំណាន និងកាលវិភាគបង្រៀន ចំណេញជាងទិញរាយ 20%!"
+  },
+  {
+    id: 14,
+    name: "កញ្ចប់ល្បែងសិក្សាបណ្ដុះបញ្ញាកុមារ (Kids STEM Learning Pack)",
+    category: "combo",
+    categoryLabel: "កញ្ចប់ប្រូម៉ូសិន",
+    size: "ឈុត 3 មុខក្នុងប្រអប់កាដូ",
+    material: "ឈើធម្មជាតិ និងផ្លាស្ទិកសុវត្ថិភាព",
+    priceUSD: 15.00,
+    priceKHR: 60000,
+    badge: "SUPER VALUE 🌟",
+    iconBg: "from-amber-500 via-emerald-500 to-teal-600",
+    iconEmoji: "📦",
+    imageUrl: "product_stem_pack.svg",
+    inStock: true,
+    stockQty: 4,
+    description: "រួមបញ្ចូលទាំងផែនទីកម្ពុជាពីឈើ គូបរាប់លេខ STEM និងល្បែង Tangram 7 បំណែក ជួយកូនៗឆ្លាតវៃ!"
   }
 ];
 
@@ -12452,6 +12486,116 @@ if (typeof window !== 'undefined') {
   window.updateSponsorPlaquePreview = updateSponsorPlaquePreview;
   window.submitSponsorPackage = submitSponsorPackage;
 }
+
+// =========================================================================
+// LIVE CROSS-DEVICE DATA SYNC (Computer <-> Phone via /api/sync)
+// =========================================================================
+(function initEduShopUserLiveSync() {
+  if (typeof window === 'undefined' || !window.location || !/^https?:$/.test(window.location.protocol)) return;
+
+  const SYNC_KEYS = [
+    'edushop_products_data',
+    'edushop_orders_data',
+    'edushop_active_theme',
+    'edushop_shipping_config',
+    'edushop_promo_banner_settings',
+    'edushop_bulk_discount_settings',
+    'edushop_telegram_bot_settings'
+  ];
+
+  let syncAvailable = null; // null = unknown, true = active, false = static host
+  let lastVersion = -1;
+  let applyingRemote = false;
+  const origSetItem = Storage.prototype.setItem;
+
+  function pushUpdates(updates) {
+    if (syncAvailable === false || !updates || Object.keys(updates).length === 0) return;
+    fetch('/api/sync', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ updates })
+    }).then(r => r.ok ? r.json() : null).then(res => {
+      if (res && typeof res.version === 'number') {
+        lastVersion = Math.max(lastVersion, res.version);
+      }
+    }).catch(() => {});
+  }
+
+  Storage.prototype.setItem = function(key, value) {
+    origSetItem.call(this, key, value);
+    if (!applyingRemote && this === window.localStorage && SYNC_KEYS.includes(key)) {
+      pushUpdates({ [key]: String(value) });
+    }
+  };
+
+  async function pullFromServer(isInitial = false) {
+    if (syncAvailable === false) return;
+    try {
+      const res = await fetch('/api/sync', { cache: 'no-store' });
+      if (!res.ok) {
+        if (isInitial) syncAvailable = false;
+        return;
+      }
+      const payload = await res.json();
+      if (!payload || typeof payload !== 'object' || !payload.data) {
+        if (isInitial) syncAvailable = false;
+        return;
+      }
+      syncAvailable = true;
+
+      if (payload.version === 0 && Object.keys(payload.data).length === 0) {
+        const seed = {};
+        SYNC_KEYS.forEach(k => {
+          const val = localStorage.getItem(k);
+          if (val !== null) seed[k] = val;
+        });
+        if (Object.keys(seed).length > 0) pushUpdates(seed);
+        lastVersion = 0;
+        return;
+      }
+
+      if (payload.version !== lastVersion) {
+        lastVersion = payload.version;
+        let productsChanged = false;
+        let themeChanged = false;
+        let promoChanged = false;
+        applyingRemote = true;
+        try {
+          for (const k of SYNC_KEYS) {
+            if (typeof payload.data[k] === 'string' && localStorage.getItem(k) !== payload.data[k]) {
+              origSetItem.call(localStorage, k, payload.data[k]);
+              if (k === 'edushop_products_data') productsChanged = true;
+              if (k === 'edushop_active_theme') themeChanged = true;
+              if (k === 'edushop_promo_banner_settings') promoChanged = true;
+            }
+          }
+        } finally {
+          applyingRemote = false;
+        }
+
+        if (productsChanged) {
+          if (typeof loadStoreProducts === 'function') loadStoreProducts();
+          if (typeof renderProducts === 'function') renderProducts();
+        }
+        if (themeChanged && typeof applyStoreTheme === 'function') {
+          applyStoreTheme();
+        }
+        if (promoChanged && typeof applyStorePromoBanner === 'function') {
+          applyStorePromoBanner();
+        }
+      }
+    } catch (e) {
+      if (isInitial) syncAvailable = false;
+    }
+  }
+
+  window.addEventListener('load', () => {
+    pullFromServer(true);
+    setInterval(() => {
+      if (!document.hidden && syncAvailable === true) pullFromServer(false);
+    }, 3000);
+  });
+})();
 
 
 

@@ -1,5 +1,5 @@
 // EduShop Cambodia - Service Worker (Offline Support & PWA Cache)
-const CACHE_NAME = 'edushop-pwa-v5';
+const CACHE_NAME = 'edushop-pwa-v6';
 
 const STATIC_ASSETS = [
   './',
@@ -49,8 +49,8 @@ self.addEventListener('fetch', (event) => {
   const req = event.request;
   const url = new URL(req.url);
 
-  // Bypass non-GET requests and external API requests (e.g. Telegram Bot API)
-  if (req.method !== 'GET' || url.hostname.includes('api.telegram.org')) {
+  // Bypass non-GET requests, local sync API, and external API requests (e.g. Telegram Bot API)
+  if (req.method !== 'GET' || url.pathname.startsWith('/api/') || url.hostname.includes('api.telegram.org')) {
     return;
   }
 
