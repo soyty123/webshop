@@ -9350,14 +9350,14 @@ if (typeof window !== 'undefined') {
 }
 
 // =========================================================================
-// LIVE CROSS-DEVICE DATA SYNC (Computer <-> Phone via /api/sync)
+// LIVE CLOUD DATABASE SYNC (Firebase Realtime Database - Admin Full Sync)
 // =========================================================================
 (function initEduShopAdminLiveSync() {
-  if (typeof window === 'undefined' || !window.location || !/^https?:$/.test(window.location.protocol)) return;
+  if (typeof window === 'undefined') return;
 
-  const SYNC_KEYS = [
+  const FIREBASE_DB_URL = 'https://edushop-kh-default-rtdb.asia-southeast1.firebasedatabase.app';
+  const DATA_SYNC_KEYS = [
     'edushop_products_data',
-    'edushop_orders_data',
     'edushop_active_theme',
     'edushop_shipping_config',
     'edushop_promo_banner_settings',
@@ -9365,110 +9365,172 @@ if (typeof window !== 'undefined') {
     'edushop_telegram_bot_settings'
   ];
 
-  let syncAvailable = null;
-  let lastVersion = -1;
+  let lastCloudVersion = -1;
   let applyingRemote = false;
+  let cloudReady = null;
   const origSetItem = Storage.prototype.setItem;
 
-  function pushUpdates(updates) {
-    if (syncAvailable === false || !updates || Object.keys(updates).length === 0) return;
-    fetch('/api/sync', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ updates })
-    }).then(r => r.ok ? r.json() : null).then(res => {
-      if (res && typeof res.version === 'number') {
-        lastVersion = Math.max(lastVersion, res.version);
+  function safeOrderKey(id) {
+    return String(id || ('ORD-' + Date.now())).replace(/[.#$\[\]\/]/g, '_');
+  }
+
+  async function bumpCloudVersion() {
+    const ver = Date.now();
+    try {
+      const r = await fetch(`${FIREBASE_DB_URL}/edushop_store/meta/version.json`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(ver)
+      });
+      if (r.ok) lastCloudVersion = Math.max(lastCloudVersion, ver);
+    } catch (_) {}
+  }
+
+  async function pushDataKeyToFirebase(key, valueStr) {
+    try {
+      const r = await fetch(`${FIREBASE_DB_URL}/edushop_store/data/${encodeURIComponent(key)}.json`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(String(valueStr))
+      });
+      if (r.ok) {
+        cloudReady = true;
+        await bumpCloudVersion();
       }
-    }).catch(() => {});
+    } catch (_) {}
+  }
+
+  async function pushAdminOrdersToFirebase(rawOrdersJson) {
+    try {
+      const list = JSON.parse(rawOrdersJson);
+      if (!Array.isArray(list)) return;
+      const ordersMap = {};
+      list.forEach(o => {
+        if (o && o.id) ordersMap[safeOrderKey(o.id)] = o;
+      });
+      const r = await fetch(`${FIREBASE_DB_URL}/edushop_store/orders.json`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(ordersMap)
+      });
+      if (r.ok) {
+        cloudReady = true;
+        await bumpCloudVersion();
+      }
+    } catch (_) {}
   }
 
   Storage.prototype.setItem = function(key, value) {
     origSetItem.call(this, key, value);
-    if (!applyingRemote && this === window.localStorage && SYNC_KEYS.includes(key)) {
-      pushUpdates({ [key]: String(value) });
+    if (!applyingRemote && this === window.localStorage) {
+      if (DATA_SYNC_KEYS.includes(key)) {
+        pushDataKeyToFirebase(key, String(value));
+      } else if (key === 'edushop_orders_data') {
+        pushAdminOrdersToFirebase(String(value));
+      }
     }
   };
 
-  async function pullFromServer(isInitial = false) {
-    if (syncAvailable === false) return;
+  async function pullFromCloud(isInitial = false) {
     try {
-      const res = await fetch('/api/sync', { cache: 'no-store' });
-      if (!res.ok) {
-        if (isInitial) syncAvailable = false;
+      const verRes = await fetch(`${FIREBASE_DB_URL}/edushop_store/meta/version.json`, { cache: 'no-store' });
+      if (!verRes.ok) {
+        if (verRes.status === 401 || verRes.status === 403) cloudReady = false;
         return;
       }
-      const payload = await res.json();
-      if (!payload || typeof payload !== 'object' || !payload.data) {
-        if (isInitial) syncAvailable = false;
+      cloudReady = true;
+      const remoteVersion = await verRes.json();
+      if (!isInitial && remoteVersion !== null && remoteVersion === lastCloudVersion) {
         return;
       }
-      syncAvailable = true;
 
-      if (payload.version === 0 && Object.keys(payload.data).length === 0) {
-        const seed = {};
-        SYNC_KEYS.forEach(k => {
-          const val = localStorage.getItem(k);
-          if (val !== null) seed[k] = val;
+      const storeRes = await fetch(`${FIREBASE_DB_URL}/edushop_store.json`, { cache: 'no-store' });
+      if (!storeRes.ok) return;
+      const store = await storeRes.json();
+
+      // First-time seed: if cloud store is empty, upload Admin's current products/settings/orders
+      if (!store || !store.data) {
+        const seedData = {};
+        DATA_SYNC_KEYS.forEach(k => {
+          const v = localStorage.getItem(k);
+          if (v !== null) seedData[k] = v;
         });
-        if (Object.keys(seed).length > 0) pushUpdates(seed);
-        lastVersion = 0;
+        if (Object.keys(seedData).length > 0) {
+          await fetch(`${FIREBASE_DB_URL}/edushop_store/data.json`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(seedData)
+          });
+          await bumpCloudVersion();
+        }
+        const localOrdersRaw = localStorage.getItem('edushop_orders_data');
+        if (localOrdersRaw && (!store || !store.orders)) {
+          await pushAdminOrdersToFirebase(localOrdersRaw);
+        }
         return;
       }
 
-      if (payload.version !== lastVersion) {
-        lastVersion = payload.version;
-        const prevOrdersCount = Array.isArray(adminOrders) ? adminOrders.length : 0;
-        let productsChanged = false;
-        let ordersChanged = false;
-        let themeChanged = false;
-        let shippingChanged = false;
-        let promoChanged = false;
-        let bulkChanged = false;
+      if (typeof remoteVersion === 'number') lastCloudVersion = remoteVersion;
 
-        applyingRemote = true;
-        try {
-          for (const k of SYNC_KEYS) {
-            if (typeof payload.data[k] === 'string' && localStorage.getItem(k) !== payload.data[k]) {
-              origSetItem.call(localStorage, k, payload.data[k]);
-              if (k === 'edushop_products_data') productsChanged = true;
-              if (k === 'edushop_orders_data') ordersChanged = true;
-              if (k === 'edushop_active_theme') themeChanged = true;
-              if (k === 'edushop_shipping_config') shippingChanged = true;
-              if (k === 'edushop_promo_banner_settings') promoChanged = true;
-              if (k === 'edushop_bulk_discount_settings') bulkChanged = true;
-            }
-          }
-        } finally {
-          applyingRemote = false;
-        }
+      const prevOrdersCount = Array.isArray(adminOrders) ? adminOrders.length : 0;
+      let productsChanged = false;
+      let ordersChanged = false;
+      let themeChanged = false;
+      let shippingChanged = false;
+      let promoChanged = false;
+      let bulkChanged = false;
 
-        if (productsChanged && typeof loadProducts === 'function') loadProducts();
-        if (ordersChanged && typeof loadAdminOrders === 'function') {
-          loadAdminOrders();
-          const newCount = Array.isArray(adminOrders) ? adminOrders.length : 0;
-          if (!isInitial && newCount > prevOrdersCount) {
-            if (typeof playOrderNotificationChime === 'function') playOrderNotificationChime();
-            const latest = adminOrders[0] || null;
-            if (typeof showLiveOrderAlertBanner === 'function') showLiveOrderAlertBanner(latest);
-            if (typeof showToast === 'function') showToast(`🔔 មានការកុម្ម៉ង់ថ្មី! (#${latest?.id || ''})`, 'emerald');
+      applyingRemote = true;
+      try {
+        const cloudData = store.data || {};
+        for (const k of DATA_SYNC_KEYS) {
+          if (typeof cloudData[k] === 'string' && localStorage.getItem(k) !== cloudData[k]) {
+            origSetItem.call(localStorage, k, cloudData[k]);
+            if (k === 'edushop_products_data') productsChanged = true;
+            if (k === 'edushop_active_theme') themeChanged = true;
+            if (k === 'edushop_shipping_config') shippingChanged = true;
+            if (k === 'edushop_promo_banner_settings') promoChanged = true;
+            if (k === 'edushop_bulk_discount_settings') bulkChanged = true;
           }
         }
-        if (themeChanged && typeof updateAdminThemeHeader === 'function') updateAdminThemeHeader();
-        if (shippingChanged && typeof updateAdminShippingQuickBadge === 'function') updateAdminShippingQuickBadge();
-        if (promoChanged && typeof updateAdminPromoTagBadge === 'function') updateAdminPromoTagBadge();
-        if (bulkChanged && typeof updateAdminBulkDiscountBadge === 'function') updateAdminBulkDiscountBadge();
+
+        if (store.orders && typeof store.orders === 'object') {
+          const cloudOrders = Object.values(store.orders)
+            .filter(o => o && typeof o === 'object' && o.id)
+            .sort((a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime());
+          const serialized = JSON.stringify(cloudOrders);
+          if (localStorage.getItem('edushop_orders_data') !== serialized) {
+            origSetItem.call(localStorage, 'edushop_orders_data', serialized);
+            ordersChanged = true;
+          }
+        }
+      } finally {
+        applyingRemote = false;
       }
-    } catch (e) {
-      if (isInitial) syncAvailable = false;
-    }
+
+      if (productsChanged && typeof loadProducts === 'function') loadProducts();
+      if (ordersChanged && typeof loadAdminOrders === 'function') {
+        loadAdminOrders();
+        const newCount = Array.isArray(adminOrders) ? adminOrders.length : 0;
+        if (!isInitial && newCount > prevOrdersCount) {
+          if (typeof playOrderNotificationChime === 'function') playOrderNotificationChime();
+          const latest = adminOrders[0] || null;
+          if (typeof showLiveOrderAlertBanner === 'function') showLiveOrderAlertBanner(latest);
+          if (typeof showToast === 'function') showToast(`🔔 មានការកុម្ម៉ង់ថ្មី! (#${latest?.id || ''})`, 'emerald');
+        }
+      }
+      if (themeChanged && typeof updateAdminThemeHeader === 'function') updateAdminThemeHeader();
+      if (shippingChanged && typeof updateAdminShippingQuickBadge === 'function') updateAdminShippingQuickBadge();
+      if (promoChanged && typeof updateAdminPromoTagBadge === 'function') updateAdminPromoTagBadge();
+      if (bulkChanged && typeof updateAdminBulkDiscountBadge === 'function') updateAdminBulkDiscountBadge();
+    } catch (_) {}
   }
 
   window.addEventListener('load', () => {
-    pullFromServer(true);
+    pullFromCloud(true);
     setInterval(() => {
-      if (!document.hidden && syncAvailable === true) pullFromServer(false);
-    }, 3000);
+      if (!document.hidden && cloudReady !== false) pullFromCloud(false);
+    }, 4000);
   });
 })();
 
