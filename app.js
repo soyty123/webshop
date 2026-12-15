@@ -9896,7 +9896,7 @@ const CLASSROOM_SHOWCASE_DATA = [
     schoolName: 'សាលាបឋមសិក្សា វត្តបូព៌',
     grade: 'ថ្នាក់ទី២ និងទី៣',
     teacher: 'អ្នកគ្រូ ចិន្តា',
-    image: 'classroom_after_1791457509555.jpg',
+    image: 'classroom_after.jpg',
     quote: '«បន្ទាប់ពីបិទផ្ទាំង EduShop ថ្នាក់រៀនប្រែជាភ្លឺស្វាង កូនសិស្សចូលចិត្តមើល និងចង្អុលអានជារៀងរាល់ព្រឹក!»',
     rating: 5,
     packageItems: 'ឈុតព្យញ្ជនៈខ្មែរ + ដើមឈើអំណាន + ច្បាប់វិន័យថ្នាក់'
@@ -9908,7 +9908,7 @@ const CLASSROOM_SHOWCASE_DATA = [
     schoolName: 'សាលាបឋមសិក្សា ទួលគោក',
     grade: 'ថ្នាក់មត្តេយ្យកម្រិតខ្ពស់',
     teacher: 'អ្នកគ្រូ សុភាព',
-    image: 'poster_welcome_1791459565133.jpg',
+    image: 'poster_welcome.jpg',
     quote: '«ពណ៌ដិតស្អាត ក្រដាសក្រាស់អ៊ុតស្វិតការពារទឹកល្អ ក្មេងៗប៉ះមិនរហែក ងាយស្រួលជូតសម្អាតខ្លាំង!»',
     rating: 5,
     packageItems: 'បដាស្វាគមន៍ + រូបភាពសត្វ + រូបរាងធរណីមាត្រ'
@@ -9920,7 +9920,7 @@ const CLASSROOM_SHOWCASE_DATA = [
     schoolName: 'សាលាបឋមសិក្សា ព្រះមុនីវង្ស',
     grade: 'ថ្នាក់ទី៤',
     teacher: 'លោកគ្រូ ចាន់ថន',
-    image: 'poster_reading_tree_1791459585418.jpg',
+    image: 'poster_reading_tree.jpg',
     quote: '«កូនសិស្សចូលចិត្តដើមឈើអំណានខ្លាំងណាស់ ជួយឱ្យក្មេងៗមានទម្លាប់ស្រឡាញ់សៀវភៅ និងប្រកួតប្រជែងគ្នារៀន។»',
     rating: 5,
     packageItems: 'ឈុតដើមឈើអំណាន + ពាក្យគន្លឹះភាសាខ្មែរ'
@@ -9932,7 +9932,7 @@ const CLASSROOM_SHOWCASE_DATA = [
     schoolName: 'សាលាបឋមសិក្សា ហ៊ុន សែន កំពង់ចាម',
     grade: 'ថ្នាក់ទី១ ក',
     teacher: 'អ្នកគ្រូ ស្រីមុំ',
-    image: 'poster_khmer_alphabet_1791459604731.jpg',
+    image: 'poster_khmer_alphabet.jpg',
     quote: '«ដឹកជញ្ជូនរហ័ស វេចខ្ចប់មានបំពង់ការពារយ៉ាងត្រឹមត្រូវ មកដល់ខេត្តនៅស្អាតល្អឥតខ្ចោះ!»',
     rating: 5,
     packageItems: 'តារាងព្យញ្ជនៈ ៣៣ តួ + ស្រៈនិស្ស័យ + មេលេខ'
