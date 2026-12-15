@@ -3296,7 +3296,7 @@ function handleOrderSubmit(e) {
 
     if (!slipCheck || !slipCheck.isValid) {
       if (slipCheck && !slipCheck.isAccountValid) {
-        showToast("❌ គណនី KHQR មិនត្រឹមត្រូវ! សូមផ្ទេរទៅគណនី KOEUR SOYTY (ABA) ឬ Vey Kimleang (ACLEDA) ប៉ុណ្ណោះ។", "error");
+        showToast("❌ គណនី KHQR មិនត្រឹមត្រូវ! សូមផ្ទេរទៅគណនី KOEUR SOYTY (ABA) ឬ KOEUR SOYTY (ACLEDA - 096 436 1201) ប៉ុណ្ណោះ។", "error");
         const acctSelect = document.getElementById('cust-slip-account-select');
         if (acctSelect) {
           acctSelect.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -4839,7 +4839,7 @@ let currentAbaQrMode = 'dynamic'; // 'dynamic' or 'static'
 let currentKhqrPayloadString = '';
 
 // Official Decoded Payloads (Guarantees 100% offline & instant generation)
-const ACLEDA_KHQR_STATIC_PAYLOAD = "00020101021129360009khqr@aclb01090903432060206ACLEDA392000118551418529101014520420005802KH53031165912Vey Kimleang6010Phnom Penh6213020909034320663042A0E";
+const ACLEDA_KHQR_STATIC_PAYLOAD = "00020101021129370009khqr@aclb011009643612010206ACLEDA392800042CCY01014051185511133170520459995802KH53031165911KOEUR SOYTY6010Phnom Penh63040E02";
 const ABA_KHQR_STATIC_PAYLOAD = "00020101021129450016abaakhppxxx@abaa01090083506160208ABA Bank5204599953031165802KH5911KOEUR SOYTY6010Phnom Penh63045AFF";
 
 // Calculate CRC-16/CCITT-FALSE (Polynomial 0x1021, Init 0xFFFF)
@@ -4904,8 +4904,8 @@ function generateAcledaKhqrPayload(amountKHR) {
   const exp = now + (30 * 24 * 3600 * 1000);
   const tag99 = `99340013${now}0113${exp}`;
 
-  const prefix = "00020101021229360009khqr@aclb01090903432060206ACLEDA392000118551418529101014520420005303116";
-  const suffix = `5802KH5912Vey Kimleang6010Phnom Penh62130209090343206${tag99}6304`;
+  const prefix = "00020101021229370009khqr@aclb011009643612010206ACLEDA392800042CCY01014051185511133170520459995303116";
+  const suffix = `5802KH5911KOEUR SOYTY6010Phnom Penh${tag99}6304`;
 
   const rawPayload = `${prefix}${tag54}${suffix}`;
   const crc = calcKhqrCrc16(rawPayload);
@@ -5037,8 +5037,8 @@ function updateKHQRDisplay() {
   if (method.includes('អេស៊ីលីដា') || method.includes('ACLEDA')) {
     // ACLEDA KHQR Stand
     if (abaSwitchEl) abaSwitchEl.classList.remove('hidden');
-    merchantName = 'Vey Kimleang';
-    merchantDetail = 'ACLEDA: 090 343 206';
+    merchantName = 'KOEUR SOYTY';
+    merchantDetail = 'ACLEDA: 096 436 1201';
 
     if (currentAbaQrMode === 'dynamic') {
       if (dynamicHintEl) dynamicHintEl.classList.remove('hidden');
@@ -5103,9 +5103,9 @@ function getCurrentOrderPaymentInfo(forceFresh = false) {
   const isOrderActive = typeof orderModal !== 'undefined' && orderModal && !orderModal.classList.contains('hidden');
   if (!isOrderActive && !forceFresh && typeof latestCompletedOrder !== 'undefined' && latestCompletedOrder && latestCompletedOrder.totalKHR > 0) {
     const isAcleda = !!(latestCompletedOrder.paymentMethod && (latestCompletedOrder.paymentMethod.includes('អេស៊ីលីដា') || latestCompletedOrder.paymentMethod.includes('ACLEDA')));
-    const merchantName = isAcleda ? 'Vey Kimleang' : 'KOEUR SOYTY';
+    const merchantName = 'KOEUR SOYTY';
     const bankName = isAcleda ? 'ACLEDA Bank' : 'ABA Bank';
-    const accountDetail = isAcleda ? 'ACLEDA: 090 343 206' : 'ABA: 008 350 616 / 069 49 01 08';
+    const accountDetail = isAcleda ? 'ACLEDA: 096 436 1201' : 'ABA: 008 350 616 / 069 49 01 08';
     const payableKHR = latestCompletedOrder.totalKHR;
     const payableUSD = latestCompletedOrder.totalUSD || (payableKHR / EXCHANGE_RATE);
     const payload = isAcleda ? generateAcledaKhqrPayload(payableKHR) : generateAbaKhqrPayload(payableKHR);
@@ -5152,9 +5152,9 @@ function getCurrentOrderPaymentInfo(forceFresh = false) {
 
   const method = document.querySelector('input[name="payment_method"]:checked')?.value || 'ABA KHQR';
   const isAcleda = method.includes('អេស៊ីលីដា') || method.includes('ACLEDA');
-  const merchantName = isAcleda ? 'Vey Kimleang' : 'KOEUR SOYTY';
+  const merchantName = 'KOEUR SOYTY';
   const bankName = isAcleda ? 'ACLEDA Bank' : 'ABA Bank';
-  const accountDetail = isAcleda ? 'ACLEDA: 090 343 206' : 'ABA: 008 350 616 / 069 49 01 08';
+  const accountDetail = isAcleda ? 'ACLEDA: 096 436 1201' : 'ABA: 008 350 616 / 069 49 01 08';
 
   let qrSrc = '';
   let payload = '';
@@ -5423,7 +5423,7 @@ async function generateKhqrCardBlob({ merchantName, bankName, accountDetail, pay
       ctx.textAlign = 'right';
       ctx.fillStyle = '#0284c7';
       ctx.font = 'bold 11.5px "Kantumruy Pro", sans-serif';
-      ctx.fillText('📞 069 49 01 08 / 090 343 206', 595, 832);
+      ctx.fillText('📞 031 97 11 333 / 096 436 1201', 595, 832);
 
       // Time Stamp
       const now = new Date();
@@ -5927,7 +5927,7 @@ function openBankSelectorModal(orderContext = null) {
     payableKHR = orderContext.totalKHR;
     payableUSD = orderContext.totalUSD || (payableKHR / EXCHANGE_RATE);
     isAcleda = !!(orderContext.paymentMethod && (orderContext.paymentMethod.includes('អេស៊ីលីដា') || orderContext.paymentMethod.includes('ACLEDA')));
-    merchantName = isAcleda ? 'Vey Kimleang' : 'KOEUR SOYTY';
+    merchantName = 'KOEUR SOYTY';
     payload = isAcleda ? generateAcledaKhqrPayload(payableKHR) : generateAbaKhqrPayload(payableKHR);
     currentBankSelectorContext = {
       payableKHR,
@@ -5949,7 +5949,7 @@ function openBankSelectorModal(orderContext = null) {
     payableKHR = latestCompletedOrder.totalKHR;
     payableUSD = latestCompletedOrder.totalUSD || (payableKHR / EXCHANGE_RATE);
     isAcleda = !!(latestCompletedOrder.paymentMethod && (latestCompletedOrder.paymentMethod.includes('អេស៊ីលីដា') || latestCompletedOrder.paymentMethod.includes('ACLEDA')));
-    merchantName = isAcleda ? 'Vey Kimleang' : 'KOEUR SOYTY';
+    merchantName = 'KOEUR SOYTY';
     payload = isAcleda ? generateAcledaKhqrPayload(payableKHR) : generateAbaKhqrPayload(payableKHR);
     currentBankSelectorContext = {
       payableKHR,
@@ -6065,7 +6065,7 @@ function showBankLaunchHelperModal(bank, targetUrl, payInfo) {
     generateKhqrCardBlob({
       merchantName,
       bankName: payInfo.bankName || (isAcleda ? 'ACLEDA Bank' : 'ABA Bank'),
-      accountDetail: payInfo.accountDetail || (isAcleda ? 'ACLEDA: 090 343 206' : 'ABA: 008 350 616 / 069 49 01 08'),
+      accountDetail: payInfo.accountDetail || (isAcleda ? 'ACLEDA: 096 436 1201' : 'ABA: 008 350 616 / 069 49 01 08'),
       payableKHR,
       payableUSD,
       payload,
@@ -6314,15 +6314,15 @@ function validateSlipAmountLive() {
 
   if (selectedAcctKey === 'ACLEDA') {
     bankName = 'ACLEDA Bank';
-    accountName = 'Vey Kimleang';
-    accountNo = '090 343 206';
+    accountName = 'KOEUR SOYTY';
+    accountNo = '096 436 1201';
     isAccountValid = true;
     if (acctBadge) {
-      acctBadge.textContent = '✓ គណនី ACLEDA (Vey Kimleang) ត្រឹមត្រូវ';
+      acctBadge.textContent = '✓ គណនី ACLEDA (KOEUR SOYTY) ត្រឹមត្រូវ';
       acctBadge.className = 'px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-100 text-emerald-800 border border-emerald-300';
     }
     if (acctFeedback) {
-      acctFeedback.innerHTML = `<span class="text-emerald-700 font-bold">✓ ផ្ទៀងផ្ទាត់ត្រឹមត្រូវ៖</span> គណនី ACLEDA: <strong>090 343 206</strong> (Vey Kimleang)`;
+      acctFeedback.innerHTML = `<span class="text-emerald-700 font-bold">✓ ផ្ទៀងផ្ទាត់ត្រឹមត្រូវ៖</span> គណនី ACLEDA: <strong>096 436 1201</strong> (KOEUR SOYTY)`;
     }
   } else if (selectedAcctKey === 'OTHER') {
     bankName = 'គណនីផ្សេងទៀត';
@@ -6505,7 +6505,7 @@ function validateSlipAmountLive() {
             <span>🛑</span> <span>គណនី KHQR មិនត្រឹមត្រូវ!</span>
           </div>
           <p class="text-[11px] leading-relaxed">
-            សូមផ្ទេរប្រាក់ទៅគណនីផ្លូវការ <strong>ABA: KOEUR SOYTY (008 350 616)</strong> ឬ <strong>ACLEDA: Vey Kimleang (090 343 206)</strong> ប៉ុណ្ណោះ។
+            សូមផ្ទេរប្រាក់ទៅគណនីផ្លូវការ <strong>ABA: KOEUR SOYTY (008 350 616)</strong> ឬ <strong>ACLEDA: KOEUR SOYTY (096 436 1201)</strong> ប៉ុណ្ណោះ។
           </p>
         </div>
       `;
@@ -6651,7 +6651,7 @@ function handleSlipSelected(event) {
     // Inspect filename clues
     const fname = (file.name || '').toLowerCase();
     if (acctSelect) {
-      if (fname.includes('acleda') || fname.includes('kimleang') || fname.includes('090343206') || fname.includes('អេស៊ីលីដា')) {
+      if (fname.includes('acleda') || fname.includes('0964361201') || fname.includes('អេស៊ីលីដា')) {
         acctSelect.value = 'ACLEDA';
       } else if (fname.includes('aba') || fname.includes('soyty') || fname.includes('008350616')) {
         acctSelect.value = 'ABA';

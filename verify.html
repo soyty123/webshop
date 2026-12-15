@@ -99,7 +99,7 @@
 
         <!-- ACLEDA Static Preview -->
         <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 flex flex-col items-center">
-          <span class="text-xs font-bold text-sky-700 mb-2">2. ACLEDA KHQR Static (Vey Kimleang)</span>
+          <span class="text-xs font-bold text-sky-700 mb-2">2. ACLEDA KHQR Static (KOEUR SOYTY)</span>
           <div id="preview-acleda-box" class="w-full flex justify-center min-h-[300px] items-center text-xs text-slate-400">
             កំពុងបង្កើតរូបភាព...
           </div>
@@ -171,13 +171,13 @@
       {
         id: 'acleda-payload',
         title: 'ACLEDA Official KHQR Payload Check',
-        desc: 'ផ្ទៀងផ្ទាត់កូដ KHQR ដើមរបស់ ACLEDA Bank សម្រាប់គណនី Vey Kimleang (090343206)',
+        desc: 'ផ្ទៀងផ្ទាត់កូដ KHQR ដើមរបស់ ACLEDA Bank សម្រាប់គណនី KOEUR SOYTY (0964361201)',
         run: async () => {
           if (typeof ACLEDA_KHQR_STATIC_PAYLOAD === 'undefined') throw new Error('ACLEDA_KHQR_STATIC_PAYLOAD is not defined');
-          if (!ACLEDA_KHQR_STATIC_PAYLOAD.includes('Vey Kimleang') || !ACLEDA_KHQR_STATIC_PAYLOAD.includes('090343206')) {
+          if (!ACLEDA_KHQR_STATIC_PAYLOAD.includes('KOEUR SOYTY') || !ACLEDA_KHQR_STATIC_PAYLOAD.includes('0964361201')) {
             throw new Error('ACLEDA payload missing merchant name or phone number');
           }
-          return `ជោគជ័យ! កូដ ACLEDA KHQR (Vey Kimleang - 090 343 206) មានទម្រង់ត្រឹមត្រូវ`;
+          return `ជោគជ័យ! កូដ ACLEDA KHQR (KOEUR SOYTY - 096 436 1201) មានទម្រង់ត្រឹមត្រូវ`;
         }
       },
       {
@@ -209,12 +209,12 @@
       {
         id: 'acleda-canvas-export',
         title: 'ACLEDA Canvas Card Generation & Preview',
-        desc: 'ធានាថាការបង្កើត KHQR Card ACLEDA (Vey Kimleang) ដំណើរការបានជោគជ័យ និងបង្ហាញចំនួនទឹកប្រាក់ត្រឹមត្រូវ',
+        desc: 'ធានាថាការបង្កើត KHQR Card ACLEDA (KOEUR SOYTY) ដំណើរការបានជោគជ័យ និងបង្ហាញចំនួនទឹកប្រាក់ត្រឹមត្រូវ',
         run: async () => {
           const blob = await generateKhqrCardBlob({
-            merchantName: 'Vey Kimleang',
+            merchantName: 'KOEUR SOYTY',
             bankName: 'ACLEDA Bank',
-            accountDetail: 'ACLEDA: 090 343 206',
+            accountDetail: 'ACLEDA: 096 436 1201',
             payableKHR: 40000,
             payableUSD: 10.00,
             payload: ACLEDA_KHQR_STATIC_PAYLOAD,

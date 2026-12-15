@@ -864,9 +864,9 @@ async function runHarnessTests() {
 
     // 4. Check ACLEDA Static Canvas Generation (Non-tainted canvas test)
     const acledaBlob = await generateKhqrCardBlob({
-      merchantName: 'Vey Kimleang',
+      merchantName: 'KOEUR SOYTY',
       bankName: 'ACLEDA Bank',
-      accountDetail: 'ACLEDA: 090 343 206',
+      accountDetail: 'ACLEDA: 096 436 1201',
       payableKHR: 35000,
       payableUSD: 8.75,
       payload: ACLEDA_KHQR_STATIC_PAYLOAD,
