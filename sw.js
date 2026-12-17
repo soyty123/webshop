@@ -1,5 +1,5 @@
 // EduShop Cambodia - Service Worker (Offline Support & PWA Cache)
-const CACHE_NAME = 'edushop-pwa-v13';
+const CACHE_NAME = 'edushop-pwa-v14';
 
 const STATIC_ASSETS = [
   './',
@@ -15,7 +15,9 @@ const STATIC_ASSETS = [
   './icon-192.png',
   './icon-512.png',
   './aba_khqr.jpg',
-  './acleda_khqr.jpg'
+  './acleda_khqr.jpg',
+  './cert_kbach_border.png',
+  './cert_moeys_emblem.png'
 ];
 
 // 1. Install Event: Cache Core Assets

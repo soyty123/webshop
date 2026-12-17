@@ -9519,13 +9519,46 @@ function updateWallModeUI() {
 }
 
 // ==============================================================================
-// 1. DIGITAL STUDENT AWARD CERTIFICATE ENGINE
+// 1. DIGITAL STUDENT AWARD CERTIFICATE ENGINE (Official Khmer Kbach & MoEYS Frame)
 // ==============================================================================
+const _certTemplateAssets = {
+  borderImg: null,
+  emblemImg: null,
+  borderLoaded: false,
+  emblemLoaded: false,
+  initialized: false
+};
+
+function initCertificateTemplateAssets() {
+  if (_certTemplateAssets.initialized) return;
+  _certTemplateAssets.initialized = true;
+  const isHttp = typeof window !== 'undefined' && window.location && /^https?:$/.test(window.location.protocol);
+
+  const bImg = new Image();
+  if (isHttp) bImg.crossOrigin = 'anonymous';
+  bImg.onload = () => {
+    _certTemplateAssets.borderLoaded = true;
+    renderCertificateCanvas();
+  };
+  bImg.src = 'cert_kbach_border.png';
+  _certTemplateAssets.borderImg = bImg;
+
+  const eImg = new Image();
+  if (isHttp) eImg.crossOrigin = 'anonymous';
+  eImg.onload = () => {
+    _certTemplateAssets.emblemLoaded = true;
+    renderCertificateCanvas();
+  };
+  eImg.src = 'cert_moeys_emblem.png';
+  _certTemplateAssets.emblemImg = eImg;
+}
+
 function openStudentCertificateModal() {
   const modal = document.getElementById('student-certificate-modal');
   if (!modal) return;
   modal.classList.remove('hidden');
   updateBodyScrollLock();
+  initCertificateTemplateAssets();
   setTimeout(() => {
     renderCertificateCanvas();
   }, 60);
@@ -9540,8 +9573,15 @@ function closeStudentCertificateModal() {
 function renderCertificateCanvas() {
   const canvas = document.getElementById('cert-canvas');
   if (!canvas) return;
-  const ctx = canvas.getContext('2d');
+  initCertificateTemplateAssets();
 
+  // Ensure crisp A4 Landscape HD resolution (1200 x 848)
+  if (canvas.width !== 1200 || canvas.height !== 848) {
+    canvas.width = 1200;
+    canvas.height = 848;
+  }
+
+  const ctx = canvas.getContext('2d');
   const studentName = (document.getElementById('cert-student-name')?.value || 'សុខ វិសាល').trim();
   const schoolName = (document.getElementById('cert-school-name')?.value || 'សាលាបឋមសិក្សា វត្តបូព៌').trim();
   const grade = (document.getElementById('cert-grade')?.value || 'ថ្នាក់ទី ៥ក').trim();
@@ -9552,136 +9592,136 @@ function renderCertificateCanvas() {
   const w = canvas.width;
   const h = canvas.height;
 
-  // Background gradient
-  const grad = ctx.createLinearGradient(0, 0, w, h);
-  grad.addColorStop(0, '#fffdf5');
-  grad.addColorStop(0.5, '#ffffff');
-  grad.addColorStop(1, '#fff9e6');
-  ctx.fillStyle = grad;
+  ctx.save();
+
+  // 1. Crisp White Paper Background
+  ctx.fillStyle = '#ffffff';
   ctx.fillRect(0, 0, w, h);
 
-  // Outer Golden Borders
-  ctx.save();
-  ctx.lineWidth = 12;
-  ctx.strokeStyle = '#d97706';
-  ctx.strokeRect(10, 10, w - 20, h - 20);
+  // 2. Official Golden Khmer Kbach Border + Royal Coat of Arms
+  if (_certTemplateAssets.borderLoaded && _certTemplateAssets.borderImg) {
+    ctx.drawImage(_certTemplateAssets.borderImg, 0, 0, w, h);
+  } else {
+    // Fallback border while image loads
+    ctx.lineWidth = 16;
+    ctx.strokeStyle = '#d97706';
+    ctx.strokeRect(18, 18, w - 36, h - 36);
+  }
 
-  ctx.lineWidth = 3;
-  ctx.strokeStyle = '#f59e0b';
-  ctx.strokeRect(22, 22, w - 44, h - 44);
+  // 3. Official Double Royal-Blue Inner Frame (matching MoEYS template)
+  ctx.strokeStyle = '#1d4ed8';
+  ctx.lineWidth = 2.6;
+  ctx.strokeRect(108, 126, w - 216, h - 224);
+  ctx.lineWidth = 1.2;
+  ctx.strokeRect(113, 131, w - 226, h - 234);
 
-  ctx.lineWidth = 1;
-  ctx.strokeStyle = '#fbbf24';
-  ctx.strokeRect(28, 28, w - 56, h - 56);
+  // 4. Center MoEYS Watermark Emblem (subtle)
+  if (_certTemplateAssets.emblemLoaded && _certTemplateAssets.emblemImg) {
+    ctx.save();
+    ctx.globalAlpha = 0.16;
+    const wmSize = 440;
+    ctx.drawImage(_certTemplateAssets.emblemImg, (w - wmSize) / 2, (h - wmSize) / 2 + 12, wmSize, wmSize);
+    ctx.restore();
+  }
 
-  // Corner Accents
-  const corners = [
-    [32, 32],
-    [w - 32, 32],
-    [32, h - 32],
-    [w - 32, h - 32]
-  ];
-  ctx.fillStyle = '#b45309';
-  corners.forEach(([cx, cy]) => {
-    ctx.beginPath();
-    ctx.arc(cx, cy, 5, 0, Math.PI * 2);
-    ctx.fill();
-  });
-
-  // Top National Motto
+  // 5. Top National Motto (Royal Blue, below Royal Coat of Arms)
   ctx.textAlign = 'center';
+  ctx.fillStyle = '#1e3a8a';
+  ctx.font = 'bold 21px "Moul", "Kantumruy Pro", serif';
+  ctx.fillText('ព្រះរាជាណាចក្រកម្ពុជា', w / 2, 174);
+
+  ctx.font = 'bold 17px "Moul", "Kantumruy Pro", serif';
+  ctx.fillText('ជាតិ  សាសនា  ព្រះមហាក្សត្រ', w / 2, 204);
+
+  // Decorative flourish
   ctx.fillStyle = '#b45309';
-  ctx.font = 'bold 13px "Kantumruy Pro", sans-serif';
-  ctx.fillText('ព្រះរាជាណាចក្រកម្ពុជា • ជាតិ សាសនា ព្រះមហាក្សត្រ', w / 2, 58);
-
-  ctx.fillStyle = '#0369a1';
   ctx.font = 'bold 16px "Kantumruy Pro", sans-serif';
-  ctx.fillText(schoolName, w / 2, 88);
+  ctx.fillText('━━━━━━  ❖  ━━━━━━', w / 2, 228);
 
-  // Title: ប័ណ្ណសរសើរ
-  ctx.fillStyle = '#92400e';
-  ctx.font = 'bold 36px "Moul", "Kantumruy Pro", serif';
-  ctx.fillText('ប័ណ្ណសរសើរ', w / 2, 140);
+  // 6. School Name
+  ctx.fillStyle = '#1d4ed8';
+  ctx.font = 'bold 21px "Kantumruy Pro", sans-serif';
+  ctx.fillText(schoolName, w / 2, 264);
 
-  // Decorative Horizontal Ribbon Line
+  // 7. Main Title: បណ្ណសរសើរ
+  ctx.save();
+  ctx.shadowColor = 'rgba(217, 119, 6, 0.28)';
+  ctx.shadowBlur = 6;
+  ctx.shadowOffsetY = 2;
+  ctx.fillStyle = '#b91c1c';
+  ctx.font = 'bold 50px "Moul", "Kantumruy Pro", serif';
+  ctx.fillText('បណ្ណសរសើរ', w / 2, 336);
+  ctx.restore();
+
+  // 8. Formal Commendation Intro
+  ctx.fillStyle = '#1e293b';
+  ctx.font = '600 19px "Kantumruy Pro", sans-serif';
+  ctx.fillText('គណៈគ្រប់គ្រងសាលា និងលោកគ្រូ-អ្នកគ្រូ សូមសរសើរចំពោះសិស្ស៖', w / 2, 388);
+
+  // 9. Student Name (Prominent)
+  ctx.fillStyle = '#0f172a';
+  ctx.font = '900 42px "Kantumruy Pro", sans-serif';
+  ctx.fillText(studentName, w / 2, 450);
+
+  ctx.fillStyle = '#1d4ed8';
+  ctx.font = 'bold 21px "Kantumruy Pro", sans-serif';
+  ctx.fillText(`${grade}  •  ឆ្នាំសិក្សា ២០២៥-២០២៦`, w / 2, 490);
+
+  // 10. Award Reason Highlight Box
+  const boxW = 680;
+  const boxH = 56;
+  const boxX = (w - boxW) / 2;
+  const boxY = 514;
+  ctx.fillStyle = 'rgba(254, 243, 199, 0.88)';
+  ctx.fillRect(boxX, boxY, boxW, boxH);
   ctx.strokeStyle = '#d97706';
   ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.moveTo(w / 2 - 150, 156);
-  ctx.lineTo(w / 2 + 150, 156);
-  ctx.stroke();
+  ctx.strokeRect(boxX, boxY, boxW, boxH);
 
-  ctx.fillStyle = '#475569';
-  ctx.font = '13px "Kantumruy Pro", sans-serif';
-  ctx.fillText('គណៈគ្រប់គ្រងសាលា និងលោកគ្រូ-អ្នកគ្រូ សូមប្រគល់ប័ណ្ណសរសើរនេះជូនចំពោះ៖', w / 2, 192);
+  ctx.fillStyle = '#92400e';
+  ctx.font = 'bold 24px "Kantumruy Pro", sans-serif';
+  ctx.fillText(`🏆  ${awardType}`, w / 2, boxY + 37);
 
-  // Student Name (Prominent)
-  ctx.fillStyle = '#0f172a';
-  ctx.font = '900 30px "Kantumruy Pro", sans-serif';
-  ctx.fillText(studentName, w / 2, 240);
+  ctx.fillStyle = '#334155';
+  ctx.font = 'italic 16.5px "Kantumruy Pro", sans-serif';
+  ctx.fillText('ដែលបានខិតខំប្រឹងប្រែងរៀនសូត្រ មានវិន័យល្អ និងជាគំរូដ៏ប្រសើរសម្រាប់មិត្តភក្តិក្នុងថ្នាក់រៀន។', w / 2, 602);
 
-  ctx.fillStyle = '#0369a1';
-  ctx.font = 'bold 15px "Kantumruy Pro", sans-serif';
-  ctx.fillText(`${grade} • ឆ្នាំសិក្សា ២០២៥-២០២៦`, w / 2, 272);
+  // 11. Bottom-Left Official MoEYS Emblem Badge
+  if (_certTemplateAssets.emblemLoaded && _certTemplateAssets.emblemImg) {
+    ctx.drawImage(_certTemplateAssets.emblemImg, 148, 616, 118, 118);
+  } else {
+    const sealX = 205;
+    const sealY = 675;
+    ctx.fillStyle = '#d97706';
+    ctx.beginPath();
+    ctx.arc(sealX, sealY, 46, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 13px "Kantumruy Pro", sans-serif';
+    ctx.fillText('★ ឆ្នើម ★', sealX, sealY + 5);
+  }
 
-  // Award Reason Ribbon Box
-  ctx.fillStyle = '#fef3c7';
-  ctx.fillRect(w / 2 - 240, 295, 480, 44);
-  ctx.strokeStyle = '#f59e0b';
-  ctx.lineWidth = 1.5;
-  ctx.strokeRect(w / 2 - 240, 295, 480, 44);
-
-  ctx.fillStyle = '#b45309';
-  ctx.font = 'bold 17px "Kantumruy Pro", sans-serif';
-  ctx.fillText(`🏆 ${awardType}`, w / 2, 323);
-
-  ctx.fillStyle = '#64748b';
-  ctx.font = 'italic 12px "Kantumruy Pro", sans-serif';
-  ctx.fillText('ដើម្បីលើកទឹកចិត្ត និងជាគំរូដ៏ប្រពៃសម្រាប់មិត្តភក្តិក្នុងថ្នាក់រៀន។', w / 2, 368);
-
-  // Seal Badge at bottom left
-  const sealX = 125;
-  const sealY = 460;
-  ctx.fillStyle = '#d97706';
-  ctx.beginPath();
-  ctx.arc(sealX, sealY, 38, 0, Math.PI * 2);
-  ctx.fill();
-
-  ctx.strokeStyle = '#fef3c7';
-  ctx.lineWidth = 2.5;
-  ctx.beginPath();
-  ctx.arc(sealX, sealY, 32, 0, Math.PI * 2);
-  ctx.stroke();
-
-  ctx.fillStyle = '#ffffff';
-  ctx.font = 'bold 10px "Kantumruy Pro", sans-serif';
-  ctx.fillText('★ ឆ្នើម ★', sealX, sealY - 7);
-  ctx.font = '900 11px "Kantumruy Pro", sans-serif';
-  ctx.fillText('EXCELLENCE', sealX, sealY + 8);
-  ctx.font = '9px "Kantumruy Pro", sans-serif';
-  ctx.fillText('2026', sealX, sealY + 21);
-
-  // Date & Signature at bottom right
-  const sigX = w - 165;
+  // 12. Bottom-Right Date & Signature Block
+  const sigX = w - 285;
   ctx.textAlign = 'center';
-  ctx.fillStyle = '#475569';
-  ctx.font = '11px "Kantumruy Pro", sans-serif';
-  ctx.fillText(certDate, sigX, 432);
+  ctx.fillStyle = '#1e3a8a';
+  ctx.font = '600 16px "Kantumruy Pro", sans-serif';
+  ctx.fillText(certDate, sigX, 640);
 
   ctx.fillStyle = '#0f172a';
-  ctx.font = 'bold 12.5px "Kantumruy Pro", sans-serif';
-  ctx.fillText('គ្រូបន្ទុកថ្នាក់', sigX, 456);
+  ctx.font = 'bold 18px "Kantumruy Pro", sans-serif';
+  ctx.fillText('នាយកសាលា / គ្រូបន្ទុកថ្នាក់', sigX, 670);
 
-  ctx.strokeStyle = '#94a3b8';
-  ctx.lineWidth = 1;
+  ctx.strokeStyle = '#64748b';
+  ctx.lineWidth = 1.2;
   ctx.beginPath();
-  ctx.moveTo(sigX - 70, 492);
-  ctx.lineTo(sigX + 70, 492);
+  ctx.moveTo(sigX - 95, 708);
+  ctx.lineTo(sigX + 95, 708);
   ctx.stroke();
 
-  ctx.fillStyle = '#1e293b';
-  ctx.font = 'bold 13px "Kantumruy Pro", sans-serif';
-  ctx.fillText(teacherName, sigX, 512);
+  ctx.fillStyle = '#1e3a8a';
+  ctx.font = 'bold 19px "Kantumruy Pro", sans-serif';
+  ctx.fillText(teacherName, sigX, 734);
 
   ctx.restore();
 }
