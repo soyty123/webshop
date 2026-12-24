@@ -357,6 +357,9 @@
               <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-400/20 text-amber-800 border border-amber-400/40">
                 ៥ ប្រភេទ
               </span>
+              <button type="button" onclick="toggleStoreSidebar(true)" title="លាក់ផ្ទាំងប្រភេទទំនិញ" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-rose-50 hover:text-rose-600 text-slate-600 border border-slate-200 text-[10.5px] font-bold flex items-center gap-1 cursor-pointer transition active:scale-95">
+                <span>◀</span> <span>លាក់</span>
+              </button>
               <!-- Mobile Scroll Arrow Buttons for Categories -->
               <div class="flex items-center gap-1 md:hidden">
                 <button type="button" onclick="scrollCategories('left')" title="Scroll ទៅឆ្វេង" aria-label="Scroll left" class="w-6 h-6 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center text-[10px] font-bold cursor-pointer transition active:scale-90 border border-slate-200 shadow-2xs">◀</button>
@@ -523,10 +526,19 @@
             <button data-size-filter="framed" onclick="setSizeFilter('framed')" class="size-filter-btn px-2.5 py-1 rounded-lg font-semibold bg-white text-slate-700 hover:bg-slate-100 border border-slate-200 text-[11px] cursor-pointer">🖼️ មានស៊ុម</button>
           </div>
 
-          <!-- Desktop Quick Headline / Active Filter Status -->
-          <div class="hidden md:flex items-center gap-2 text-xs">
-            <span class="font-bold text-slate-700">បង្ហាញទំនិញក្នុងស្តុក៖</span>
-            <span class="text-slate-500 font-medium">ចុចលើកាតទំនិញដើម្បីពិនិត្យលម្អិត ឬកម្ម៉ង់ភ្លាមៗ</span>
+          <!-- Sidebar Toggle Button & Desktop Quick Headline -->
+          <div class="flex items-center gap-2 text-xs flex-wrap">
+            <button
+              id="btn-toggle-store-sidebar"
+              type="button"
+              onclick="toggleStoreSidebar()"
+              title="បង្ហាញ ឬលាក់ផ្ទាំងប្រភេទមុខទំនិញ"
+              class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-sky-50 hover:text-sky-700 hover:border-sky-300 text-slate-700 border border-slate-200 font-bold text-[11px] flex items-center gap-1.5 cursor-pointer transition active:scale-95 shadow-2xs">
+              <span id="toggle-sidebar-icon">◀</span>
+              <span id="toggle-sidebar-text">លាក់ប្រភេទទំនិញ</span>
+            </button>
+            <span class="hidden lg:inline font-bold text-slate-700">បង្ហាញទំនិញក្នុងស្តុក៖</span>
+            <span class="hidden xl:inline text-slate-500 font-medium">ចុចលើកាតទំនិញដើម្បីពិនិត្យលម្អិត ឬកម្ម៉ង់ភ្លាមៗ</span>
           </div>
 
           <!-- Sort & View Controls -->

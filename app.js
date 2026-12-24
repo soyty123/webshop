@@ -12528,6 +12528,53 @@ if (typeof window !== 'undefined') {
 }
 
 // =========================================================================
+// STORE CATEGORY SIDEBAR HIDE / SHOW TOGGLE (Buyer Full-Width Product View)
+// =========================================================================
+function toggleStoreSidebar(forceHide) {
+  const sidebar = document.getElementById('store-sidebar');
+  if (!sidebar) return;
+
+  const shouldHide = typeof forceHide === 'boolean'
+    ? forceHide
+    : !sidebar.classList.contains('hidden');
+
+  sidebar.classList.toggle('hidden', shouldHide);
+
+  const btn = document.getElementById('btn-toggle-store-sidebar');
+  const icon = document.getElementById('toggle-sidebar-icon');
+  const txt = document.getElementById('toggle-sidebar-text');
+  const grid = document.getElementById('products-grid');
+
+  if (btn && icon && txt) {
+    if (shouldHide) {
+      icon.textContent = '📁';
+      txt.textContent = 'បង្ហាញប្រភេទទំនិញ';
+      btn.className = 'px-3 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white border border-sky-600 font-bold text-[11px] flex items-center gap-1.5 cursor-pointer transition active:scale-95 shadow-sm';
+    } else {
+      icon.textContent = '◀';
+      txt.textContent = 'លាក់ប្រភេទទំនិញ';
+      btn.className = 'px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-sky-50 hover:text-sky-700 hover:border-sky-300 text-slate-700 border border-slate-200 font-bold text-[11px] flex items-center gap-1.5 cursor-pointer transition active:scale-95 shadow-2xs';
+    }
+  }
+
+  if (grid) {
+    grid.classList.toggle('xl:grid-cols-4', shouldHide);
+  }
+
+  try {
+    localStorage.setItem('edushop_sidebar_hidden', shouldHide ? '1' : '0');
+  } catch (_) {}
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+  try {
+    if (localStorage.getItem('edushop_sidebar_hidden') === '1') {
+      toggleStoreSidebar(true);
+    }
+  } catch (_) {}
+});
+
+// =========================================================================
 // LIVE CLOUD DATABASE SYNC (Firebase Realtime Database + /api/sync fallback)
 // =========================================================================
 (function initEduShopUserLiveSync() {
